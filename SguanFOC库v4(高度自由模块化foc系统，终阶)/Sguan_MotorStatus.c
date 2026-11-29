@@ -31,9 +31,9 @@
 // ================================================================================
 // 1.内部宏定义和结构体设计
 // (状态事件强转宏)
-#define STATUS(x) ((uint8_t)(x))    // uint8_t强制类型转换
-#define EVENT(x)  ((uint8_t)(x))    // uint8_t强制类型转换
-#define RUN(x)    ((uint8_t)(x))    // uint8_t强制类型转换
+#define STATUS(x) ((uint8_t)(x))                    // uint8_t强制类型转换
+#define EVENT(x)  ((uint8_t)(x))                    // uint8_t强制类型转换
+#define RUN(x)    ((uint8_t)(x))                    // uint8_t强制类型转换
 
 // (触发事件的枚举量)
 typedef enum{
@@ -64,18 +64,18 @@ typedef enum{
 
 // (状态转移表结构体)
 typedef struct{
-    uint8_t status_now;             // (now)现在状态机
-    uint8_t event_now;              // (now)当前状态机可触发的事件
-    uint8_t status_future;          // (future)下一时刻状态机
+    uint8_t status_now;                             // (now)现在状态机
+    uint8_t event_now;                              // (now)当前状态机可触发的事件
+    uint8_t status_future;                          // (future)下一时刻状态机
 }__LocalTab;
 
 // (for循环跳出的枚举量)
 typedef enum {
-    __LOCAL_CONTINUE = 0,           // (状态机，继续for循环)
-    __LOCAL_BREAK_LOOP              // (状态机，跳出for循环)
+    __LOCAL_CONTINUE = 0,                           // (状态机，继续for循环)
+    __LOCAL_BREAK_LOOP                              // (状态机，跳出for循环)
 } __LocalLoopFlag;
 
-// (分割线)-------------------------------------------------------------------------
+// (分割线)------------------------------------------|------------------------------
 // (空函数与前置声明)
 static void __local_null_loop(uint8_t id);
 static void __local_null_init(MotorStatus *motorstatus);
