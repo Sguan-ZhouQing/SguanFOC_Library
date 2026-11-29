@@ -87,9 +87,6 @@ typedef float                   SguanQ;
 typedef float                   SguanF;
 #endif // CONFIG_IQMATH
 
-#define SGUAN_Q(x) ((SguanQ)(x))
-#define SGUAN_F(x) ((SguanF)(x))
-
 // =================================================|==============================
 // 5.常用数值宏定义
 // (若是定点，Rad例程代码按照8.0归一化)

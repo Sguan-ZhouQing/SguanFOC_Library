@@ -56,14 +56,15 @@ static void __local_sogi_initial(__LocalSogi *sogi);
 static void __local_nf_initial(__LocalNf *nf);
 static void __local_tpnf_initial(__LocalTpnf *tpnf);
 static void __local_dob_initial(__LocalDob *dob);
-static void __local_rls_initial(__LocalRls *rls);
+static void __local_rls_step(
+    __LocalRls *rls, const SguanQ phi[3], SguanQ y);
 static void __local_smo_initial(__LocalSmo *smo);
 static void __local_nfo_initial(__LocalNfo *nfo);
 static void __local_afo_initial(__LocalAfo *afo);
 static void __local_hfi_initial(__LocalHfi *hfi);
 static void __local_rolo_initial(__LocalRolo *rolo);
 static void __local_mars_initial(__LocalMars *mars);
-static void __local_ekf_initial(__LocalEkf *ekf);
+// __local_ekf_initial..................此函数无需定义
 
 // ()
 static void __local_transfer1_init(__LocalTransfer1 *transfer);
@@ -943,7 +944,7 @@ static void __local_ladrc1_initial(__LocalLadrc1 *ladrc){
     ladrc->data->data_gy[1] = 
         h*((VALUE_F_ONE + a)*beta2 - 
         VALUE_F_HALF*h*beta2*beta1)/det;
-    ladrc->data->inv_b0 = (b0_abs > SGUAN_Q(1e-12))?(VALUE_F_ONE/b0):0;
+    ladrc->data->inv_b0 = (b0_abs > ((SguanQ)1e-12))?(VALUE_F_ONE/b0):0;
 }
 
 // (一阶线性自抗扰控制，计数9)
@@ -1075,7 +1076,7 @@ static void __local_ladrc2_initial(__LocalLadrc2 *ladrc){
         mat_inv[2][0]*vec_y[0] + mat_inv[2][1]*vec_y[1] + mat_inv[2][2]*vec_y[2];
 
     ladrc->data->wc_pow2 = ladrc->params.wc*ladrc->params.wc;
-    ladrc->data->inv_b0  = (b0_abs > SGUAN_Q(1e-12)) ? (VALUE_F_ONE/b0) : 0;
+    ladrc->data->inv_b0  = (b0_abs > ((SguanQ)1e-12)) ? (VALUE_F_ONE/b0) : 0;
 }
 
 // (二阶线性自抗扰控制，计数10)
@@ -1877,13 +1878,48 @@ void transfer_dob_loop(__LocalDob *dob){
 
 // (电机参数在线辨识观测器，计数26)-------------------|-------------------------------
 struct __LocalRlsData{
-    SguanQ num;
-    SguanQ den;
+    SguanQ theta[3];                                // (状态)参数估计 [Rs;Ld;Lq]
+    SguanQ p[3][3];                                 // (状态)协方差矩阵 P
+
+    SguanQ id_last;                                 // (状态)上一拍 d 轴电流
+    SguanQ iq_last;                                 // (状态)上一拍 q 轴电流
 };
 
-// (电机参数在线辨识观测器，计数26)
-static void __local_rls_initial(__LocalRls *rls){
+// (电机参数在线辨识观测器，计数26) 
+static void __local_rls_step(
+    __LocalRls *rls, const SguanQ phi[3], SguanQ y){
+    SguanQ pphi[3]; // 单次标量递推最小二乘更新
+    SguanQ k[3];
+    SguanQ den = rls->params.lambda;
+    SguanQ err = y;
+    uint8_t i, j;
 
+    // 1.计算P*phi与遗忘因子分母
+    for (i = 0; i < 3; i++){
+        pphi[i] = 0;
+        for (j = 0; j < 3; j++){
+            pphi[i] += rls->data->p[i][j]*phi[j];
+        }
+        den += phi[i]*pphi[i];
+    }
+
+    // 2.计算增益与先验误差
+    for (i = 0; i < 3; i++){
+        k[i] = pphi[i]/den;
+        err -= phi[i]*rls->data->theta[i];
+    }
+
+    // 3.更新参数估计
+    for (i = 0; i < 3; i++){
+        rls->data->theta[i] += k[i]*err;
+    }
+
+    // 4.更新协方差矩阵
+    for (i = 0; i < 3; i++){
+        for (j = 0; j < 3; j++){
+            rls->data->p[i][j] = (rls->data->p[i][j] - k[i]*pphi[j])/rls->params.lambda;
+        }
+    }
 }
 
 // (电机参数在线辨识观测器，计数26)
@@ -1891,9 +1927,19 @@ static void __local_rls_init(__LocalRls *rls){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_rls_init(rls);
     #else // VALUE_MODE_MATH
+    // 1.清除输入输出与运算状态
+    __LOCAL_ZERO_ALL(rls);
 
-
-    
+    // 2.载入用户初值
+    uint8_t i, j;
+    for (i = 0; i < 3; i++){
+        rls->data->theta[i] = rls->params.theta0[i];
+        for (j = 0; j < 3; j++){
+            rls->data->p[i][j] = rls->params.p0[i][j];
+        }
+    }
+    rls->data->id_last = 0;
+    rls->data->iq_last = 0;
     #endif // VALUE_MODE_MATH
 }
 
@@ -1902,10 +1948,33 @@ void transfer_rls_loop(__LocalRls *rls){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_rls_loop(rls);
     #else // VALUE_MODE_MATH
+    SguanQ did, diq;
+    SguanQ phi[3];
 
+    // 1.内部差分计算电流导数
+    did = (rls->in.id - rls->data->id_last)/rls->params.t;
+    diq = (rls->in.iq - rls->data->iq_last)/rls->params.t;
 
-    
+    // 2.d 轴行：ud = Rs*id + Ld*did/dt - we*Lq*iq
+    phi[0] = rls->in.id;
+    phi[1] = did;
+    phi[2] = -rls->in.we*rls->in.iq;
+    __local_rls_step(rls, phi, rls->in.ud);
 
+    // 3.q 轴行：uq - we*flux = Rs*iq + we*Ld*id + Lq*diq/dt
+    phi[0] = rls->in.iq;
+    phi[1] = rls->in.we*rls->in.id;
+    phi[2] = diq;
+    __local_rls_step(rls, phi, rls->in.uq - rls->in.we*rls->params.flux);
+
+    // 4.更新历史电流
+    rls->data->id_last = rls->in.id;
+    rls->data->iq_last = rls->in.iq;
+
+    // 5.输出辨识结果
+    rls->out.rs = rls->data->theta[0];
+    rls->out.ld = rls->data->theta[1];
+    rls->out.lq = rls->data->theta[2];
     #endif // VALUE_MODE_MATH
 }
 
@@ -2113,25 +2182,33 @@ void transfer_mars_loop(__LocalMars *mars){
     #endif // VALUE_MODE_MATH
 }
 
-// ("无感"扩展卡尔曼滤波，计数33)---------------------|------------------------------
+// ("无感"扩展卡尔曼滤波，计数33)---------------------|-------------------------------
 struct __LocalEkfData{
-    SguanQ num;
-    SguanQ den;
+    SguanQ x[4];                                    // (状态)状态估计 [iα;iβ;we;theta]
+    SguanQ p[4][4];                                 // (状态)协方差矩阵 P
+
+    SguanQ ls;                                      // (系数)αβ 等效电感
+    SguanQ inv_ls;                                  // (系数)1/ls
 };
-
-// ("无感"扩展卡尔曼滤波，计数33)
-static void __local_ekf_initial(__LocalEkf *ekf){
-
-}
 
 // ("无感"扩展卡尔曼滤波，计数33)
 static void __local_ekf_init(__LocalEkf *ekf){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_ekf_init(ekf);
     #else // VALUE_MODE_MATH
+    // 1.清除输入输出与运算状态
+    __LOCAL_ZERO_ALL(ekf);
 
-
-    
+    // 2.载入用户初值
+    uint8_t i, j;
+    ekf->data->ls = VALUE_F_HALF*(ekf->params.ld + ekf->params.lq);
+    ekf->data->inv_ls = VALUE_F_ONE/ekf->data->ls;
+    for (i = 0; i < 4; i++){
+        ekf->data->x[i] = ekf->params.x0[i];
+        for (j = 0; j < 4; j++){
+            ekf->data->p[i][j] = ekf->params.p0[i][j];
+        }
+    }
     #endif // VALUE_MODE_MATH
 }
 
@@ -2140,14 +2217,110 @@ void transfer_ekf_loop(__LocalEkf *ekf){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_ekf_loop(ekf);
     #else // VALUE_MODE_MATH
+    SguanQ xp[4];
+    SguanQ f[4];
+    SguanQ phi_m[4][4];
+    SguanQ tmp[4][4];
+    SguanQ pp[4][4];
+    SguanQ k[4];
+    SguanQ den, innov;
+    SguanQ rs, ls, inv_ls, flux, ts;
+    SguanQ w, th, s, c;
+    uint8_t i, j, m;
 
+    // 1.重新初始化，不影响本拍输入
+    rs = ekf->params.rs;
+    ls = ekf->data->ls;
+    inv_ls = ekf->data->inv_ls;
+    flux = ekf->params.flux;
+    ts = ekf->params.t;
+    w = ekf->data->x[2];
+    th = ekf->data->x[3];
+    math_sin_cos(th, &s, &c);
 
-    
+    // 2.状态预测 x- = x + t*f(x,u)
+    f[0] = (-rs*ekf->data->x[0] + ekf->in.ualpha + w*flux*s)*inv_ls;
+    f[1] = (-rs*ekf->data->x[1] + ekf->in.ubeta  - w*flux*c)*inv_ls;
+    f[2] = 0;
+    f[3] = w;
+    for (i = 0; i < 4; i++){
+        xp[i] = ekf->data->x[i] + ts*f[i];
+    }
 
+    // 3.Phi = I + t*A
+    for (i = 0; i < 4; i++){
+        for (j = 0; j < 4; j++){
+            phi_m[i][j] = (i == j) ? VALUE_F_ONE : 0;
+        }
+    }
+    phi_m[0][0] += ts*(-rs*inv_ls);
+    phi_m[0][2] += ts*(flux*s*inv_ls);
+    phi_m[0][3] += ts*(w*flux*c*inv_ls);
+    phi_m[1][1] += ts*(-rs*inv_ls);
+    phi_m[1][2] += ts*(-flux*c*inv_ls);
+    phi_m[1][3] += ts*(w*flux*s*inv_ls);
+    phi_m[3][2] += ts;
+
+    // 4.P- = Phi*P*Phi^T + Q
+    for (i = 0; i < 4; i++){
+        for (j = 0; j < 4; j++){
+            tmp[i][j] = 0;
+            for (m = 0; m < 4; m++){
+                tmp[i][j] += phi_m[i][m]*ekf->data->p[m][j];
+            }
+        }
+    }
+    for (i = 0; i < 4; i++){
+        for (j = 0; j < 4; j++){
+            pp[i][j] = 0;
+            for (m = 0; m < 4; m++){
+                pp[i][j] += tmp[i][m]*phi_m[j][m];
+            }
+            if (i == j){
+                pp[i][j] += ekf->params.q[i][j];
+            }
+        }
+    }
+
+    // 5.量测更新(1)：i_alpha
+    den = pp[0][0] + ekf->params.r;
+    for (i = 0; i < 4; i++){
+        k[i] = pp[i][0]/den;
+    }
+    innov = ekf->in.ialpha - xp[0];
+    for (i = 0; i < 4; i++){
+        ekf->data->x[i] = xp[i] + k[i]*innov;
+    }
+    for (i = 0; i < 4; i++){
+        for (j = 0; j < 4; j++){
+            ekf->data->p[i][j] = pp[i][j] - k[i]*pp[0][j];
+        }
+    }
+
+    // 6.量测更新(2)：i_beta
+    den = ekf->data->p[1][1] + ekf->params.r;
+    for (i = 0; i < 4; i++){
+        k[i] = ekf->data->p[i][1]/den;
+    }
+    innov = ekf->in.ibeta - ekf->data->x[1];
+    for (i = 0; i < 4; i++){
+        ekf->data->x[i] += k[i]*innov;
+    }
+    for (i = 0; i < 4; i++){
+        for (j = 0; j < 4; j++){
+            ekf->data->p[i][j] -= k[i]*ekf->data->p[1][j];
+        }
+    }
+
+    // 7.内部状态也保持在[0,2*pi)，避免长时间积分浮点精度下降
+    ekf->data->x[3] = math_normalize(ekf->data->x[3]);
+
+    // 8.输出
+    ekf->out.we = ekf->data->x[2];
+    ekf->out.theta = ekf->data->x[3];
     #endif // VALUE_MODE_MATH
 }
 
-// ================================================================================
 // 4.全局函数transfer延时模块
 // (延时函数"延时一拍"，计数①)------------------------|------------------------------
 struct __LocalDelay1Data{

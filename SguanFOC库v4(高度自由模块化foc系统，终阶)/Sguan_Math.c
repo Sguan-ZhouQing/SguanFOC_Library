@@ -499,7 +499,7 @@ static SguanF __local_q15_to_float(Q15 q, SguanF base_value){
         return 0;
     }
 
-    SguanF normalized = SGUAN_F(q)*(VALUE_F_ONE/__LOCAL_Q15_MAX_F1);
+    SguanF normalized = ((SguanF)q)*(VALUE_F_ONE/__LOCAL_Q15_MAX_F1);
     return (SguanF)(normalized * base_value);
 }
 
@@ -580,7 +580,7 @@ static Q15 __local_q15_convert_base(Q15 q, SguanF old_base, SguanF new_base){
     }
     
     SguanF ratio = old_base/new_base;
-    SguanF result = SGUAN_F(q) * ratio;
+    SguanF result = ((SguanF)q) * ratio;
     if (result > __LOCAL_Q15_MAX_F0){
         return VALUE_Q15_MAX;
     }
@@ -637,7 +637,7 @@ static SguanF __local_q31_to_float(Q31 q, SguanF base_value){
         return 0;
     }
 
-    SguanF normalized = SGUAN_F(q) * (VALUE_F_ONE/__LOCAL_Q31_MAX_F1);
+    SguanF normalized = ((SguanF)q) * (VALUE_F_ONE/__LOCAL_Q31_MAX_F1);
     return (SguanF)(normalized * base_value);
 }
 
@@ -718,7 +718,7 @@ static Q31 __local_q31_convert_base(Q31 q, SguanF old_base, SguanF new_base){
     }
     
     SguanF ratio = old_base/new_base;
-    SguanF result = SGUAN_F(q) * ratio;
+    SguanF result = ((SguanF)q) * ratio;
     if (result > __LOCAL_Q31_MAX_F0){
         return VALUE_Q31_MAX;
     }
@@ -776,7 +776,7 @@ static SguanF __local_atan_f(SguanF x){
       return VALUE_F_PI_2 - __local_atan_f(VALUE_F_ONE / x);
     }
 
-    SguanF pos = x*SGUAN_F(90.0);
+    SguanF pos = x*((SguanF)90.0);
     int i = (int)pos;
     if (i >= 90){
       return __local_atan_tab[90];
@@ -1427,7 +1427,7 @@ __LOCAL_WEAK void math_matrix3_inv(const SguanF mat[3][3], SguanF inv[3][3]){
           mat[0][1]*(mat[1][0]*mat[2][2] - mat[1][2]*mat[2][0]) + 
           mat[0][2]*(mat[1][0]*mat[2][1] - mat[1][1]*mat[2][0]);
 
-    if ((det > -SGUAN_F(1e-20)) && (det < SGUAN_F(1e-20))){
+    if ((det > -((SguanF)1e-20)) && (det < ((SguanF)1e-20))){
         for (i = 0; i < 3; i++){
             for (j = 0; j < 3; j++){
                 inv[i][j] = (i == j) ? VALUE_F_ONE : 0;

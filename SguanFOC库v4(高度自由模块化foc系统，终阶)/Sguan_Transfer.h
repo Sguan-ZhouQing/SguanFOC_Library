@@ -752,21 +752,25 @@ typedef struct __LocalDob{
 }__LocalDob;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ ud;
+    SguanQ uq;
+    SguanQ id;
+    SguanQ iq;
+    SguanQ we;
 }__LocalRlsIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ rs;
+    SguanQ ld;
+    SguanQ lq;
 }__LocalRlsOut;
 
 typedef struct{
     SguanQ t;
-    SguanQ wo;
-
-    SguanQ k1;
-    SguanQ k2;
-
-    uint8_t recalculate_total_flag;
+    SguanQ lambda;
+    SguanQ flux;
+    SguanQ theta0[3];
+    SguanQ p0[3][3];
 }__LocalRlsParams;
 
 typedef struct __LocalRlsData __LocalRlsData;
@@ -941,21 +945,27 @@ typedef struct __LocalMars{
 }__LocalMars;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ ualpha;
+    SguanQ ubeta;
+    SguanQ ialpha;
+    SguanQ ibeta;
 }__LocalEkfIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ we;
+    SguanQ theta;
 }__LocalEkfOut;
 
 typedef struct{
+    SguanQ rs;
+    SguanQ ld;
+    SguanQ lq;
+    SguanQ flux;
     SguanQ t;
-    SguanQ wo;
-
-    SguanQ k1;
-    SguanQ k2;
-
-    uint8_t recalculate_total_flag;
+    SguanQ q[4][4];
+    SguanQ r;
+    SguanQ x0[4];
+    SguanQ p0[4][4];
 }__LocalEkfParams;
 
 typedef struct __LocalEkfData __LocalEkfData;
