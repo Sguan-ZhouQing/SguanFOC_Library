@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMSM 双闭环 PI 计算器</title>
+<style>
+  :root{
+    --bg:#f6f7f9;
+    --card:#ffffff;
+    --line:#e7e9ee;
+    --text:#1b1e23;
+    --muted:#6b7280;
+    --faint:#9aa1ab;
+    --accent:#2f6fed;
+    --accent-soft:#eef3fe;
+    --warn:#b45309;
+    --warn-soft:#fff7ed;
+    --ok:#0f7b4f;
+    --ok-soft:#effaf3;
+    --radius:12px;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font:15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:32px 20px 64px;
+  }
+  .wrap{max-width:1000px;margin:0 auto}
+
+  /* ---------- 头部 ---------- */
+  header{margin-bottom:22px}
+  h1{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0}
+  .bar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+
+  button{
+    font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);
+    color:var(--text);padding:8px 14px;border-radius:9px;transition:.15s;
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  button:hover{border-color:#cfd4dc;background:#fbfbfc}
+  button:active{transform:translateY(1px)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn-primary:hover{background:#255fd6;border-color:#255fd6}
+  .chev{display:inline-block;transition:transform .18s;font-size:11px;color:var(--faint)}
+  .open .chev{transform:rotate(90deg)}
+
+  /* ---------- 公式面板 ---------- */
+  #formulas{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:4px 22px 18px;margin:14px 0 24px;
+  }
+  #formulas[hidden]{display:none}
+  .fk{margin-top:16px}
+  .fk h3{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em;
+         margin:0 0 7px}
+  .fk pre{
+    margin:0;font-family:var(--mono);font-size:13px;line-height:1.85;
+    background:#fafbfc;border:1px solid var(--line);border-radius:9px;
+    padding:11px 14px;overflow-x:auto;color:#252a31;
+  }
+  .fk .note{color:var(--faint);font-size:12.5px;margin:7px 0 0}
+
+  /* ---------- 卡片 ---------- */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px 20px}
+  .card h2{font-size:14px;font-weight:600;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+  .card h2 .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  .card h2 .tag{margin-left:auto;font-weight:400;font-size:12px;color:var(--faint)}
+
+  /* ---------- 输入 ---------- */
+  .row{display:grid;grid-template-columns:1fr 118px;align-items:center;gap:10px;margin-bottom:9px}
+  .row:last-child{margin-bottom:0}
+  .row label{font-size:13.5px;color:#33383f}
+  .row label small{color:var(--faint);font-size:11.5px;font-family:var(--mono);margin-left:5px}
+  .row .u{position:relative}
+  .row input{
+    width:100%;font-family:var(--mono);font-size:13.5px;color:var(--text);
+    border:1px solid var(--line);background:#fcfcfd;border-radius:8px;
+    padding:7px 10px;text-align:right;transition:.14s;outline:none;
+  }
+  .row input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
+  .row input:invalid{border-color:#e0b4b4}
+  .hint{font-size:12px;color:var(--faint);margin:10px 0 0;line-height:1.6}
+
+  /* ---------- 结果 ---------- */
+  .results{margin-top:16px}
+  .rg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:4px}
+  .tile{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fcfcfd}
+  .tile .k{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .tile .v{font-family:var(--mono);font-size:17px;font-weight:500;letter-spacing:-.01em;
+           word-break:break-all;line-height:1.3}
+  .tile .u{font-size:11.5px;color:var(--faint);margin-top:3px;font-family:var(--mono)}
+  .tile.hi{background:var(--accent-soft);border-color:#d8e3fd}
+  .tile.hi .k{color:#3f5f9e}
+
+  .sub-h{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.05em;
+         text-transform:uppercase;margin:24px 0 10px}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 2px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-weight:500;color:var(--muted);font-size:12px}
+  td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td .dim{color:var(--faint);font-size:11.5px}
+
+  .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .pill{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+        background:#fcfcfd;color:var(--muted)}
+  .pill.good{background:var(--ok-soft);border-color:#c9ecd8;color:var(--ok)}
+  .pill.bad{background:var(--warn-soft);border-color:#f4dcc0;color:var(--warn)}
+
+  footer{margin-top:28px;color:var(--faint);font-size:12.5px;line-height:1.7}
+  footer code{font-family:var(--mono);font-size:12px;background:#eef0f4;padding:1px 5px;border-radius:4px}
+
+  @media (max-width:780px){
+    body{padding:20px 14px 48px}
+    .cols{grid-template-columns:1fr}
+    .rg{grid-template-columns:1fr 1fr}
+    .row{grid-template-columns:1fr 100px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="bar">
+      <div>
+        <h1>PMSM 双闭环 PI 计算器</h1>
+        <p class="sub">输入电机与采样参数，直接得到电流环 / 转速环的连续域 Kp、Ki</p>
+      </div>
+      <button id="toggle" aria-expanded="false" aria-controls="formulas">
+        <span class="chev">▶</span><span id="toggleText">展开计算公式</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 公式面板 ==================== -->
+  <section id="formulas" hidden>
+
+    <div class="fk">
+      <h3>① 转矩常数</h3>
+      <pre>Kt = 1.5 · Pn · ψf</pre>
+    </div>
+
+    <div class="fk">
+      <h3>② 电流环 —— 零点对消对象极点，穿越于 f_cur_hz</h3>
+      <pre>Kp_d = 2π · f_cur_hz · Ld        Ki_d = 2π · f_cur_hz · Rs
+Kp_q = 2π · f_cur_hz · Lq        Ki_q = 2π · f_cur_hz · Rs</pre>
+      <p class="note">零点 Ki/Kp = Rs/L 恰好对消对象极点，开环退化为 2π·f_cur_hz / s。</p>
+    </div>
+
+    <div class="fk">
+      <h3>③ 延时预算 T<sub>Σ</sub></h3>
+      <pre>T_Σ = kd·n/f_cur + 1.5/f_cur + 1/(2π·f_cur_hz) + 1/wc_cur + 1/wc_vel</pre>
+      <p class="note">
+        kd·n/f_cur：转速环零阶保持 + 计算延时（kd=0.5 当拍生效 / 1.5 晚一个转速周期）<br>
+        1.5/f_cur：电流环采样延时 + ZOH；1/(2π·f_cur_hz)：电流环闭环等效惯性<br>
+        1/wc_cur、1/wc_vel：两级反馈一阶低通。填 0 表示无滤波。
+      </p>
+    </div>
+
+    <div class="fk">
+      <h3>④ 转速环</h3>
+      <pre>ω_c    = x / T_Σ
+Kp_vel = ω_c · J / Kt
+Ti_vel = 1 / (ω_c² · T_Σ)
+Ki_vel = Kp_vel / Ti_vel = Kp_vel · ω_c² · T_Σ = Kp_vel · x² / T_Σ
+f_vel  = x / (2π · T_Σ)</pre>
+      <p class="note">x = ω_c·T_Σ 是无量纲设计点，推荐 0.20 ~ 0.35，硬上限 0.5。</p>
+    </div>
+
+    <div class="fk">
+      <h3>⑤ 裕度校核</h3>
+      <pre>PM_vel ≈ 90° − 2·atan(x)
+
+PM_cur = 90° − (2π·f_cur_hz · 1.5/f_cur)·180/π
+              − atan(2π·f_cur_hz / wc_cur)·180/π</pre>
+    </div>
+
+  </section>
+
+  <!-- ==================== 输入 ==================== -->
+  <div class="cols">
+    <section class="card">
+      <h2><span class="dot"></span>电机参数</h2>
+
+      <div class="row"><label>相电阻 <small>Rs</small></label>
+        <span class="u"><input id="Rs" type="number" step="any" value="0.2" min="0"></span></div>
+      <div class="row"><label>d 轴电感 <small>Ld</small></label>
+        <span class="u"><input id="Ld" type="number" step="any" value="0.0085" min="0"></span></div>
+      <div class="row"><label>q 轴电感 <small>Lq</small></label>
+        <span class="u"><input id="Lq" type="number" step="any" value="0.0085" min="0"></span></div>
+      <div class="row"><label>永磁磁链 <small>ψf</small></label>
+        <span class="u"><input id="psi" type="number" step="any" value="0.175" min="0"></span></div>
+      <div class="row"><label>极对数 <small>Pn</small></label>
+        <span class="u"><input id="Pn" type="number" step="1" value="4" min="1"></span></div>
+      <div class="row"><label>转动惯量 <small>J</small></label>
+        <span class="u"><input id="J" type="number" step="any" value="0.019" min="0"></span></div>
+      <div class="row"><label>粘性阻尼 <small>B</small></label>
+        <span class="u"><input id="B" type="number" step="any" value="0" min="0"></span></div>
+
+      <p class="hint">
+        单位：Rs Ω · Ld/Lq H · ψf Wb · J kg·m² · B N·m·s/rad。<br>
+        B 不进 Kp/Ki（穿越频率处 ω_c ≫ B/J，可忽略）。
+      </p>
+    </section>
+
+    <section class="card">
+      <h2><span class="dot"></span>采样与控制参数</h2>
+
+      <div class="row"><label>电流环频率 <small>f_cur</small></label>
+        <span class="u"><input id="fcur" type="number" step="any" value="10000" min="1"></span></div>
+      <div class="row"><label>电流环带宽 <small>f_cur_hz</small></label>
+        <span class="u"><input id="fcurhz" type="number" step="any" value="400" min="1"></span></div>
+      <div class="row"><label>转速环分频 <small>n</small></label>
+        <span class="u"><input id="n" type="number" step="1" value="10" min="1"></span></div>
+      <div class="row"><label>电流反馈低通 <small>wc_cur</small></label>
+        <span class="u"><input id="wccur" type="number" step="any" value="20000" min="0"></span></div>
+      <div class="row"><label>转速反馈低通 <small>wc_vel</small></label>
+        <span class="u"><input id="wcvel" type="number" step="any" value="2000" min="0"></span></div>
+      <div class="row"><label>设计点 <small>x</small></label>
+        <span class="u"><input id="x" type="number" step="any" value="0.30" min="0.01" max="0.9"></span></div>
+      <div class="row"><label>延时系数 <small>kd</small></label>
+        <span class="u"><input id="kd" type="number" step="any" value="0.5" min="0.5" max="1.5"></span></div>
+
+      <p class="hint">
+        单位：f 为 Hz，wc 为 rad/s。<br>
+        f_cur_hz 是电流环<b>带宽</b>，不是采样率；常见取 f_cur/10 ~ f_cur/20。
+      </p>
+    </section>
+  </div>
+
+  <!-- ==================== 结果 ==================== -->
+  <section class="card results">
+    <h2><span class="dot"></span>计算结果<span class="tag">连续域 · u = Kp·e + Ki·∫e dt</span></h2>
+
+    <div class="sub-h">转速环</div>
+    <div class="rg">
+      <div class="tile hi"><div class="k">Kp_vel</div><div class="v" id="kpv">—</div><div class="u">A·s/rad</div></div>
+      <div class="tile hi"><div class="k">Ki_vel</div><div class="v" id="kiv">—</div><div class="u">A/rad</div></div>
+      <div class="tile"><div class="k">Ti_vel</div><div class="v" id="tiv">—</div><div class="u">ms</div></div>
+      <div class="tile"><div class="k">f_vel</div><div class="v" id="fvel">—</div><div class="u">Hz</div></div>
+    </div>
+
+    <div class="sub-h">电流环</div>
+    <div class="rg">
+      <div class="tile"><div class="k">Kp_d</div><div class="v" id="kpd">—</div><div class="u">V/A</div></div>
+      <div class="tile"><div class="k">Ki_d</div><div class="v" id="kid">—</div><div class="u">V/(A·s)</div></div>
+      <div class="tile"><div class="k">Kp_q</div><div class="v" id="kpq">—</div><div class="u">V/A</div></div>
+      <div class="tile"><div class="k">Ki_q</div><div class="v" id="kiq">—</div><div class="u">V/(A·s)</div></div>
+    </div>
+
+    <div class="pills">
+      <span class="pill" id="pmv">PM_vel —</span>
+      <span class="pill" id="pmc">PM_cur —</span>
+      <span class="pill" id="kt">Kt —</span>
+    </div>
+
+    <div class="sub-h">中间量</div>
+    <table>
+      <thead><tr><th>项</th><th style="text-align:right">值</th><th style="text-align:right;width:92px">单位</th></tr></thead>
+      <tbody id="tsumBody"></tbody>
+    </table>
+
+    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+      <button id="copy" class="btn-primary">复制结果</button>
+      <button id="reset">恢复默认</button>
+    </div>
+  </section>
+
+  <footer>
+    连续域小信号结果。离散实现时按 <code>Ki·Ts</code> 折算；若代码写成 <code>u = Kp·e + KI·Σe</code>，
+    则 <code>KI = Ki·Ts</code>。<br>
+    仅覆盖 Id=0、正弦 FOC 的 PMSM。轻转子（J 很小）或大负载阶跃时，实际表现还受电流限幅支配。
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DEFAULTS = {
+    Rs: 0.2, Ld: 0.0085, Lq: 0.0085, psi: 0.175, Pn: 4, J: 0.019, B: 0,
+    fcur: 10000, fcurhz: 400, n: 10, wccur: 20000, wcvel: 2000, x: 0.30, kd: 0.5
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function val(id) {
+    var v = parseFloat($(id).value);
+    return isFinite(v) ? v : NaN;
+  }
+
+  // 4 位有效数字；很大/很小走科学计数法
+  function fmt(v) {
+    if (!isFinite(v)) return "—";
+    if (v === 0) return "0";
+    var a = Math.abs(v);
+    if (a >= 1e5 || a < 1e-4) return v.toExponential(3).replace("e+", "e");
+    return String(parseFloat(v.toPrecision(4)));
+  }
+
+  function fmtMs(v) { return isFinite(v) ? String(parseFloat((v * 1e3).toPrecision(4))) : "—"; }
+
+  function compute() {
+    var Rs = val("Rs"), Ld = val("Ld"), Lq = val("Lq"), psi = val("psi"),
+        Pn = val("Pn"), J = val("J"), B = val("B"),
+        fcur = val("fcur"), fcurhz = val("fcurhz"), n = Math.round(val("n")),
+        wccur = val("wccur"), wcvel = val("wcvel"),
+        x = val("x"), kd = val("kd");
+
+    var bad = [Rs, Ld, Lq, psi, Pn, J, fcur, fcurhz, n, x, kd].some(function (v) {
+      return !isFinite(v) || v <= 0;
+    });
+    if (bad) return null;
+    if (!isFinite(wccur) || wccur < 0) wccur = 0;
+    if (!isFinite(wcvel) || wcvel < 0) wcvel = 0;
+
+    var Kt = 1.5 * Pn * psi;
+    var wcCur = 2 * Math.PI * fcurhz;
+
+    // 电流环
+    var Kp_d = wcCur * Ld, Ki_d = wcCur * Rs;
+    var Kp_q = wcCur * Lq, Ki_q = wcCur * Rs;
+
+    // 延时预算 —— 五项
+    var t1 = kd * n / fcur;
+    var t2 = 1.5 / fcur;
+    var t3 = 1 / wcCur;
+    var t4 = wccur > 0 ? 1 / wccur : 0;
+    var t5 = wcvel > 0 ? 1 / wcvel : 0;
+    var T = t1 + t2 + t3 + t4 + t5;
+
+    // 转速环
+    var wc = x / T;
+    var Kp_v = wc * J / Kt;
+    var Ti_v = 1 / (wc * wc * T);
+    var Ki_v = Kp_v / Ti_v;
+    var f_vel = wc / (2 * Math.PI);
+
+    // 裕度
+    var PMv = 90 - 2 * Math.atan(x) * 180 / Math.PI;
+    var PMc = 90 - (wcCur * 1.5 / fcur) * 180 / Math.PI
+                 - (wccur > 0 ? Math.atan(wcCur / wccur) * 180 / Math.PI : 0);
+
+    return {
+      Kt: Kt, Kp_d: Kp_d, Ki_d: Ki_d, Kp_q: Kp_q, Ki_q: Ki_q,
+      Kp_v: Kp_v, Ki_v: Ki_v, Ti_v: Ti_v, f_vel: f_vel,
+      T: T, terms: [t1, t2, t3, t4, t5],
+      PMv: PMv, PMc: PMc, x: x, B: B
+    };
+  }
+
+  function render() {
+    var r = compute();
+    var ids = ["kpv", "kiv", "tiv", "fvel", "kpd", "kid", "kpq", "kiq"];
+
+    if (!r) {
+      ids.forEach(function (i) { $(i).textContent = "—"; });
+      $("pmv").textContent = "PM_vel —";
+      $("pmc").textContent = "PM_cur —";
+      $("kt").textContent = "Kt —";
+      $("tsumBody").innerHTML = "";
+      return;
+    }
+
+    $("kpv").textContent = fmt(r.Kp_v);
+    $("kiv").textContent = fmt(r.Ki_v);
+    $("tiv").textContent = fmtMs(r.Ti_v);
+    $("fvel").textContent = fmt(r.f_vel);
+
+    $("kpd").textContent = fmt(r.Kp_d);
+    $("kid").textContent = fmt(r.Ki_d);
+    $("kpq").textContent = fmt(r.Kp_q);
+    $("kiq").textContent = fmt(r.Ki_q);
+
+    $("kt").textContent = "Kt " + fmt(r.Kt) + " N·m/A";
+
+    // PM 药丸
+    var pv = $("pmv"), pc = $("pmc");
+    pv.textContent = "PM_vel " + fmt(r.PMv) + "°";
+    pv.className = "pill " + (r.PMv >= 45 ? "good" : "bad");
+    pc.textContent = "PM_cur " + fmt(r.PMc) + "°";
+    pc.className = "pill " + (r.PMc >= 45 ? "good" : "bad");
+
+    // 中间量
+    var names = [
+      ["kd·n/f_cur　转速环 ZOH + 计算延时", r.terms[0]],
+      ["1.5/f_cur　电流环采样延时", r.terms[1]],
+      ["1/(2π·f_cur_hz)　电流环闭环", r.terms[2]],
+      ["1/wc_cur　电流反馈低通", r.terms[3]],
+      ["1/wc_vel　转速反馈低通", r.terms[4]],
+      ["T_Σ　合计", r.T]
+    ];
+    var html = names.map(function (it, i) {
+      var bold = (i === names.length - 1);
+      return "<tr><td>" + (bold ? "<b>" + it[0] + "</b>" : it[0]) + "</td>" +
+             "<td class='n'>" + (bold ? "<b>" + fmtMs(it[1]) + "</b>" : fmtMs(it[1])) + "</td>" +
+             "<td class='n'><span class='dim'>ms</span></td></tr>";
+    }).join("");
+    html += "<tr><td>ω_c = x / T_Σ</td><td class='n'>" + fmt(r.x / r.T) + "</td>" +
+            "<td class='n'><span class='dim'>rad/s</span></td></tr>";
+    $("tsumBody").innerHTML = html;
+  }
+
+  // ---- 事件 ----
+  var btn = $("toggle");
+  btn.addEventListener("click", function () {
+    var f = $("formulas");
+    var open = f.hasAttribute("hidden");
+    if (open) { f.removeAttribute("hidden"); } else { f.setAttribute("hidden", ""); }
+    btn.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    $("toggleText").textContent = open ? "收起计算公式" : "展开计算公式";
+  });
+
+  document.querySelectorAll("input").forEach(function (inp) {
+    inp.addEventListener("input", render);
+  });
+
+  $("reset").addEventListener("click", function () {
+    Object.keys(DEFAULTS).forEach(function (k) { $(k).value = DEFAULTS[k]; });
+    render();
+  });
+
+  $("copy").addEventListener("click", function () {
+    var r = compute();
+    if (!r) return;
+    var txt =
+      "Kt = " + fmt(r.Kt) + " N·m/A\n" +
+      "Kp_d = " + fmt(r.Kp_d) + " V/A,  Ki_d = " + fmt(r.Ki_d) + " V/(A·s)\n" +
+      "Kp_q = " + fmt(r.Kp_q) + " V/A,  Ki_q = " + fmt(r.Ki_q) + " V/(A·s)\n" +
+      "Kp_vel = " + fmt(r.Kp_v) + " A·s/rad,  Ki_vel = " + fmt(r.Ki_v) + " A/rad\n" +
+      "Ti_vel = " + fmtMs(r.Ti_v) + " ms,  f_vel = " + fmt(r.f_vel) + " Hz\n" +
+      "T_Σ = " + fmtMs(r.T) + " ms,  PM_vel = " + fmt(r.PMv) + "°,  PM_cur = " + fmt(r.PMc) + "°";
+    var btnEl = $("copy");
+    navigator.clipboard.writeText(txt).then(function () {
+      btnEl.textContent = "已复制";
+      setTimeout(function () { btnEl.textContent = "复制结果"; }, 1200);
+    }, function () {
+      btnEl.textContent = "复制失败";
+      setTimeout(function () { btnEl.textContent = "复制结果"; }, 1200);
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
