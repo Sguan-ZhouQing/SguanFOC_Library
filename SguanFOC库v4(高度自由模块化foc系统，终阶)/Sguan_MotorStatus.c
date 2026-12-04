@@ -141,8 +141,11 @@ static const __LocalTab __local_motor_tab[] = {
     {STATUS(status_standby),           EVENT(event_ready),             STATUS(status_ready)},
 
     // (分割线)---------------------------------------------------------------------
-    {STATUS(status_ready),             EVENT(event_initializing),      STATUS(status_initializing)},
-    {STATUS(status_ready),             EVENT(event_standby0),          STATUS(status_standby)},
+    {STATUS(status_ready),             EVENT(event_next),              STATUS(status_prepare)},
+    
+    // (分割线)---------------------------------------------------------------------
+    {STATUS(status_prepare),           EVENT(event_initializing),      STATUS(status_initializing)},
+    {STATUS(status_prepare),           EVENT(event_standby0),          STATUS(status_standby)},
 
     // (分割线)---------------------------------------------------------------------
     {STATUS(status_initializing),      EVENT(event_next),              STATUS(status_start0_current)},
@@ -280,6 +283,7 @@ static void (*const __local_action_init[])(MotorStatus *) = {
     __local_standby_init,
 
     __local_ready_init,
+    // __local__init,
     __local_initializing_init,
     __local_start0_current_init,
     __local_start1_angle_init,
@@ -309,6 +313,7 @@ static void (*const __local_action_loop[])(uint8_t id) = {
     __local_standby_loop,
 
     __local_ready_loop,
+    // __local_ready_loop,
     __local_initial_loop,
     __local_initial_loop,
     __local_initial_loop,

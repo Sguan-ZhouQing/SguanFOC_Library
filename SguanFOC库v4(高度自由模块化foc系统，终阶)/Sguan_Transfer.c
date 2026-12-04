@@ -30,7 +30,7 @@
 
 // ================================================================================
 // 1.局部量__local声明
-// ()
+// (最简初始化声明，依赖参数的固定系数)
 static void __local_transfer1_initial(__LocalTransfer1 *transfer);
 static void __local_transfer2_initial(__LocalTransfer2 *transfer);
 static void __local_transfer3_initial(__LocalTransfer3 *transfer);
@@ -74,7 +74,7 @@ static void __local_rolo_initial(__LocalRolo *rolo);
 // __local_mras_initial.................此函数无需定义
 // __local_ekf_initial..................此函数无需定义
 
-// ()
+// (局部函数完整初始化声明)
 static void __local_transfer1_init(__LocalTransfer1 *transfer);
 static void __local_transfer2_init(__LocalTransfer2 *transfer);
 static void __local_transfer3_init(__LocalTransfer3 *transfer);
@@ -113,7 +113,7 @@ static void __local_delay1_init(__LocalDelay1 *delay);
 static void __local_delay2_init(__LocalDelay2 *delay);
 static void __local_delay3_init(__LocalDelay3 *delay);
 
-// ()
+// (通用清零宏，整体清零实例)
 #define __LOCAL_ZERO_ALL(obj) \
     do{ \
         math_memset(&(obj)->in,  0, sizeof((obj)->in)); \
@@ -123,7 +123,7 @@ static void __local_delay3_init(__LocalDelay3 *delay);
 
 // ================================================================================
 // 2.实例获取静态池(声明)
-// ()
+// (实例静态池获取声明)
 #if CONFIG_TRANSFER1
 __LocalTransfer1 *__local_transfer1_get(uint8_t motor, int ch);
 #endif
@@ -234,7 +234,7 @@ __LocalDelay2 *__local_delay2_get(uint8_t motor, int ch);
 __LocalDelay3 *__local_delay3_get(uint8_t motor, int ch);
 #endif
 
-// ()
+// (数学函数实例(正弦/余弦/正切/反正切)获取声明)
 __LocalSine *__local_sine_get(uint8_t motor);
 __LocalCosine *__local_cosine_get(uint8_t motor);
 __LocalSinCos *__local_sincos_get(uint8_t motor);
@@ -1154,9 +1154,9 @@ void transfer_ladrc2_loop(__LocalLadrc2 *ladrc){
 
 // (传统指数型趋近率的滑模控制，计数11)----------------|------------------------------
 struct __LocalSmcData{
-    SguanQ d_i;                                     // ()
+    SguanQ d_i;                                     // (状态)上拍误差
 
-    uint8_t integralfrozen_flag;                    // ()
+    uint8_t integralfrozen_flag;                    // (状态)积分冻结标志
 };
 
 // (传统指数型趋近率的滑模控制，计数11)
@@ -1258,12 +1258,12 @@ void transfer_dpcc_loop(__LocalDpcc *dpcc){
     SguanQ ud, uq;
 
     // 1.电流增量
-    did = dpcc->in.id - dpcc->data->id_last;
-    diq = dpcc->in.iq - dpcc->data->iq_last;
+    did = dpcc->in.id_fbk - dpcc->data->id_last;
+    diq = dpcc->in.iq_fbk - dpcc->data->iq_last;
 
     // 2.增量误差：e = (i* - i) - Δi  = i* - 2i(k) + i(k-1)
-    ed = (dpcc->in.id_ref - dpcc->in.id) - did;
-    eq = (dpcc->in.iq_ref - dpcc->in.iq) - diq;
+    ed = (dpcc->in.id_ref - dpcc->in.id_fbk) - did;
+    eq = (dpcc->in.iq_ref - dpcc->in.iq_fbk) - diq;
 
     // 3.增量电压（含电阻项与旋转耦合项）
     dud = (dpcc->params.ld/dpcc->params.t)*ed + 
@@ -1283,8 +1283,8 @@ void transfer_dpcc_loop(__LocalDpcc *dpcc){
         dpcc->params.out_min);
 
     // 5.更新历史值
-    dpcc->data->id_last = dpcc->in.id;
-    dpcc->data->iq_last = dpcc->in.iq;
+    dpcc->data->id_last = dpcc->in.id_fbk;
+    dpcc->data->iq_last = dpcc->in.iq_fbk;
     dpcc->data->ud_last = ud;
     dpcc->data->uq_last = uq;
 
@@ -1296,7 +1296,7 @@ void transfer_dpcc_loop(__LocalDpcc *dpcc){
 
 // (比例积分谐振调节器，计数13)-----------------------|------------------------------
 struct __LocalPirData{
-    SguanQ r_part;                                  // ()
+    SguanQ r_part;                                  // (状态)谐振项
 
     SguanQ i[3];                                    // (状态)输入历史
     SguanQ r[2];                                    // (状态)输出历史
@@ -1304,7 +1304,7 @@ struct __LocalPirData{
     SguanQ data_num[2];                             // (系数)分子系数表
     SguanQ data_den[3];                             // (系数)分母系数表
 
-    uint8_t integralfrozen_flag;                    // ()
+    uint8_t integralfrozen_flag;                    // (状态)积分冻结标志
 };
 
 // (比例积分谐振调节器，计数13)
@@ -1402,13 +1402,13 @@ void transfer_pir_loop(__LocalPir *pir){
 
 // (传统闭环控制器，计数14)---------------------------|------------------------------
 struct __LocalPidData{
-    SguanQ input;
-    SguanQ d_part;
+    SguanQ input;                                   // (输入)输入值
+    SguanQ d_part;                                  // (状态)微分项
 
-    SguanQ num;
-    SguanQ den;
+    SguanQ num;                                     // (系数)分子系数
+    SguanQ den;                                     // (系数)分母系数
 
-    uint8_t integralfrozen_flag;
+    uint8_t integralfrozen_flag;                    // (状态)积分冻结标志
 };
 
 // (传统闭环控制器，计数14)
@@ -1498,11 +1498,11 @@ void transfer_pid_loop(__LocalPid *pid){
 
 // (开环锁相环，计数15)------------------------------|-------------------------------
 struct __LocalPllData{
-    SguanQ we_in;
-    SguanQ re_in;
+    SguanQ we_in;                                   // (状态)上拍电角速度
+    SguanQ re_in;                                   // (状态)上拍角度
 
-    SguanQ x_num[2];
-    SguanQ y_num;
+    SguanQ x_num[2];                                // (系数)分子系数表
+    SguanQ y_num;                                   // (系数)分母系数表
 };
 
 // (开环锁相环，计数15)
@@ -1925,7 +1925,7 @@ void transfer_bpf2_loop(__LocalBpf2 *bpf){
 
 // (广义积分器"典型二阶系统改型"，计数22)--------------|------------------------------
 struct __LocalSogiData{
-    SguanQ lpf_out;                                 // ()
+    SguanQ lpf_out;                                 // (状态)低通输出
 
     SguanQ gain;                                    // (系数)滤波增益
     SguanQ complement_gain;                         // (系数)互补增益
@@ -2106,15 +2106,15 @@ void transfer_tpnf_loop(__LocalTpnf *tpnf){
 
 // (超螺旋滑模扰动观测器，计数25)---------------------|------------------------------
 struct __LocalDobData{
-    SguanQ i_num;                                   // ()
-    SguanQ o_num;                                   // ()
-    SguanQ o_den;                                   // ()
+    SguanQ i_num;                                   // (系数)输入分子系数
+    SguanQ o_num;                                   // (系数)输出分子系数
+    SguanQ o_den;                                   // (系数)输出分母系数
 
-    SguanQ fd_in;                                   // ()
-    SguanQ wm_in;                                   // ()
+    SguanQ fd_in;                                   // (状态)上拍负载转矩
+    SguanQ wm_in;                                   // (状态)上拍机械角速度
 
-    SguanQ gain0;                                   // ()
-    SguanQ gain1;                                   // ()
+    SguanQ gain0;                                   // (系数)增益0
+    SguanQ gain1;                                   // (系数)增益1
 };
 
 // (超螺旋滑模扰动观测器，计数25)
@@ -2287,17 +2287,17 @@ void transfer_rls_loop(__LocalRls *rls){
 
 // ("无感"滑模观测器，计数27)-------------------------|------------------------------
 struct __LocalSmoData{
-    SguanQ ialpha_now;                              // ()
-    SguanQ ibeta_now;                               // ()
-    SguanQ ialpha_last;                             // ()
-    SguanQ ibeta_last;                              // ()
+    SguanQ ialpha_now;                              // (状态)本拍alpha轴电流
+    SguanQ ibeta_now;                               // (状态)本拍beta轴电流
+    SguanQ ialpha_last;                             // (状态)上拍alpha轴电流
+    SguanQ ibeta_last;                              // (状态)上拍beta轴电流
 
-    SguanQ gain0;                                   // ()
-    SguanQ gain1;                                   // ()
-    SguanQ gain2;                                   // ()
+    SguanQ gain0;                                   // (系数)增益0
+    SguanQ gain1;                                   // (系数)增益1
+    SguanQ gain2;                                   // (系数)增益2
 
-    uint8_t integralfrozen_alpha_flag;              // ()
-    uint8_t integralfrozen_beta_flag;               // ()
+    uint8_t integralfrozen_alpha_flag;              // (状态)alpha轴积分冻结标志
+    uint8_t integralfrozen_beta_flag;               // (状态)beta轴积分冻结标志
 };
 
 // ("无感"滑模观测器，计数27)
@@ -2408,12 +2408,12 @@ void transfer_smo_loop(__LocalSmo *smo){
 
 // ("无感"非线性磁链观测器，计数28)-------------------|------------------------------
 struct __LocalNfoData{
-    SguanQ alpha_out;                               // ()
-    SguanQ beta_out;                                // ()
+    SguanQ alpha_out;                               // (状态)alpha轴磁链估计
+    SguanQ beta_out;                                // (状态)beta轴磁链估计
 
-    SguanQ ls;                                      // ()
-    SguanQ flux_pow;                                // ()
-    SguanQ flux_inv;                                // ()
+    SguanQ ls;                                      // (参数)平均电感
+    SguanQ flux_pow;                                // (系数)磁链平方
+    SguanQ flux_inv;                                // (系数)磁链倒数
 };
 
 // ("无感"非线性磁链观测器，计数28)
@@ -2481,10 +2481,10 @@ void transfer_nfo_loop(__LocalNfo *nfo){
 
 // ("无感"有效磁链观测器，计数29)---------------------|------------------------------
 struct __LocalAfoData{
-    SguanQ alpha_out;                               // ()
-    SguanQ beta_out;                                // ()
+    SguanQ alpha_out;                               // (状态)alpha轴磁链估计
+    SguanQ beta_out;                                // (状态)beta轴磁链估计
 
-    SguanQ flux_inv;                                // ()
+    SguanQ flux_inv;                                // (系数)磁链倒数
 
     SguanQ gain;                                    // (系数)滤波增益
     SguanQ complement_gain;                         // (系数)互补增益
@@ -2544,8 +2544,8 @@ void transfer_afo_loop(__LocalAfo *afo){
 
 // ("无感"高频正弦波注入，计数30)---------------------|------------------------------
 struct __LocalHfiData{
-    SguanQ hfi_angle;                               // ()
-    SguanQ sine[2];                                 // ()
+    SguanQ hfi_angle;                               // (状态)注入相位
+    SguanQ sine[2];                                 // (状态)注入正弦值
 
     SguanQ bpf_i[2];                                // (状态)输入历史
     SguanQ bpf_o[2];                                // (状态)输出历史
@@ -2914,7 +2914,14 @@ void transfer_ekf_loop(__LocalEkf *ekf){
     #endif // VALUE_MODE_MATH
 }
 
-// 4.全局函数transfer延时模块
+// ================================================================================
+// 4.全局函数transfer用户模块
+void transfer_user_loop(UserObservator *user){
+    userobservator_loop(user);
+}
+
+// ================================================================================
+// 5.全局函数transfer延时模块
 // (延时函数"延时一拍"，计数①)------------------------|------------------------------
 struct __LocalDelay1Data{
     SguanQ last;                                    // (状态)上一拍输入
@@ -2979,7 +2986,7 @@ void transfer_delay3_loop(__LocalDelay3 *delay){
 }
 
 // ================================================================================
-// 5.全局函数transfer基础模块
+// 6.全局函数transfer基础模块
 // (正弦发生器，计数1！)------------------------------------------------------------
 void transfer_sine_loop(__LocalSine *sine){
     sine->out.output = math_sin(sine->in.input);
@@ -3008,7 +3015,7 @@ void transfer_atan_loop(__LocalAtan *atan){
 }
 
 // ================================================================================
-// 6.实例获取静态池(实现)
+// 7.实例获取静态池(实现)
 #if CONFIG_TRANSFER1
 static __LocalTransfer1 transfer1_pool[CONFIG_MOTOR][CONFIG_TRANSFER1];
 static __LocalTransfer1Data transfer1_data_pool[CONFIG_MOTOR][CONFIG_TRANSFER1];
@@ -3398,7 +3405,7 @@ __LocalAtan *__local_atan_get(uint8_t motor){
 }
 
 // ================================================================================
-// 7.全局函数transfer初始化函数
+// 8.全局函数transfer初始化函数
 // (初始化函数，拿指针)
 void transfer_init_0(Transfer *transfer){
 

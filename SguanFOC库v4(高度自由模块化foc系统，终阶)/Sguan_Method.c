@@ -25,8 +25,34 @@
  * =================================================================== */
 #include "Sguan_Method.h"
 
+// (D轴电流前馈量)
+SguanQ method_current_d(
+    SguanQ we,
+    SguanQ lq,
+    SguanQ iq){
+    return -(we*lq*iq);
+}
 
+// (Q轴电流前馈量)
+SguanQ method_current_q(
+    SguanQ we,
+    SguanQ ld,
+    SguanQ id,
+    SguanQ flux){
+    return we*(ld*id + flux);
+}
 
+// (转速环速度前馈量)
+SguanQ method_velocity(
+    SguanQ speed,
+    SguanQ ba){
+    return speed*ba;
+}
 
-
-
+// (扰动观测器前馈量)
+SguanQ method_dob(
+    SguanQ fd,
+    SguanQ pn,
+    SguanQ flux){
+    return fd/(((SguanF)1.5)*pn*flux);
+}

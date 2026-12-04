@@ -56,7 +56,9 @@
 typedef enum{
     status_standby = 0,                             // (待机状态)待机
 
-    status_ready,                                   // (初始化状态)准备
+    status_ready,                                   // (初始化状态)准备开始
+    status_prepare,                                 // (初始化状态)预备中
+
     status_initializing,                            // (初始化状态)启动初始
     status_start0_current,                          // (初始化状态)电流开始
     status_start1_angle,                            // (初始化状态)角度开始
@@ -89,7 +91,8 @@ typedef enum{
 
     // (分割线)-------------------------------------|-------------------------------
     state_standby = 0,                              // (standby)待机
-    state_ready,                                    // (ready)准备
+    state_ready,                                    // (ready)准备开始
+    state_prepare,                                  // (prepare)预备中
     state_initializing,                             // (initializing)启动初始
     state_start0_current,                           // (current)电流开始
     state_start1_angle,                             // (angle)角度开始

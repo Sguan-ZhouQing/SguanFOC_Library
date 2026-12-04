@@ -30,33 +30,34 @@
 #include "Sguan_Config.h"
 
 // =================================================|==============================
+// 1.全局method结构体变量声明
 typedef struct{
     #if CONFIG_SGUANQ // 扩展SguanQ浮点数
-    SguanQ             sguanq_ch[CONFIG_SGUANQ];
+    SguanQ sguanq_ch[CONFIG_SGUANQ];
     #endif // CONFIG_SGUANQ
 
     #if CONFIG_INT8 // 扩展8位有符号数
-    int8_t              int8_ch[CONFIG_INT8];
+    int8_t int8_ch[CONFIG_INT8];
     #endif // CONFIG_INT8
 
     #if CONFIG_UINT8 // 扩展8位无符号数
-    uint8_t             uint8_ch[CONFIG_UINT8];
+    uint8_t uint8_ch[CONFIG_UINT8];
     #endif // CONFIG_UINT8
 
     #if CONFIG_INT16 // 扩展16位有符号数
-    int16_t             int16_ch[CONFIG_INT16];
+    int16_t int16_ch[CONFIG_INT16];
     #endif // CONFIG_INT16
 
     #if CONFIG_UINT16 // 扩展16位无符号数
-    uint16_t            uint16_ch[CONFIG_UINT16];
+    uint16_t uint16_ch[CONFIG_UINT16];
     #endif // CONFIG_UINT16
 
     #if CONFIG_INT32 // 扩展32位有符号数
-    int32_t             int32_ch[CONFIG_INT32];
+    int32_t int32_ch[CONFIG_INT32];
     #endif // CONFIG_INT32
 
     #if CONFIG_UINT32 // 扩展32位无符号数
-    uint32_t            uint32_ch[CONFIG_UINT32];
+    uint32_t uint32_ch[CONFIG_UINT32];
     #endif // CONFIG_UINT32
 
     // (分割线)-------------------------------------|-------------------------------
@@ -64,8 +65,24 @@ typedef struct{
 }Method;
 
 // =================================================|==============================
+// 2.全局method函数相关声明
 CPLUSPLUS_C_BEGIN // C和C++配置文件声明_BEGIN
-
+SguanQ method_current_d(
+    SguanQ we,
+    SguanQ lq,
+    SguanQ iq);
+SguanQ method_current_q(
+    SguanQ we,
+    SguanQ ld,
+    SguanQ id,
+    SguanQ flux);
+SguanQ method_velocity(
+    SguanQ speed,
+    SguanQ ba);
+SguanQ method_dob(
+    SguanQ fd,
+    SguanQ pn,
+    SguanQ flux);
 CPLUSPLUS_C_END // C和C++配置文件声明_END
 
 

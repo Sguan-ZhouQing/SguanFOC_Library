@@ -249,6 +249,12 @@
 #define CONFIG_EKF          0
 #endif // DEFINE0_NUM0_EKF
 
+#ifdef DEFINE0_NUM0_USER
+#define CONFIG_USER         DEFINE0_NUM0_USER
+#else // DEFINE0_NUM0_USER
+#define CONFIG_USER         0
+#endif // DEFINE0_NUM0_USER
+
 // ================================================================================
 // 2.Method模块使用的宏定义
 #ifdef DEFINE0_NUM1_SGUANQ

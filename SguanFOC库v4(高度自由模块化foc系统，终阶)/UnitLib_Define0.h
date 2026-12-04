@@ -63,7 +63,9 @@
 #define DEFINE0_NUM0_MRAS       1                   // (uint8_t)"无感"模型参考自适应观测器
 #define DEFINE0_NUM0_EKF        1                   // (uint8_t)"无感"扩展卡尔曼滤波
 
-#define DEFINE0_NUM1_SGUANQ      1                  // (uint8_t)扩展SguanQ浮点数
+#define DEFINE0_NUM0_USER       1                   // (uint8_t)用户自己的观测器
+
+#define DEFINE0_NUM1_SGUANQ     1                   // (uint8_t)扩展SguanQ浮点数
 #define DEFINE0_NUM1_INT8       1                   // (uint8_t)扩展8位有符号数
 #define DEFINE0_NUM1_UINT8      1                   // (uint8_t)扩展8位无符号数
 #define DEFINE0_NUM1_INT16      1                   // (uint8_t)扩展16位有符号数

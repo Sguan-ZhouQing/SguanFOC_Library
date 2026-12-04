@@ -35,23 +35,23 @@
 //   Data 为不透明类型 —— 运行状态定义在 Sguan_Transfer.c，外部不可见
 //   块实例从 transfer_xxx_get() 获取（静态池），data 指针自动绑定
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalTransfer1In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalTransfer1Out;
 
 typedef struct{
-    SguanQ t;
+    SguanQ t;                                       // (参数)采样周期
 
-    SguanQ num0;
-    SguanQ num1;
+    SguanQ num0;                                    // (系数)分子系数0
+    SguanQ num1;                                    // (系数)分子系数1
 
-    SguanQ den0;
-    SguanQ den1;
+    SguanQ den0;                                    // (系数)分母系数0
+    SguanQ den1;                                    // (系数)分母系数1
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalTransfer1Params;
 
 typedef struct __LocalTransfer1Data __LocalTransfer1Data;
@@ -64,25 +64,25 @@ typedef struct __LocalTransfer1{
 }__LocalTransfer1;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalTransfer2In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalTransfer2Out;
 
 typedef struct{
-    SguanQ t;
+    SguanQ t;                                       // (参数)采样周期
 
-    SguanQ num0;
-    SguanQ num1;
-    SguanQ num2;
+    SguanQ num0;                                    // (系数)分子系数0
+    SguanQ num1;                                    // (系数)分子系数1
+    SguanQ num2;                                    // (系数)分子系数2
 
-    SguanQ den0;
-    SguanQ den1;
-    SguanQ den2;
+    SguanQ den0;                                    // (系数)分母系数0
+    SguanQ den1;                                    // (系数)分母系数1
+    SguanQ den2;                                    // (系数)分母系数2
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalTransfer2Params;
 
 typedef struct __LocalTransfer2Data __LocalTransfer2Data;
@@ -95,27 +95,27 @@ typedef struct __LocalTransfer2{
 }__LocalTransfer2;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalTransfer3In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalTransfer3Out;
 
 typedef struct{
-    SguanQ t;
+    SguanQ t;                                       // (参数)采样周期
 
-    SguanQ num0;
-    SguanQ num1;
-    SguanQ num2;
-    SguanQ num3;
+    SguanQ num0;                                    // (系数)分子系数0
+    SguanQ num1;                                    // (系数)分子系数1
+    SguanQ num2;                                    // (系数)分子系数2
+    SguanQ num3;                                    // (系数)分子系数3
 
-    SguanQ den0;
-    SguanQ den1;
-    SguanQ den2;
-    SguanQ den3;
+    SguanQ den0;                                    // (系数)分母系数0
+    SguanQ den1;                                    // (系数)分母系数1
+    SguanQ den2;                                    // (系数)分母系数2
+    SguanQ den3;                                    // (系数)分母系数3
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalTransfer3Params;
 
 typedef struct __LocalTransfer3Data __LocalTransfer3Data;
@@ -128,29 +128,29 @@ typedef struct __LocalTransfer3{
 }__LocalTransfer3;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalTransfer4In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalTransfer4Out;
 
 typedef struct{
-    SguanQ t;
+    SguanQ t;                                       // (参数)采样周期
 
-    SguanQ num0;
-    SguanQ num1;
-    SguanQ num2;
-    SguanQ num3;
-    SguanQ num4;
+    SguanQ num0;                                    // (系数)分子系数0
+    SguanQ num1;                                    // (系数)分子系数1
+    SguanQ num2;                                    // (系数)分子系数2
+    SguanQ num3;                                    // (系数)分子系数3
+    SguanQ num4;                                    // (系数)分子系数4
 
-    SguanQ den0;
-    SguanQ den1;
-    SguanQ den2;
-    SguanQ den3;
-    SguanQ den4;
+    SguanQ den0;                                    // (系数)分母系数0
+    SguanQ den1;                                    // (系数)分母系数1
+    SguanQ den2;                                    // (系数)分母系数2
+    SguanQ den3;                                    // (系数)分母系数3
+    SguanQ den4;                                    // (系数)分母系数4
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalTransfer4Params;
 
 typedef struct __LocalTransfer4Data __LocalTransfer4Data;
@@ -163,31 +163,31 @@ typedef struct __LocalTransfer4{
 }__LocalTransfer4;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalTransfer5In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalTransfer5Out;
 
 typedef struct{
-    SguanQ t;
+    SguanQ t;                                       // (参数)采样周期
 
-    SguanQ num0;
-    SguanQ num1;
-    SguanQ num2;
-    SguanQ num3;
-    SguanQ num4;
-    SguanQ num5;
+    SguanQ num0;                                    // (系数)分子系数0
+    SguanQ num1;                                    // (系数)分子系数1
+    SguanQ num2;                                    // (系数)分子系数2
+    SguanQ num3;                                    // (系数)分子系数3
+    SguanQ num4;                                    // (系数)分子系数4
+    SguanQ num5;                                    // (系数)分子系数5
 
-    SguanQ den0;
-    SguanQ den1;
-    SguanQ den2;
-    SguanQ den3;
-    SguanQ den4;
-    SguanQ den5;
+    SguanQ den0;                                    // (系数)分母系数0
+    SguanQ den1;                                    // (系数)分母系数1
+    SguanQ den2;                                    // (系数)分母系数2
+    SguanQ den3;                                    // (系数)分母系数3
+    SguanQ den4;                                    // (系数)分母系数4
+    SguanQ den5;                                    // (系数)分母系数5
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalTransfer5Params;
 
 typedef struct __LocalTransfer5Data __LocalTransfer5Data;
@@ -200,15 +200,15 @@ typedef struct __LocalTransfer5{
 }__LocalTransfer5;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalIntegratorIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalIntegratorOut;
 
 typedef struct{
-    SguanQ t;
+    SguanQ t;                                       // (参数)采样周期
 }__LocalIntegratorParams;
 
 typedef struct __LocalIntegratorData __LocalIntegratorData;
@@ -221,18 +221,18 @@ typedef struct __LocalIntegrator{
 }__LocalIntegrator;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalDerivativeIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalDerivativeOut;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wc;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wc;                                      // (参数)截止角频率
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalDerivativeParams;
 
 typedef struct __LocalDerivativeData __LocalDerivativeData;
@@ -245,23 +245,23 @@ typedef struct __LocalDerivative{
 }__LocalDerivative;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    uint8_t gpio_a;
-    uint8_t gpio_b;
-    uint8_t gpio_c;
+    uint8_t gpio_a;                                 // (输入)霍尔A电平
+    uint8_t gpio_b;                                 // (输入)霍尔B电平
+    uint8_t gpio_c;                                 // (输入)霍尔C电平
 }__LocalHallIn;
 
 typedef struct{
-    uint8_t sector;
+    uint8_t sector;                                 // (输出)扇区号
 }__LocalHallOut;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wc;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wc;                                      // (参数)截止角频率
 
-    SguanQ hall_high;
-    SguanQ hall_low;
+    SguanQ hall_high;                               // (参数)霍尔上阈值
+    SguanQ hall_low;                                // (参数)霍尔下阈值
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalHallParams;
 
 typedef struct __LocalHallData __LocalHallData;
@@ -274,24 +274,24 @@ typedef struct __LocalHall{
 }__LocalHall;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ ref;
-    SguanQ fbk;
+    SguanQ ref;                                     // (输入)给定值
+    SguanQ fbk;                                     // (输入)反馈值
 }__LocalLadrc1In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalLadrc1Out;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wc;
-    SguanQ wo;
-    SguanQ b0;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wc;                                      // (参数)截止角频率
+    SguanQ wo;                                      // (参数)观测器/谐振角频率
+    SguanQ b0;                                      // (参数)控制增益
 
-    SguanQ out_max;
-    SguanQ out_min;
+    SguanQ out_max;                                 // (参数)输出上限
+    SguanQ out_min;                                 // (参数)输出下限
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalLadrc1Params;
 
 typedef struct __LocalLadrc1Data __LocalLadrc1Data;
@@ -304,24 +304,24 @@ typedef struct __LocalLadrc1{
 }__LocalLadrc1;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ ref;
-    SguanQ fbk;
+    SguanQ ref;                                     // (输入)给定值
+    SguanQ fbk;                                     // (输入)反馈值
 }__LocalLadrc2In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalLadrc2Out;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wc;
-    SguanQ wo;
-    SguanQ b0;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wc;                                      // (参数)截止角频率
+    SguanQ wo;                                      // (参数)观测器/谐振角频率
+    SguanQ b0;                                      // (参数)控制增益
 
-    SguanQ out_max;
-    SguanQ out_min;
+    SguanQ out_max;                                 // (参数)输出上限
+    SguanQ out_min;                                 // (参数)输出下限
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalLadrc2Params;
 
 typedef struct __LocalLadrc2Data __LocalLadrc2Data;
@@ -334,24 +334,24 @@ typedef struct __LocalLadrc2{
 }__LocalLadrc2;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ ref;
-    SguanQ fbk;
+    SguanQ ref;                                     // (输入)给定值
+    SguanQ fbk;                                     // (输入)反馈值
 }__LocalSmcIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalSmcOut;
 
 typedef struct{
-    SguanQ t;
+    SguanQ t;                                       // (参数)采样周期
     
-    SguanQ miu;
-    SguanQ q;
-    SguanQ c;
-    SguanQ gain;
+    SguanQ miu;                                     // (参数)滑模增益
+    SguanQ q;                                       // (参数)滑模系数
+    SguanQ c;                                       // (参数)滑模面系数
+    SguanQ gain;                                    // (参数)增益
 
-    SguanQ int_max;
-    SguanQ int_min;
+    SguanQ int_max;                                 // (参数)积分上限
+    SguanQ int_min;                                 // (参数)积分下限
 }__LocalSmcParams;
 
 typedef struct __LocalSmcData __LocalSmcData;
@@ -364,26 +364,26 @@ typedef struct __LocalSmc{
 }__LocalSmc;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ id_ref;
-    SguanQ iq_ref;
-    SguanQ id;
-    SguanQ iq;
-    SguanQ we;
+    SguanQ id_ref;                                  // (输入)d轴电流给定
+    SguanQ iq_ref;                                  // (输入)q轴电流给定
+    SguanQ id_fbk;                                  // (输入)d轴电流反馈
+    SguanQ iq_fbk;                                  // (输入)q轴电流反馈
+    SguanQ we;                                      // (输入)电角速度
 }__LocalDpccIn;
 
 typedef struct{
-    SguanQ ud;
-    SguanQ uq;
+    SguanQ ud;                                      // (输出)d轴电压
+    SguanQ uq;                                      // (输出)q轴电压
 }__LocalDpccOut;
 
 typedef struct{
-    SguanQ t;
-    SguanQ rs;
-    SguanQ ld;
-    SguanQ lq;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ rs;                                      // (参数)定子电阻
+    SguanQ ld;                                      // (参数)d轴电感
+    SguanQ lq;                                      // (参数)q轴电感
 
-    SguanQ out_max;
-    SguanQ out_min;
+    SguanQ out_max;                                 // (参数)输出上限
+    SguanQ out_min;                                 // (参数)输出下限
 }__LocalDpccParams;
 
 typedef struct __LocalDpccData __LocalDpccData;
@@ -396,30 +396,30 @@ typedef struct __LocalDpcc{
 }__LocalDpcc;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ ref;
-    SguanQ fbk;
+    SguanQ ref;                                     // (输入)给定值
+    SguanQ fbk;                                     // (输入)反馈值
 }__LocalPirIn;
 
 typedef struct{
-    SguanQ i_part;
-    SguanQ output;
+    SguanQ i_part;                                  // (输出)积分项
+    SguanQ output;                                  // (输出)输出值
 }__LocalPirOut;
 
 typedef struct{
-    SguanQ t;
+    SguanQ t;                                       // (参数)采样周期
     
-    SguanQ kp;
-    SguanQ ki;
-    SguanQ kr;
-    SguanQ wr;
-    SguanQ wo;
+    SguanQ kp;                                      // (参数)比例增益
+    SguanQ ki;                                      // (参数)积分增益
+    SguanQ kr;                                      // (参数)谐振增益
+    SguanQ wr;                                      // (参数)阻尼角频率
+    SguanQ wo;                                      // (参数)观测器/谐振角频率
 
-    SguanQ out_max;
-    SguanQ out_min;
-    SguanQ int_max;
-    SguanQ int_min;
+    SguanQ out_max;                                 // (参数)输出上限
+    SguanQ out_min;                                 // (参数)输出下限
+    SguanQ int_max;                                 // (参数)积分上限
+    SguanQ int_min;                                 // (参数)积分下限
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalPirParams;
 
 typedef struct __LocalPirData __LocalPirData;
@@ -432,29 +432,29 @@ typedef struct __LocalPir{
 }__LocalPir;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ ref;
-    SguanQ fbk;
+    SguanQ ref;                                     // (输入)给定值
+    SguanQ fbk;                                     // (输入)反馈值
 }__LocalPidIn;
 
 typedef struct{
-    SguanQ i_part;
-    SguanQ output;
+    SguanQ i_part;                                  // (输出)积分项
+    SguanQ output;                                  // (输出)输出值
 }__LocalPidOut;
 
 typedef struct{
-    SguanQ t;
+    SguanQ t;                                       // (参数)采样周期
     
-    SguanQ kp;
-    SguanQ ki;
-    SguanQ kd;
-    SguanQ wc;
+    SguanQ kp;                                      // (参数)比例增益
+    SguanQ ki;                                      // (参数)积分增益
+    SguanQ kd;                                      // (参数)微分增益
+    SguanQ wc;                                      // (参数)截止角频率
 
-    SguanQ out_max;
-    SguanQ out_min;
-    SguanQ int_max;
-    SguanQ int_min;
+    SguanQ out_max;                                 // (参数)输出上限
+    SguanQ out_min;                                 // (参数)输出下限
+    SguanQ int_max;                                 // (参数)积分上限
+    SguanQ int_min;                                 // (参数)积分下限
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalPidParams;
 
 typedef struct __LocalPidData __LocalPidData;
@@ -467,20 +467,20 @@ typedef struct __LocalPid{
 }__LocalPid;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ error;
+    SguanQ error;                                   // (输入)相位误差
 }__LocalPllIn;
 
 typedef struct{
-    SguanQ we;
-    SguanQ re;
+    SguanQ we;                                      // (输出)电角速度
+    SguanQ re;                                      // (输出)电角度
 }__LocalPllOut;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wc;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wc;                                      // (参数)截止角频率
 
-    uint8_t is_position_mode;
-    uint8_t recalculate_total_flag;
+    uint8_t is_position_mode;                       // (参数)位置模式标志
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalPllParams;
 
 typedef struct __LocalPllData __LocalPllData;
@@ -493,18 +493,18 @@ typedef struct __LocalPll{
 }__LocalPll;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalLpf1In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalLpf1Out;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wc;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wc;                                      // (参数)截止角频率
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalLpf1Params;
 
 typedef struct __LocalLpf1Data __LocalLpf1Data;
@@ -517,18 +517,18 @@ typedef struct __LocalLpf1{
 }__LocalLpf1;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalLpf2In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalLpf2Out;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wc;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wc;                                      // (参数)截止角频率
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalLpf2Params;
 
 typedef struct __LocalLpf2Data __LocalLpf2Data;
@@ -541,18 +541,18 @@ typedef struct __LocalLpf2{
 }__LocalLpf2;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalHpf1In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalHpf1Out;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wc;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wc;                                      // (参数)截止角频率
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalHpf1Params;
 
 typedef struct __LocalHpf1Data __LocalHpf1Data;
@@ -565,18 +565,18 @@ typedef struct __LocalHpf1{
 }__LocalHpf1;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalHpf2In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalHpf2Out;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wc;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wc;                                      // (参数)截止角频率
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalHpf2Params;
 
 typedef struct __LocalHpf2Data __LocalHpf2Data;
@@ -589,19 +589,19 @@ typedef struct __LocalHpf2{
 }__LocalHpf2;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalBpf1In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalBpf1Out;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wc_low;
-    SguanQ wc_high;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wc_low;                                  // (参数)低通截止角频率
+    SguanQ wc_high;                                 // (参数)高通截止角频率
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalBpf1Params;
 
 typedef struct __LocalBpf1Data __LocalBpf1Data;
@@ -614,19 +614,19 @@ typedef struct __LocalBpf1{
 }__LocalBpf1;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalBpf2In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalBpf2Out;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wr;
-    SguanQ wo;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wr;                                      // (参数)阻尼角频率
+    SguanQ wo;                                      // (参数)观测器/谐振角频率
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalBpf2Params;
 
 typedef struct __LocalBpf2Data __LocalBpf2Data;
@@ -639,21 +639,21 @@ typedef struct __LocalBpf2{
 }__LocalBpf2;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalSogiIn;
 
 typedef struct{
-    SguanQ out_q;
-    SguanQ out_d;
+    SguanQ out_q;                                   // (输出)q轴输出
+    SguanQ out_d;                                   // (输出)d轴输出
 }__LocalSogiOut;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wc;
-    SguanQ wo;
-    SguanQ zeta;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wc;                                      // (参数)截止角频率
+    SguanQ wo;                                      // (参数)观测器/谐振角频率
+    SguanQ zeta;                                    // (参数)阻尼比
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalSogiParams;
 
 typedef struct __LocalSogiData __LocalSogiData;
@@ -666,19 +666,19 @@ typedef struct __LocalSogi{
 }__LocalSogi;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalNfIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalNfOut;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wr;
-    SguanQ wo;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wr;                                      // (参数)阻尼角频率
+    SguanQ wo;                                      // (参数)观测器/谐振角频率
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalNfParams;
 
 typedef struct __LocalNfData __LocalNfData;
@@ -691,21 +691,21 @@ typedef struct __LocalNf{
 }__LocalNf;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalTpnfIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalTpnfOut;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wo;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wo;                                      // (参数)观测器/谐振角频率
 
-    SguanQ k1;
-    SguanQ k2;
+    SguanQ k1;                                      // (参数)增益1
+    SguanQ k2;                                      // (参数)增益2
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalTpnfParams;
 
 typedef struct __LocalTpnfData __LocalTpnfData;
@@ -718,32 +718,32 @@ typedef struct __LocalTpnf{
 }__LocalTpnf;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ iq;
-    SguanQ wm;
+    SguanQ iq;                                      // (输入)q轴电流
+    SguanQ wm;                                      // (输入)机械角速度
 }__LocalDobIn;
 
 typedef struct{
-    SguanQ fd;
-    SguanQ wm;
+    SguanQ fd;                                      // (输出)负载转矩
+    SguanQ wm;                                      // (输出)机械角速度
 }__LocalDobOut;
 
 typedef struct{
-    SguanQ t;
+    SguanQ t;                                       // (参数)采样周期
 
-    SguanQ k1;
-    SguanQ k2;
+    SguanQ k1;                                      // (参数)增益1
+    SguanQ k2;                                      // (参数)增益2
 
-    uint8_t pn;
-    SguanQ flux;
-    SguanQ b;
-    SguanQ j;
+    uint8_t pn;                                     // (参数)极对数
+    SguanQ flux;                                    // (参数)永磁体磁链
+    SguanQ b;                                       // (参数)粘滞阻尼
+    SguanQ j;                                       // (参数)转动惯量
 
-    SguanQ out_fd_max;
-    SguanQ out_fd_min;
-    SguanQ out_wm_max;
-    SguanQ out_wm_min;
+    SguanQ out_fd_max;                              // (参数)负载估计上限
+    SguanQ out_fd_min;                              // (参数)负载估计下限
+    SguanQ out_wm_max;                              // (参数)转速估计上限
+    SguanQ out_wm_min;                              // (参数)转速估计下限
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalDobParams;
 
 typedef struct __LocalDobData __LocalDobData;
@@ -756,25 +756,25 @@ typedef struct __LocalDob{
 }__LocalDob;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ ud;
-    SguanQ uq;
-    SguanQ id;
-    SguanQ iq;
-    SguanQ we;
+    SguanQ ud;                                      // (输入)d轴电压
+    SguanQ uq;                                      // (输入)q轴电压
+    SguanQ id;                                      // (输入)d轴电流
+    SguanQ iq;                                      // (输入)q轴电流
+    SguanQ we;                                      // (输入)电角速度
 }__LocalRlsIn;
 
 typedef struct{
-    SguanQ rs;
-    SguanQ ld;
-    SguanQ lq;
+    SguanQ rs;                                      // (参数)定子电阻
+    SguanQ ld;                                      // (参数)d轴电感
+    SguanQ lq;                                      // (参数)q轴电感
 }__LocalRlsOut;
 
 typedef struct{
-    SguanQ t;
-    SguanQ lambda;
-    SguanQ flux;
-    SguanQ theta0[3];
-    SguanQ p0[3][3];
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ lambda;                                  // (参数)遗忘因子
+    SguanQ flux;                                    // (参数)永磁体磁链
+    SguanQ theta0[3];                               // (参数)参数初值(Rs,Ld,Lq)
+    SguanQ p0[3][3];                                // (参数)协方差矩阵初值
 }__LocalRlsParams;
 
 typedef struct __LocalRlsData __LocalRlsData;
@@ -787,33 +787,33 @@ typedef struct __LocalRls{
 }__LocalRls;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ ialpha;
-    SguanQ ibeta;
-    SguanQ ualpha;
-    SguanQ ubeta;
-    SguanQ we;
+    SguanQ ialpha;                                  // (输入)alpha轴电流
+    SguanQ ibeta;                                   // (输入)beta轴电流
+    SguanQ ualpha;                                  // (输入)alpha轴电压
+    SguanQ ubeta;                                   // (输入)beta轴电压
+    SguanQ we;                                      // (输入)电角速度
 }__LocalSmoIn;
 
 typedef struct{
-    SguanQ e_alpha;
-    SguanQ e_beta;
+    SguanQ e_alpha;                                 // (输出)alpha轴反电势
+    SguanQ e_beta;                                  // (输出)beta轴反电势
 }__LocalSmoOut;
 
 typedef struct{
-    SguanQ t;
+    SguanQ t;                                       // (参数)采样周期
 
-    SguanQ rs;
-    SguanQ ld;
-    SguanQ lq;
+    SguanQ rs;                                      // (参数)定子电阻
+    SguanQ ld;                                      // (参数)d轴电感
+    SguanQ lq;                                      // (参数)q轴电感
 
-    SguanQ gain;
+    SguanQ gain;                                    // (参数)增益
 
-    SguanQ out_max;
-    SguanQ out_min;
-    SguanQ int_max;
-    SguanQ int_min;
+    SguanQ out_max;                                 // (参数)输出上限
+    SguanQ out_min;                                 // (参数)输出下限
+    SguanQ int_max;                                 // (参数)积分上限
+    SguanQ int_min;                                 // (参数)积分下限
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalSmoParams;
 
 typedef struct __LocalSmoData __LocalSmoData;
@@ -826,28 +826,28 @@ typedef struct __LocalSmo{
 }__LocalSmo;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ ialpha;
-    SguanQ ibeta;
-    SguanQ ualpha;
-    SguanQ ubeta;
+    SguanQ ialpha;                                  // (输入)alpha轴电流
+    SguanQ ibeta;                                   // (输入)beta轴电流
+    SguanQ ualpha;                                  // (输入)alpha轴电压
+    SguanQ ubeta;                                   // (输入)beta轴电压
 }__LocalNfoIn;
 
 typedef struct{
-    SguanQ sine_hat;
-    SguanQ cosine_hat;
+    SguanQ sine_hat;                                // (输出)正弦估计
+    SguanQ cosine_hat;                              // (输出)余弦估计
 }__LocalNfoOut;
 
 typedef struct{
-    SguanQ t;
+    SguanQ t;                                       // (参数)采样周期
 
-    SguanQ rs;
-    SguanQ ld;
-    SguanQ lq;
-    SguanQ flux;
+    SguanQ rs;                                      // (参数)定子电阻
+    SguanQ ld;                                      // (参数)d轴电感
+    SguanQ lq;                                      // (参数)q轴电感
+    SguanQ flux;                                    // (参数)永磁体磁链
 
-    SguanQ gain;
+    SguanQ gain;                                    // (参数)增益
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalNfoParams;
 
 typedef struct __LocalNfoData __LocalNfoData;
@@ -860,26 +860,26 @@ typedef struct __LocalNfo{
 }__LocalNfo;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ ialpha;
-    SguanQ ibeta;
-    SguanQ ualpha;
-    SguanQ ubeta;
+    SguanQ ialpha;                                  // (输入)alpha轴电流
+    SguanQ ibeta;                                   // (输入)beta轴电流
+    SguanQ ualpha;                                  // (输入)alpha轴电压
+    SguanQ ubeta;                                   // (输入)beta轴电压
 }__LocalAfoIn;
 
 typedef struct{
-    SguanQ sine_hat;
-    SguanQ cosine_hat;
+    SguanQ sine_hat;                                // (输出)正弦估计
+    SguanQ cosine_hat;                              // (输出)余弦估计
 }__LocalAfoOut;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wc;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wc;                                      // (参数)截止角频率
 
-    SguanQ rs;
-    SguanQ lq;
-    SguanQ flux;
+    SguanQ rs;                                      // (参数)定子电阻
+    SguanQ lq;                                      // (参数)q轴电感
+    SguanQ flux;                                    // (参数)永磁体磁链
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalAfoParams;
 
 typedef struct __LocalAfoData __LocalAfoData;
@@ -892,26 +892,26 @@ typedef struct __LocalAfo{
 }__LocalAfo;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ in_iq;
+    SguanQ in_iq;                                   // (输入)q轴高频电流
 }__LocalHfiIn;
 
 typedef struct{
-    SguanQ out_ud;
-    SguanQ out_iq;
+    SguanQ out_ud;                                  // (输出)d轴注入电压
+    SguanQ out_iq;                                  // (输出)解调后的q轴高频电流
 }__LocalHfiOut;
 
 typedef struct{
-    SguanQ t;
-    SguanQ wr;
-    SguanQ wo;
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ wr;                                      // (参数)阻尼角频率
+    SguanQ wo;                                      // (参数)观测器/谐振角频率
 
-    SguanQ k1;
-    SguanQ k2;
+    SguanQ k1;                                      // (参数)增益1
+    SguanQ k2;                                      // (参数)增益2
 
-    SguanQ gain;
-    SguanQ uh;
+    SguanQ gain;                                    // (参数)增益
+    SguanQ uh;                                      // (参数)注入电压幅值
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalHfiParams;
 
 typedef struct __LocalHfiData __LocalHfiData;
@@ -924,28 +924,28 @@ typedef struct __LocalHfi{
 }__LocalHfi;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ ualpha;
-    SguanQ ubeta;
-    SguanQ ialpha;
-    SguanQ ibeta;
-    SguanQ we;
+    SguanQ ualpha;                                  // (输入)alpha轴电压
+    SguanQ ubeta;                                   // (输入)beta轴电压
+    SguanQ ialpha;                                  // (输入)alpha轴电流
+    SguanQ ibeta;                                   // (输入)beta轴电流
+    SguanQ we;                                      // (输入)电角速度
 }__LocalRoloIn;
 
 typedef struct{
-    SguanQ valpha;
-    SguanQ vbeta;
+    SguanQ valpha;                                  // (输出)alpha轴反电势估计
+    SguanQ vbeta;                                   // (输出)beta轴反电势估计
 }__LocalRoloOut;
 
 typedef struct{
-    SguanQ t;
+    SguanQ t;                                       // (参数)采样周期
 
-    SguanQ rs;
-    SguanQ ld;
-    SguanQ lq;
+    SguanQ rs;                                      // (参数)定子电阻
+    SguanQ ld;                                      // (参数)d轴电感
+    SguanQ lq;                                      // (参数)q轴电感
 
-    SguanQ gain;
+    SguanQ gain;                                    // (参数)增益
 
-    uint8_t recalculate_total_flag;
+    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
 }__LocalRoloParams;
 
 typedef struct __LocalRoloData __LocalRoloData;
@@ -958,28 +958,28 @@ typedef struct __LocalRolo{
 }__LocalRolo;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ id;
-    SguanQ iq;
-    SguanQ ud;
-    SguanQ uq;
+    SguanQ id;                                      // (输入)d轴电流
+    SguanQ iq;                                      // (输入)q轴电流
+    SguanQ ud;                                      // (输入)d轴电压
+    SguanQ uq;                                      // (输入)q轴电压
 }__LocalMrasIn;
 
 typedef struct{
-    SguanQ we;
-    SguanQ theta;
+    SguanQ we;                                      // (输出)电角速度
+    SguanQ theta;                                   // (输出)电角度
 }__LocalMrasOut;
 
 typedef struct{
-    SguanQ t;
+    SguanQ t;                                       // (参数)采样周期
 
-    SguanQ kp;
-    SguanQ ki;
-    SguanQ wc;
+    SguanQ kp;                                      // (参数)比例增益
+    SguanQ ki;                                      // (参数)积分增益
+    SguanQ wc;                                      // (参数)截止角频率
 
-    SguanQ rs;
-    SguanQ ld;
-    SguanQ lq;
-    SguanQ flux;
+    SguanQ rs;                                      // (参数)定子电阻
+    SguanQ ld;                                      // (参数)d轴电感
+    SguanQ lq;                                      // (参数)q轴电感
+    SguanQ flux;                                    // (参数)永磁体磁链
 }__LocalMrasParams;
 
 typedef struct __LocalMrasData __LocalMrasData;
@@ -992,27 +992,27 @@ typedef struct __LocalMras{
 }__LocalMras;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ ualpha;
-    SguanQ ubeta;
-    SguanQ ialpha;
-    SguanQ ibeta;
+    SguanQ ualpha;                                  // (输入)alpha轴电压
+    SguanQ ubeta;                                   // (输入)beta轴电压
+    SguanQ ialpha;                                  // (输入)alpha轴电流
+    SguanQ ibeta;                                   // (输入)beta轴电流
 }__LocalEkfIn;
 
 typedef struct{
-    SguanQ we;
-    SguanQ theta;
+    SguanQ we;                                      // (输出)电角速度
+    SguanQ theta;                                   // (输出)电角度
 }__LocalEkfOut;
 
 typedef struct{
-    SguanQ rs;
-    SguanQ ld;
-    SguanQ lq;
-    SguanQ flux;
-    SguanQ t;
-    SguanQ q[4][4];
-    SguanQ r;
-    SguanQ x0[4];
-    SguanQ p0[4][4];
+    SguanQ rs;                                      // (参数)定子电阻
+    SguanQ ld;                                      // (参数)d轴电感
+    SguanQ lq;                                      // (参数)q轴电感
+    SguanQ flux;                                    // (参数)永磁体磁链
+    SguanQ t;                                       // (参数)采样周期
+    SguanQ q[4][4];                                 // (参数)过程噪声协方差
+    SguanQ r;                                       // (参数)测量噪声协方差
+    SguanQ x0[4];                                   // (参数)初始状态
+    SguanQ p0[4][4];                                // (参数)协方差矩阵初值
 }__LocalEkfParams;
 
 typedef struct __LocalEkfData __LocalEkfData;
@@ -1025,11 +1025,11 @@ typedef struct __LocalEkf{
 }__LocalEkf;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalDelay1In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalDelay1Out;
 
 typedef struct __LocalDelay1Data __LocalDelay1Data;
@@ -1041,11 +1041,11 @@ typedef struct __LocalDelay1{
 }__LocalDelay1;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalDelay2In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalDelay2Out;
 
 typedef struct __LocalDelay2Data __LocalDelay2Data;
@@ -1057,11 +1057,11 @@ typedef struct __LocalDelay2{
 }__LocalDelay2;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalDelay3In;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalDelay3Out;
 
 typedef struct __LocalDelay3Data __LocalDelay3Data;
@@ -1073,11 +1073,11 @@ typedef struct __LocalDelay3{
 }__LocalDelay3;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalSineIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalSineOut;
 
 typedef struct __LocalSine{
@@ -1086,11 +1086,11 @@ typedef struct __LocalSine{
 }__LocalSine;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalCosineIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalCosineOut;
 
 typedef struct __LocalCosine{
@@ -1099,12 +1099,12 @@ typedef struct __LocalCosine{
 }__LocalCosine;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ input;                                   // (输入)输入值
 }__LocalSinCosIn;
 
 typedef struct{
-    SguanQ sine;
-    SguanQ cosine;
+    SguanQ sine;                                    // (输出)注入正弦值
+    SguanQ cosine;                                  // (输出)注入余弦值
 }__LocalSinCosOut;
 
 typedef struct __LocalSinCos{
@@ -1113,12 +1113,12 @@ typedef struct __LocalSinCos{
 }__LocalSinCos;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
-    SguanQ base;
+    SguanQ input;                                   // (输入)输入值
+    SguanQ base;                                    // (输入)基准值
 }__LocalTanIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalTanOut;
 
 typedef struct __LocalTan{
@@ -1127,12 +1127,12 @@ typedef struct __LocalTan{
 }__LocalTan;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
-    SguanQ base;
+    SguanQ input;                                   // (输入)输入值
+    SguanQ base;                                    // (输入)基准值
 }__LocalAtanIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ output;                                  // (输出)输出值
 }__LocalAtanOut;
 
 typedef struct __LocalAtan{
@@ -1276,6 +1276,11 @@ typedef struct{
     #endif // CONFIG_EKF
 
     // (分割线)-------------------------------------|------------------------------
+    #if CONFIG_USER // 用户自己的观测器
+    UserObservator user_ch[CONFIG_USER];
+    #endif // CONFIG_USER
+
+    // (分割线)-------------------------------------|------------------------------
     #if CONFIG_DELAY1 // 延时函数"延时一拍"
     __LocalDelay1 *delay1_ch[CONFIG_DELAY1];
     #endif // CONFIG_DELAY1
@@ -1332,6 +1337,8 @@ void transfer_hfi_loop(__LocalHfi *hfi);
 void transfer_rolo_loop(__LocalRolo *rolo);
 void transfer_mras_loop(__LocalMras *mras);
 void transfer_ekf_loop(__LocalEkf *ekf);
+// (分割线)-----------------------------------------|------------------------------
+void transfer_user_loop(UserObservator *user);
 // (分割线)-----------------------------------------|------------------------------
 void transfer_delay1_loop(__LocalDelay1 *delay);
 void transfer_delay2_loop(__LocalDelay2 *delay);
