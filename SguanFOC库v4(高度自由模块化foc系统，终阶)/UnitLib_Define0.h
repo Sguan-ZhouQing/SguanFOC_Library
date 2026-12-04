@@ -60,7 +60,7 @@
 #define DEFINE0_NUM0_AFO        1                   // (uint8_t)"无感"有效磁链观测器
 #define DEFINE0_NUM0_HFI        1                   // (uint8_t)"无感"高频正弦波注入
 #define DEFINE0_NUM0_ROLO       1                   // (uint8_t)"无感"降阶龙伯格观测器
-#define DEFINE0_NUM0_MARS       1                   // (uint8_t)"无感"模型参考自适应观测器
+#define DEFINE0_NUM0_MRAS       1                   // (uint8_t)"无感"模型参考自适应观测器
 #define DEFINE0_NUM0_EKF        1                   // (uint8_t)"无感"扩展卡尔曼滤波
 
 #define DEFINE0_NUM1_SGUANQ      1                  // (uint8_t)扩展SguanQ浮点数

@@ -27,7 +27,7 @@
 #define __SGUAN_TRANSFER_H
 
 /* SguanFOC配置文件声明 */
-#include "Sguan_Config.h"
+#include "UnitLib_UserObservator.h"
 
 // =================================================|==============================
 // 1.半隐藏设计(声明)
@@ -251,7 +251,7 @@ typedef struct{
 }__LocalHallIn;
 
 typedef struct{
-    SguanQ re;
+    uint8_t sector;
 }__LocalHallOut;
 
 typedef struct{
@@ -344,19 +344,14 @@ typedef struct{
 
 typedef struct{
     SguanQ t;
-    SguanQ wc;
+    
+    SguanQ miu;
+    SguanQ q;
+    SguanQ c;
+    SguanQ gain;
 
-    SguanQ kp;
-    SguanQ ki;
-    SguanQ kd;
-
-    SguanQ out_max;
-    SguanQ out_min;
     SguanQ int_max;
     SguanQ int_min;
-
-    uint8_t recalculate_total_flag;
-    uint8_t integral_frozen_flag;
 }__LocalSmcParams;
 
 typedef struct __LocalSmcData __LocalSmcData;
@@ -369,29 +364,26 @@ typedef struct __LocalSmc{
 }__LocalSmc;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ ref;
-    SguanQ fbk;
+    SguanQ id_ref;
+    SguanQ iq_ref;
+    SguanQ id;
+    SguanQ iq;
+    SguanQ we;
 }__LocalDpccIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ ud;
+    SguanQ uq;
 }__LocalDpccOut;
 
 typedef struct{
     SguanQ t;
-    SguanQ wc;
-
-    SguanQ kp;
-    SguanQ ki;
-    SguanQ kd;
+    SguanQ rs;
+    SguanQ ld;
+    SguanQ lq;
 
     SguanQ out_max;
     SguanQ out_min;
-    SguanQ int_max;
-    SguanQ int_min;
-
-    uint8_t recalculate_total_flag;
-    uint8_t integral_frozen_flag;
 }__LocalDpccParams;
 
 typedef struct __LocalDpccData __LocalDpccData;
@@ -409,16 +401,18 @@ typedef struct{
 }__LocalPirIn;
 
 typedef struct{
+    SguanQ i_part;
     SguanQ output;
 }__LocalPirOut;
 
 typedef struct{
     SguanQ t;
-    SguanQ wc;
-
+    
     SguanQ kp;
     SguanQ ki;
-    SguanQ kd;
+    SguanQ kr;
+    SguanQ wr;
+    SguanQ wo;
 
     SguanQ out_max;
     SguanQ out_min;
@@ -426,7 +420,6 @@ typedef struct{
     SguanQ int_min;
 
     uint8_t recalculate_total_flag;
-    uint8_t integral_frozen_flag;
 }__LocalPirParams;
 
 typedef struct __LocalPirData __LocalPirData;
@@ -444,16 +437,17 @@ typedef struct{
 }__LocalPidIn;
 
 typedef struct{
+    SguanQ i_part;
     SguanQ output;
 }__LocalPidOut;
 
 typedef struct{
     SguanQ t;
-    SguanQ wc;
-
+    
     SguanQ kp;
     SguanQ ki;
     SguanQ kd;
+    SguanQ wc;
 
     SguanQ out_max;
     SguanQ out_min;
@@ -461,7 +455,6 @@ typedef struct{
     SguanQ int_min;
 
     uint8_t recalculate_total_flag;
-    uint8_t integral_frozen_flag;
 }__LocalPidParams;
 
 typedef struct __LocalPidData __LocalPidData;
@@ -486,9 +479,7 @@ typedef struct{
     SguanQ t;
     SguanQ wc;
 
-    SguanQ kp;
-    SguanQ ki;
-
+    uint8_t is_position_mode;
     uint8_t recalculate_total_flag;
 }__LocalPllParams;
 
@@ -632,8 +623,8 @@ typedef struct{
 
 typedef struct{
     SguanQ t;
+    SguanQ wr;
     SguanQ wo;
-    SguanQ zeta;
 
     uint8_t recalculate_total_flag;
 }__LocalBpf2Params;
@@ -682,8 +673,8 @@ typedef struct{
 
 typedef struct{
     SguanQ t;
+    SguanQ wr;
     SguanQ wo;
-    SguanQ zeta;
 
     uint8_t recalculate_total_flag;
 }__LocalNfParams;
@@ -725,19 +716,30 @@ typedef struct __LocalTpnf{
 }__LocalTpnf;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ iq;
+    SguanQ wm;
 }__LocalDobIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ fd;
+    SguanQ wm;
 }__LocalDobOut;
 
 typedef struct{
     SguanQ t;
-    SguanQ wo;
 
     SguanQ k1;
     SguanQ k2;
+
+    uint8_t pn;
+    SguanQ flux;
+    SguanQ b;
+    SguanQ j;
+
+    SguanQ out_fd_max;
+    SguanQ out_fd_min;
+    SguanQ out_wm_max;
+    SguanQ out_wm_min;
 
     uint8_t recalculate_total_flag;
 }__LocalDobParams;
@@ -783,19 +785,31 @@ typedef struct __LocalRls{
 }__LocalRls;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ ialpha;
+    SguanQ ibeta;
+    SguanQ uaplha;
+    SguanQ ubeta;
+    SguanQ we;
 }__LocalSmoIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ e_alpha;
+    SguanQ e_beta;
 }__LocalSmoOut;
 
 typedef struct{
     SguanQ t;
-    SguanQ wo;
 
-    SguanQ k1;
-    SguanQ k2;
+    SguanQ rs;
+    SguanQ ld;
+    SguanQ lq;
+
+    SguanQ gain;
+
+    SguanQ out_max;
+    SguanQ out_min;
+    SguanQ int_max;
+    SguanQ int_min;
 
     uint8_t recalculate_total_flag;
 }__LocalSmoParams;
@@ -810,19 +824,26 @@ typedef struct __LocalSmo{
 }__LocalSmo;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ ialpha;
+    SguanQ ibeta;
+    SguanQ ualpha;
+    SguanQ ubeta;
 }__LocalNfoIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ sine_hat;
+    SguanQ cosine_hat;
 }__LocalNfoOut;
 
 typedef struct{
     SguanQ t;
-    SguanQ wo;
 
-    SguanQ k1;
-    SguanQ k2;
+    SguanQ rs;
+    SguanQ ld;
+    SguanQ lq;
+    SguanQ flux;
+
+    SguanQ gain;
 
     uint8_t recalculate_total_flag;
 }__LocalNfoParams;
@@ -837,11 +858,15 @@ typedef struct __LocalNfo{
 }__LocalNfo;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ ialpha;
+    SguanQ ibeta;
+    SguanQ uaplha;
+    SguanQ ubeta;
 }__LocalAfoIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ sine_hat;
+    SguanQ cosine_hat;
 }__LocalAfoOut;
 
 typedef struct{
@@ -919,11 +944,11 @@ typedef struct __LocalRolo{
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
     SguanQ input;
-}__LocalMarsIn;
+}__LocalMrasIn;
 
 typedef struct{
     SguanQ output;
-}__LocalMarsOut;
+}__LocalMrasOut;
 
 typedef struct{
     SguanQ t;
@@ -933,16 +958,16 @@ typedef struct{
     SguanQ k2;
 
     uint8_t recalculate_total_flag;
-}__LocalMarsParams;
+}__LocalMrasParams;
 
-typedef struct __LocalMarsData __LocalMarsData;
+typedef struct __LocalMrasData __LocalMrasData;
 
-typedef struct __LocalMars{
-    __LocalMarsIn in;
-    __LocalMarsOut out;
-    __LocalMarsParams params;
-    __LocalMarsData *data;
-}__LocalMars;
+typedef struct __LocalMras{
+    __LocalMrasIn in;
+    __LocalMrasOut out;
+    __LocalMrasParams params;
+    __LocalMrasData *data;
+}__LocalMras;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
     SguanQ ualpha;
@@ -1220,9 +1245,9 @@ typedef struct{
     __LocalRolo *rolo_ch[CONFIG_ROLO];
     #endif // CONFIG_ROLO
 
-    #if CONFIG_MARS // "无感"模型参考自适应观测器
-    __LocalMars *mars_ch[CONFIG_MARS];
-    #endif // CONFIG_MARS
+    #if CONFIG_MRAS // "无感"模型参考自适应观测器
+    __LocalMras *mras_ch[CONFIG_MRAS];
+    #endif // CONFIG_MRAS
 
     #if CONFIG_EKF // "无感"扩展卡尔曼滤波
     __LocalEkf *ekf_ch[CONFIG_EKF];
@@ -1283,7 +1308,7 @@ void transfer_nfo_loop(__LocalNfo *nfo);
 void transfer_afo_loop(__LocalAfo *afo);
 void transfer_hfi_loop(__LocalHfi *hfi);
 void transfer_rolo_loop(__LocalRolo *rolo);
-void transfer_mars_loop(__LocalMars *mars);
+void transfer_mras_loop(__LocalMras *mras);
 void transfer_ekf_loop(__LocalEkf *ekf);
 // (分割线)-----------------------------------------|------------------------------
 void transfer_delay1_loop(__LocalDelay1 *delay);
@@ -1296,10 +1321,10 @@ void transfer_sincos_loop(__LocalSinCos *sincos);
 void transfer_tan_loop(__LocalTan *tan);
 void transfer_atan_loop(__LocalAtan *atan);
 // (分割线)-----------------------------------------|------------------------------
-void transfer_init_0(Transfer *transfer);       // (指针)初始化
-void transfer_deinit_0(Transfer *transfer);     // (指针)失能
-void transfer_init_1(Transfer *transfer);       // (功能模块)初始化
-void transfer_deinit_1(Transfer *transfer);     // (功能模块)失能
+void transfer_init_0(Transfer *transfer);           // (指针)初始化
+void transfer_deinit_0(Transfer *transfer);         // (指针)失能
+void transfer_init_1(Transfer *transfer);           // (功能模块)初始化
+void transfer_deinit_1(Transfer *transfer);         // (功能模块)失能
 CPLUSPLUS_C_END // C和C++配置文件声明_END
 
 

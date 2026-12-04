@@ -41,8 +41,8 @@ static void __local_derivative_initial(__LocalDerivative *derivative);
 // __local_hall_initial.................此函数无需定义
 static void __local_ladrc1_initial(__LocalLadrc1 *ladrc);
 static void __local_ladrc2_initial(__LocalLadrc2 *ladrc);
-static void __local_smc_initial(__LocalSmc *smc);
-static void __local_dpcc_initial(__LocalDpcc *dpcc);
+// __local_smc_initial..................此函数无需定义
+// __local_dpcc_initial.................此函数无需定义
 static void __local_pir_initial(__LocalPir *pir);
 static void __local_pid_initial(__LocalPid *pid);
 static void __local_pll_initial(__LocalPll *pll);
@@ -58,12 +58,20 @@ static void __local_tpnf_initial(__LocalTpnf *tpnf);
 static void __local_dob_initial(__LocalDob *dob);
 static void __local_rls_step(
     __LocalRls *rls, const SguanQ phi[3], SguanQ y);
-static void __local_smo_initial(__LocalSmo *smo);
+static void __local_smo_step(
+    __LocalSmo *smo, 
+    SguanQ ix_input, 
+    SguanQ ux_input, 
+    SguanQ iy_input, 
+    SguanQ *ix_output, 
+    SguanQ *ex_output, 
+    uint8_t *integralfrozen_flag, 
+    int8_t dir);
 static void __local_nfo_initial(__LocalNfo *nfo);
 static void __local_afo_initial(__LocalAfo *afo);
 static void __local_hfi_initial(__LocalHfi *hfi);
 static void __local_rolo_initial(__LocalRolo *rolo);
-static void __local_mars_initial(__LocalMars *mars);
+static void __local_mras_initial(__LocalMras *mras);
 // __local_ekf_initial..................此函数无需定义
 
 // ()
@@ -98,7 +106,7 @@ static void __local_nfo_init(__LocalNfo *nfo);
 static void __local_afo_init(__LocalAfo *afo);
 static void __local_hfi_init(__LocalHfi *hfi);
 static void __local_rolo_init(__LocalRolo *rolo);
-static void __local_mars_init(__LocalMars *mars);
+static void __local_mras_init(__LocalMras *mras);
 static void __local_ekf_init(__LocalEkf *ekf);
 // (分割线)-------------------------------------------------------------------------
 static void __local_delay1_init(__LocalDelay1 *delay);
@@ -209,8 +217,8 @@ __LocalHfi *__local_hfi_get(uint8_t motor, int ch);
 #if CONFIG_ROLO
 __LocalRolo *__local_rolo_get(uint8_t motor, int ch);
 #endif
-#if CONFIG_MARS
-__LocalMars *__local_mars_get(uint8_t motor, int ch);
+#if CONFIG_MRAS
+__LocalMras *__local_mras_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_EKF
 __LocalEkf *__local_ekf_get(uint8_t motor, int ch);
@@ -263,13 +271,13 @@ static void __local_transfer1_initial(__LocalTransfer1 *transfer){
 
 // (典型一阶传递函数，计数1)
 static void __local_transfer1_init(__LocalTransfer1 *transfer){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_transfer1_init(transfer);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(transfer);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_transfer1_init(transfer);
+    #else // VALUE_MODE_MATH
     __local_transfer1_initial(transfer);
     #endif // VALUE_MODE_MATH
 }
@@ -336,13 +344,13 @@ static void __local_transfer2_initial(__LocalTransfer2 *transfer){
 
 // (典型二阶传递函数，计数2)
 static void __local_transfer2_init(__LocalTransfer2 *transfer){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_transfer2_init(transfer);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(transfer);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_transfer2_init(transfer);
+    #else // VALUE_MODE_MATH
     transfer->data->t_pow2 = math_pow(transfer->params.t, 2);
     __local_transfer2_initial(transfer);
     #endif // VALUE_MODE_MATH
@@ -434,13 +442,13 @@ static void __local_transfer3_initial(__LocalTransfer3 *transfer){
 
 // (典型三阶传递函数，计数3)
 static void __local_transfer3_init(__LocalTransfer3 *transfer){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_transfer3_init(transfer);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(transfer);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_transfer3_init(transfer);
+    #else // VALUE_MODE_MATH
     transfer->data->t_pow2 = math_pow(transfer->params.t, 2);
     transfer->data->t_pow3 = math_pow(transfer->params.t, 3);
     __local_transfer3_initial(transfer);
@@ -550,13 +558,13 @@ static void __local_transfer4_initial(__LocalTransfer4 *transfer){
 
 // (典型四阶传递函数，计数4)
 static void __local_transfer4_init(__LocalTransfer4 *transfer){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_transfer4_init(transfer);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(transfer);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_transfer4_init(transfer);
+    #else // VALUE_MODE_MATH
     transfer->data->t_pow2 = math_pow(transfer->params.t, 2);
     transfer->data->t_pow3 = math_pow(transfer->params.t, 3);
     transfer->data->t_pow4 = math_pow(transfer->params.t, 4);
@@ -704,13 +712,13 @@ static void __local_transfer5_initial(__LocalTransfer5 *transfer){
 
 // (典型五阶传递函数，计数5)
 static void __local_transfer5_init(__LocalTransfer5 *transfer){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_transfer5_init(transfer);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(transfer);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_transfer5_init(transfer);
+    #else // VALUE_MODE_MATH
     transfer->data->t_pow2 = math_pow(transfer->params.t, 2);
     transfer->data->t_pow3 = math_pow(transfer->params.t, 3);
     transfer->data->t_pow4 = math_pow(transfer->params.t, 4);
@@ -766,13 +774,13 @@ struct __LocalIntegratorData{
 
 // (积分器，计数6)
 static void __local_integrator_init(__LocalIntegrator *integrator){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_integrator_init(integrator);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(integrator);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_integrator_init(integrator);
+    #else // VALUE_MODE_MATH
     integrator->data->data_num = integrator->params.t/VALUE_F_TWO;
     #endif // VALUE_MODE_MATH
 }
@@ -815,13 +823,13 @@ static void __local_derivative_initial(__LocalDerivative *derivative){
 
 // (微分器，计数7)
 static void __local_derivative_init(__LocalDerivative *derivative){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_derivative_init(derivative);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(derivative);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_derivative_init(derivative);
+    #else // VALUE_MODE_MATH
     __local_derivative_initial(derivative);
     #endif // VALUE_MODE_MATH
 }
@@ -860,13 +868,13 @@ struct __LocalHallData{
 
 // (霍尔编码器，计数8)
 static void __local_hall_init(__LocalHall *hall){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_hall_init(hall);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(hall);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_hall_init(hall);
+    #else // VALUE_MODE_MATH
     hall->data->gain = VALUE_F_ONE;
     hall->data->complement_gain = 0;
     #endif // VALUE_MODE_MATH
@@ -888,11 +896,11 @@ void transfer_hall_loop(__LocalHall *hall){
     uint8_t signal_a,signal_b,signal_c,sector;
 
     // 3.低通滤波及信号边界判断(防抖动)
-    hall->data->hall_a = hall->data->gain*((float)hall->in.gpio_a) + 
+    hall->data->hall_a = hall->data->gain*((SguanF)hall->in.gpio_a) + 
                     hall->data->complement_gain*hall->data->hall_a;
-    hall->data->hall_b = hall->data->gain*((float)hall->in.gpio_b) + 
+    hall->data->hall_b = hall->data->gain*((SguanF)hall->in.gpio_b) + 
                     hall->data->complement_gain*hall->data->hall_a;
-    hall->data->hall_c = hall->data->gain*((float)hall->in.gpio_c) + 
+    hall->data->hall_c = hall->data->gain*((SguanF)hall->in.gpio_c) + 
                     hall->data->complement_gain*hall->data->hall_a;
     
     if (hall->data->hall_a >= hall->params.hall_high)   signal_a = 1;
@@ -904,7 +912,7 @@ void transfer_hall_loop(__LocalHall *hall){
 
     // 4.霍尔数据处理并输出角度值
     sector = (signal_a << 2) | (signal_b << 1) | (signal_c);
-    hall->out.re = (v[sector - 1]*VALUE_F_2PI)/VALUE_F_SIX;
+    hall->out.sector = v[sector - 1];
     #endif // VALUE_MODE_MATH
 }
 
@@ -949,13 +957,13 @@ static void __local_ladrc1_initial(__LocalLadrc1 *ladrc){
 
 // (一阶线性自抗扰控制，计数9)
 static void __local_ladrc1_init(__LocalLadrc1 *ladrc){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_ladrc1_init(ladrc);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(ladrc);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_ladrc1_init(ladrc);
+    #else // VALUE_MODE_MATH
     __local_ladrc1_initial(ladrc);
     #endif // VALUE_MODE_MATH
 }
@@ -1081,13 +1089,13 @@ static void __local_ladrc2_initial(__LocalLadrc2 *ladrc){
 
 // (二阶线性自抗扰控制，计数10)
 static void __local_ladrc2_init(__LocalLadrc2 *ladrc){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_ladrc2_init(ladrc);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(ladrc);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_ladrc2_init(ladrc);
+    #else // VALUE_MODE_MATH
     __local_ladrc2_initial(ladrc);
     #endif // VALUE_MODE_MATH
 }
@@ -1142,23 +1150,22 @@ void transfer_ladrc2_loop(__LocalLadrc2 *ladrc){
 
 // (传统指数型趋近率的滑模控制，计数11)----------------|------------------------------
 struct __LocalSmcData{
-    SguanQ num;
-    SguanQ den;
+    SguanQ d_i;                                     // ()
+
+    uint8_t integralfrozen_flag;                    // ()
 };
 
 // (传统指数型趋近率的滑模控制，计数11)
-static void __local_smc_initial(__LocalSmc *smc){
-
-}
-
-// (传统指数型趋近率的滑模控制，计数11)
 static void __local_smc_init(__LocalSmc *smc){
+    // 初始化为零
+    __LOCAL_ZERO_ALL(smc);
+
+    // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_smc_init(smc);
     #else // VALUE_MODE_MATH
-
-
-    
+    smc->data->d_i = 0;
+    smc->data->integralfrozen_flag = 0;
     #endif // VALUE_MODE_MATH
 }
 
@@ -1167,32 +1174,72 @@ void transfer_smc_loop(__LocalSmc *smc){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_smc_loop(smc);
     #else // VALUE_MODE_MATH
+    // 1.计算误差和滑模微分
+    SguanQ error_value,d_value,value,i_in;
+    error_value = smc->in.ref - smc->in.fbk;
+    d_value = (error_value - smc->data->d_i)/smc->params.t;
+    value = smc->params.c*error_value + d_value;
 
+    // 2.计算滑模积分输入量
+    i_in = (math_sign(value, VALUE_F_ONE)*smc->params.miu + 
+        smc->params.q*value + 
+        smc->params.c*d_value)*
+        smc->params.gain;
 
-    
+    // 3.积分限幅
+    if (smc->data->integralfrozen_flag){
+        // 如果积分已冻结，保持上次的积分值
+        
+        // 检查是否可以解除冻结
+        // 情况1：误差反向（误差符号与积分输出符号相反）
+        // 情况2：积分值回到限幅范围内
+        if ((i_in*smc->out.output < 0) ||
+            ((smc->out.output < smc->params.int_max) && 
+            (smc->out.output > smc->params.int_min))){
+            smc->data->integralfrozen_flag = 0;
+        }
+    } else{
+        // 正常计算积分
+        smc->out.output += i_in*smc->params.t;
+        
+        // 检查是否达到限幅，达到则冻结积分
+        if (smc->out.output > smc->params.int_max){
+            smc->out.output = smc->params.int_max;
+            smc->data->integralfrozen_flag = 1;
+        }
+        else if (smc->out.output < smc->params.int_min){
+            smc->out.output = smc->params.int_min;
+            smc->data->integralfrozen_flag = 1;
+        }
+    }
 
+    // 4.更新历史输入输出值
+    smc->data->d_i = error_value;
     #endif // VALUE_MODE_MATH
 }
 
 // (增量式电流预测控制，计数12)-----------------------|------------------------------
 struct __LocalDpccData{
-    SguanQ num;
-    SguanQ den;
+    SguanQ id_last;                                 // (状态)上一拍d轴电流
+    SguanQ iq_last;                                 // (状态)上一拍q轴电流
+
+    SguanQ ud_last;                                 // (状态)上一拍d轴电压
+    SguanQ uq_last;                                 // (状态)上一拍q轴电压
 };
 
 // (增量式电流预测控制，计数12)
-static void __local_dpcc_initial(__LocalDpcc *dpcc){
-
-}
-
-// (增量式电流预测控制，计数12)
 static void __local_dpcc_init(__LocalDpcc *dpcc){
+    // 初始化为零
+    __LOCAL_ZERO_ALL(dpcc);
+
+    // 载入初值
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_dpcc_init(dpcc);
     #else // VALUE_MODE_MATH
-
-
-    
+    dpcc->data->id_last = 0;
+    dpcc->data->iq_last = 0;
+    dpcc->data->ud_last = 0;
+    dpcc->data->uq_last = 0;
     #endif // VALUE_MODE_MATH
 }
 
@@ -1201,32 +1248,84 @@ void transfer_dpcc_loop(__LocalDpcc *dpcc){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_dpcc_loop(dpcc);
     #else // VALUE_MODE_MATH
+    SguanQ did, diq;
+    SguanQ ed, eq;
+    SguanQ dud, duq;
+    SguanQ ud, uq;
 
+    // 1.电流增量
+    did = dpcc->in.id - dpcc->data->id_last;
+    diq = dpcc->in.iq - dpcc->data->iq_last;
 
-    
+    // 2.增量误差：e = (i* - i) - Δi  = i* - 2i(k) + i(k-1)
+    ed = (dpcc->in.id_ref - dpcc->in.id) - did;
+    eq = (dpcc->in.iq_ref - dpcc->in.iq) - diq;
 
+    // 3.增量电压（含电阻项与旋转耦合项）
+    dud = (dpcc->params.ld/dpcc->params.t)*ed + 
+        dpcc->params.rs*did - 
+        dpcc->in.we*dpcc->params.lq*diq;
+    duq = (dpcc->params.lq/dpcc->params.t)*eq + 
+        dpcc->params.rs*diq + 
+        dpcc->in.we*dpcc->params.ld*did;
+
+    // 4.电压累加与限幅
+    ud = math_limit(
+        dpcc->data->ud_last + dud, 
+        dpcc->params.out_max, 
+        dpcc->params.out_min);
+    uq = math_limit(dpcc->data->uq_last + duq, 
+        dpcc->params.out_max, 
+        dpcc->params.out_min);
+
+    // 5.更新历史值
+    dpcc->data->id_last = dpcc->in.id;
+    dpcc->data->iq_last = dpcc->in.iq;
+    dpcc->data->ud_last = ud;
+    dpcc->data->uq_last = uq;
+
+    // 6.输出
+    dpcc->out.ud = ud;
+    dpcc->out.uq = uq;
     #endif // VALUE_MODE_MATH
 }
 
 // (比例积分谐振调节器，计数13)-----------------------|------------------------------
 struct __LocalPirData{
-    SguanQ num;
-    SguanQ den;
+    SguanQ r_part;                                  // ()
+
+    SguanQ i[3];                                    // (状态)输入历史
+    SguanQ r[2];                                    // (状态)输出历史
+    
+    SguanQ data_num[2];                             // (系数)分子系数表
+    SguanQ data_den[3];                             // (系数)分母系数表
+
+    uint8_t integralfrozen_flag;                    // ()
 };
 
 // (比例积分谐振调节器，计数13)
 static void __local_pir_initial(__LocalPir *pir){
+    SguanQ twr = pir->params.t*pir->params.wr;
+    SguanQ two_pow2 = pir->params.t*pir->params.wo*pir->params.t*pir->params.wo;
 
+    pir->data->data_num[0] = VALUE_F_FOUR*twr;
+    pir->data->data_num[1] = -VALUE_F_FOUR*twr;
+
+    pir->data->data_den[0] = VALUE_F_FOUR + VALUE_F_FOUR*twr + two_pow2;
+    pir->data->data_den[1] = -VALUE_F_EIGHT + VALUE_F_TWO*two_pow2;
+    pir->data->data_den[2] = VALUE_F_FOUR - VALUE_F_FOUR*twr + two_pow2;
 }
 
 // (比例积分谐振调节器，计数13)
 static void __local_pir_init(__LocalPir *pir){
+    // 初始化为零
+    __LOCAL_ZERO_ALL(pir);
+
+    // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_pir_init(pir);
     #else // VALUE_MODE_MATH
-
-
-    
+    __local_pir_initial(pir);
     #endif // VALUE_MODE_MATH
 }
 
@@ -1235,32 +1334,103 @@ void transfer_pir_loop(__LocalPir *pir){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_pir_loop(pir);
     #else // VALUE_MODE_MATH
+    // 1.传递函数运算系数动态计算
+    if (pir->params.recalculate_total_flag){
+        __local_pir_initial(pir);
+    }
 
+    // 2.计算比例、积分、微分项
+    pir->data->i[0] = pir->in.ref - pir->in.fbk;
+    if (pir->params.ki){
+        // 判断是否需要冻结积分
+        if (pir->data->integralfrozen_flag){
+            // 如果积分已冻结，保持上次的积分值
+            
+            // 检查是否可以解除冻结
+            // 情况1：误差反向（误差符号与积分输出符号相反）
+            // 情况2：积分值回到限幅范围内
+            if ((pir->data->i[0]*pir->out.i_part < 0) ||
+                ((pir->out.i_part < pir->params.int_max) && 
+                (pir->out.i_part > pir->params.int_min))){
+                pir->data->integralfrozen_flag = 0;
+            }
+        } else{
+            // 正常计算积分
+            pir->out.i_part += 
+                pir->params.ki*pir->params.t*pir->data->i[0];
+            
+            // 检查是否达到限幅，达到则冻结积分
+            if (pir->out.i_part > pir->params.int_max){
+                pir->out.i_part = pir->params.int_max;
+                pir->data->integralfrozen_flag = 1;
+            }
+            else if (pir->out.i_part < pir->params.int_min){
+                pir->out.i_part = pir->params.int_min;
+                pir->data->integralfrozen_flag = 1;
+            }
+        }
+    }
+    if (pir->params.kr){
+        // 谐振环节计算
+        pir->data->r_part = 
+            (pir->data->i[0]*pir->data->data_num[0] + 
+            pir->data->i[2]*pir->data->data_num[1] - 
+            pir->data->r[0]*pir->data->data_den[1] - 
+            pir->data->r[1]*pir->data->data_den[2])/pir->data->data_den[0];
 
-    
+        // 更新谐振历史数值
+        pir->data->i[2] = pir->data->i[1];
+        pir->data->i[1] = pir->data->i[0];
+        pir->data->r[1] = pir->data->r[0];
+        pir->data->r[0] = pir->data->r_part;
+    }
 
+    // 3.运算控制器输出量并输出限幅
+    pir->out.output = 
+        pir->data->i[0]*pir->params.kp + 
+        pir->out.i_part + 
+        pir->data->r_part;
+    pir->out.output = math_limit(pir->out.output, 
+        pir->params.out_max, 
+        pir->params.out_min);
     #endif // VALUE_MODE_MATH
 }
 
 // (传统闭环控制器，计数14)---------------------------|------------------------------
 struct __LocalPidData{
+    SguanQ input;
+    SguanQ d_part;
+
     SguanQ num;
     SguanQ den;
+
+    uint8_t integralfrozen_flag;
 };
 
 // (传统闭环控制器，计数14)
 static void __local_pid_initial(__LocalPid *pid){
+    SguanQ wc_max = VALUE_F_ONE / pid->params.t;
+    if (pid->params.wc >= wc_max){
+        pid->params.wc = wc_max;
+    }
 
+    SguanQ temp1 = pid->params.kd*pid->params.wc;
+    SguanQ temp2 = pid->params.t*pid->params.wc;
+    SguanQ den = -VALUE_F_TWO+temp2;
+    pid->data->num = (VALUE_F_FOUR*temp1)/den;
+    pid->data->den = (VALUE_F_TWO+temp2)/den;
 }
 
 // (传统闭环控制器，计数14)
 static void __local_pid_init(__LocalPid *pid){
+    // 初始化为零
+    __LOCAL_ZERO_ALL(pid);
+
+    // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_pid_init(pid);
     #else // VALUE_MODE_MATH
-
-
-    
+    __local_pid_initial(pid);
     #endif // VALUE_MODE_MATH
 }
 
@@ -1269,32 +1439,89 @@ void transfer_pid_loop(__LocalPid *pid){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_pid_loop(pid);
     #else // VALUE_MODE_MATH
+    // 1.传递函数运算系数动态计算
+    if (pid->params.recalculate_total_flag){
+        __local_pid_initial(pid);
+    }
 
+    // 2.计算比例、积分、微分项
+    pid->data->input = pid->in.ref - pid->in.fbk;
+    if (pid->params.ki){
+        // 判断是否需要冻结积分
+        if (pid->data->integralfrozen_flag){
+            // 如果积分已冻结，保持上次的积分值
+            
+            // 检查是否可以解除冻结
+            // 情况1：误差反向（误差符号与积分输出符号相反）
+            // 情况2：积分值回到限幅范围内
+            if ((pid->data->input*pid->out.i_part < 0) ||
+                ((pid->out.i_part < pid->params.int_max) && 
+                (pid->out.i_part > pid->params.int_min))){
+                pid->data->integralfrozen_flag = 0;
+            }
+        } else{
+            // 正常计算积分
+            pid->out.i_part += 
+                pid->params.ki*pid->params.t*pid->data->input;
+            
+            // 检查是否达到限幅，达到则冻结积分
+            if (pid->out.i_part > pid->params.int_max){
+                pid->out.i_part = pid->params.int_max;
+                pid->data->integralfrozen_flag = 1;
+            }
+            else if (pid->out.i_part < pid->params.int_min){
+                pid->out.i_part = pid->params.int_min;
+                pid->data->integralfrozen_flag = 1;
+            }
+        }
+    }
+    if (pid->params.kd){
+        pid->data->d_part = 
+            pid->data->num*pid->data->input -  
+            pid->data->den*pid->data->d_part;
+    }
 
-    
-
+    // 3.运算控制器输出量并输出限幅
+    pid->out.output = 
+        pid->data->input*pid->params.kp + 
+        pid->out.i_part + 
+        pid->data->d_part;
+    pid->out.output = math_limit(pid->out.output, 
+        pid->params.out_max, 
+        pid->params.out_min);
     #endif // VALUE_MODE_MATH
 }
 
 // (开环锁相环，计数15)------------------------------|-------------------------------
 struct __LocalPllData{
-    SguanQ num;
-    SguanQ den;
+    SguanQ we_in;
+    SguanQ re_in;
+
+    SguanQ x_num[2];
+    SguanQ y_num;
 };
 
 // (开环锁相环，计数15)
 static void __local_pll_initial(__LocalPll *pll){
+    SguanQ kp = VALUE_F_SQRT2*pll->params.wc;
+    SguanQ ki = pll->params.wc*pll->params.wc;
 
+    SguanQ temp = pll->params.t*ki;
+    pll->data->x_num[0] = (VALUE_F_TWO*kp+temp)/VALUE_F_TWO;
+    pll->data->x_num[1] = (-VALUE_F_TWO*kp+temp)/VALUE_F_TWO;
+    pll->data->y_num = pll->params.t/VALUE_F_TWO;
 }
 
 // (开环锁相环，计数15)
 static void __local_pll_init(__LocalPll *pll){
+    // 初始化为零
+    __LOCAL_ZERO_ALL(pll);
+
+    // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_pll_init(pll);
     #else // VALUE_MODE_MATH
-
-
-    
+    __local_pll_initial(pll);
     #endif // VALUE_MODE_MATH
 }
 
@@ -1303,10 +1530,27 @@ void transfer_pll_loop(__LocalPll *pll){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_pll_loop(pll);
     #else // VALUE_MODE_MATH
+    // 1.传递函数运算系数动态计算
+    if (pll->params.recalculate_total_flag){
+        __local_pll_initial(pll);
+    }
 
+    // 2.计算PI控制器(并输出We)
+    pll->out.we += 
+        pll->data->x_num[0]*pll->in.error + 
+        pll->data->x_num[1]*pll->data->we_in;
 
-    
+    // 3.计算积分器(并输出Re)
+    pll->out.re += 
+        pll->data->y_num*(pll->out.we + pll->data->re_in);
+    if (!pll->params.is_position_mode){
+        // 非位置环模式：使用normalize_angle函数归一化到[0, 2π)
+        pll->out.re = math_normalize(pll->out.re);
+    }
 
+    // 4.更新历史输入和输出数值
+    pll->data->we_in = pll->in.error;
+    pll->data->re_in = pll->out.we;
     #endif // VALUE_MODE_MATH
 }
 
@@ -1330,13 +1574,13 @@ static void __local_lpf1_initial(__LocalLpf1 *lpf){
 
 // (一阶低通滤波器，计数16)
 static void __local_lpf1_init(__LocalLpf1 *lpf){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_lpf1_init(lpf);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(lpf);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_lpf1_init(lpf);
+    #else // VALUE_MODE_MATH
     __local_lpf1_initial(lpf);
     #endif // VALUE_MODE_MATH
 }
@@ -1388,13 +1632,13 @@ static void __local_lpf2_initial(__LocalLpf2 *lpf){
 
 // (二阶低通滤波器，计数17)
 static void __local_lpf2_init(__LocalLpf2 *lpf){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_lpf2_init(lpf);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(lpf);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_lpf2_init(lpf);
+    #else // VALUE_MODE_MATH
     lpf->data->t_pow2 = math_pow(lpf->params.t, 2);
     __local_lpf2_initial(lpf);
     #endif // VALUE_MODE_MATH
@@ -1448,13 +1692,13 @@ static void __local_hpf1_initial(__LocalHpf1 *hpf){
 
 // (一阶高通滤波器，计数18)
 static void __local_hpf1_init(__LocalHpf1 *hpf){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_hpf1_init(hpf);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(hpf);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_hpf1_init(hpf);
+    #else // VALUE_MODE_MATH
     __local_hpf1_initial(hpf);
     #endif // VALUE_MODE_MATH
 }
@@ -1506,13 +1750,13 @@ static void __local_hpf2_initial(__LocalHpf2 *hpf){
 
 // (二阶高通滤波器，计数19)
 static void __local_hpf2_init(__LocalHpf2 *hpf){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_hpf2_init(hpf);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(hpf);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_hpf2_init(hpf);
+    #else // VALUE_MODE_MATH
     __local_hpf2_initial(hpf);
     #endif // VALUE_MODE_MATH
 }
@@ -1577,13 +1821,13 @@ static void __local_bpf1_initial(__LocalBpf1 *bpf){
 
 // (带通滤波器"一阶低通和高通串联"，计数20)
 static void __local_bpf1_init(__LocalBpf1 *bpf){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_bpf1_init(bpf);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(bpf);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_bpf1_init(bpf);
+    #else // VALUE_MODE_MATH
     __local_bpf1_initial(bpf);
     #endif // VALUE_MODE_MATH
 }
@@ -1625,26 +1869,26 @@ struct __LocalBpf2Data{
 
 // (带通滤波器"典型二阶系统改型"，计数21)
 static void __local_bpf2_initial(__LocalBpf2 *bpf){
-    SguanQ two_zeta = bpf->params.t*bpf->params.wo*bpf->params.zeta;
+    SguanQ twr = bpf->params.t*bpf->params.wr;
     SguanQ two_pow2 = bpf->params.t*bpf->params.wo*bpf->params.t*bpf->params.wo;
 
-    bpf->data->data_num[0] = VALUE_F_FOUR*two_zeta;
-    bpf->data->data_num[1] = -VALUE_F_FOUR*two_zeta;
+    bpf->data->data_num[0] = VALUE_F_FOUR*twr;
+    bpf->data->data_num[1] = -VALUE_F_FOUR*twr;
 
-    bpf->data->data_den[0] = VALUE_F_FOUR + VALUE_F_FOUR*two_zeta + two_pow2;
+    bpf->data->data_den[0] = VALUE_F_FOUR + VALUE_F_FOUR*twr + two_pow2;
     bpf->data->data_den[1] = -VALUE_F_EIGHT + VALUE_F_TWO*two_pow2;
-    bpf->data->data_den[2] = VALUE_F_FOUR - VALUE_F_FOUR*two_zeta + two_pow2;
+    bpf->data->data_den[2] = VALUE_F_FOUR - VALUE_F_FOUR*twr + two_pow2;
 }
 
 // (带通滤波器"典型二阶系统改型"，计数21)
 static void __local_bpf2_init(__LocalBpf2 *bpf){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_bpf2_init(bpf);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(bpf);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_bpf2_init(bpf);
+    #else // VALUE_MODE_MATH
     __local_bpf2_initial(bpf);
     #endif // VALUE_MODE_MATH
 }
@@ -1691,14 +1935,13 @@ static void __local_sogi_initial(__LocalSogi *sogi){
 
 // (广义积分器"典型二阶系统改型"，计数22)
 static void __local_sogi_init(__LocalSogi *sogi){
+    // 初始化为零
+    __LOCAL_ZERO_ALL(sogi);
+
+    // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_sogi_init(sogi);
     #else // VALUE_MODE_MATH
-    // 传递函数运算系数固定计算
-
-
-    // 初始化为零
-
     #endif // VALUE_MODE_MATH
 }
 
@@ -1728,26 +1971,26 @@ struct __LocalNfData{
 
 // (陷波滤波器"典型二阶系统改型"，计数23)
 static void __local_nf_initial(__LocalNf *nf){
-    SguanQ two_zeta = nf->params.t*nf->params.wo*nf->params.zeta;
+    SguanQ twr = nf->params.t*nf->params.wr;
     SguanQ two_pow2 = nf->params.t*nf->params.wo*nf->params.t*nf->params.wo;
 
     nf->data->data_num[0] = VALUE_F_FOUR + two_pow2;
     nf->data->data_num[1] = -VALUE_F_EIGHT + VALUE_F_TWO*two_pow2;
 
-    nf->data->data_den[0] = VALUE_F_FOUR + VALUE_F_FOUR*two_zeta + two_pow2;
+    nf->data->data_den[0] = VALUE_F_FOUR + VALUE_F_FOUR*twr + two_pow2;
     nf->data->data_den[1] = -VALUE_F_EIGHT + VALUE_F_TWO*two_pow2;
-    nf->data->data_den[2] = VALUE_F_FOUR - VALUE_F_FOUR*two_zeta + two_pow2;
+    nf->data->data_den[2] = VALUE_F_FOUR - VALUE_F_FOUR*twr + two_pow2;
 }
 
 // (陷波滤波器"典型二阶系统改型"，计数23)
 static void __local_nf_init(__LocalNf *nf){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_nf_init(nf);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(nf);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_nf_init(nf);
+    #else // VALUE_MODE_MATH
     __local_nf_initial(nf);
     #endif // VALUE_MODE_MATH
 }
@@ -1804,13 +2047,13 @@ static void __local_tpnf_initial(__LocalTpnf *tpnf){
 
 // (陷波滤波器"三参数陷波滤波器"，计数24)
 static void __local_tpnf_init(__LocalTpnf *tpnf){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_tpnf_init(tpnf);
-    #else // VALUE_MODE_MATH
     // 初始化为零
     __LOCAL_ZERO_ALL(tpnf);
 
     // 传递函数运算系数固定计算
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_tpnf_init(tpnf);
+    #else // VALUE_MODE_MATH
     __local_tpnf_initial(tpnf);
     #endif // VALUE_MODE_MATH
 }
@@ -1844,23 +2087,40 @@ void transfer_tpnf_loop(__LocalTpnf *tpnf){
 
 // (超螺旋滑模扰动观测器，计数25)---------------------|------------------------------
 struct __LocalDobData{
-    SguanQ num;
-    SguanQ den;
+    SguanQ i_num;                                   // ()
+    SguanQ o_num;                                   // ()
+    SguanQ o_den;                                   // ()
+
+    SguanQ fd_in;                                   // ()
+    SguanQ wm_in;                                   // ()
+
+    SguanQ gain0;                                   // ()
+    SguanQ gain1;                                   // ()
 };
 
 // (超螺旋滑模扰动观测器，计数25)
 static void __local_dob_initial(__LocalDob *dob){
+    SguanQ den = VALUE_F_TWO*dob->params.j + dob->params.b*dob->params.t;
 
+    dob->data->i_num = dob->params.t/VALUE_F_TWO;
+    dob->data->o_num = (dob->params.j)*(dob->params.t)/den;
+    dob->data->o_den = 
+        (VALUE_F_TWO*dob->params.j - dob->params.b*dob->params.t)/den;
+    dob->data->gain0 = 
+        (((SguanF)1.5)*dob->params.pn*dob->params.flux)/dob->params.j;
+    dob->data->gain1 = VALUE_F_ONE/(dob->params.j);
 }
 
 // (超螺旋滑模扰动观测器，计数25)
 static void __local_dob_init(__LocalDob *dob){
+    // 初始化为零
+    __LOCAL_ZERO_ALL(dob);
+
+    // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_dob_init(dob);
     #else // VALUE_MODE_MATH
-
-
-    
+    __local_dob_initial(dob);
     #endif // VALUE_MODE_MATH
 }
 
@@ -1869,10 +2129,39 @@ void transfer_dob_loop(__LocalDob *dob){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_dob_loop(dob);
     #else // VALUE_MODE_MATH
+    // 1.传递函数运算系数动态计算
+    if (dob->params.recalculate_total_flag){
+        __local_dob_initial(dob);
+    }
 
+    // 2.创建局部变量，并运算(part0)
+    SguanQ part_main,part0,part1,part2,error_wm,sign,temp_fd;
+    part0 = dob->in.iq*dob->data->gain0;
 
+    // 3.计算扰动力矩(part1)
+    error_wm = dob->out.wm - dob->in.wm;
+    sign = math_sign(error_wm, VALUE_F_ONE);
+    temp_fd = sign*dob->params.k2;
+    dob->out.fd += dob->data->i_num*(temp_fd + dob->data->fd_in);
+    dob->out.fd = math_limit(dob->out.fd,
+        dob->params.out_fd_max,
+        dob->params.out_fd_min);
+    part1 = dob->out.fd*dob->data->gain1;
     
+    // 4.计算不连续量(part3)
+    part2 = math_sqrt(math_ads(error_wm))*sign*dob->params.k1;
 
+    // 5.总积分项运算
+    part_main = part0 - part1 - part2;
+    dob->out.wm = dob->data->o_num*(part_main + dob->data->wm_in) + 
+        dob->data->o_den*dob->out.wm;
+    dob->out.wm = Value_Limit(dob->out.wm,
+        dob->params.out_wm_max,
+        dob->params.out_wm_max);
+
+    // 6.更新历史输入输出值
+    dob->data->fd_in = temp_fd;
+    dob->data->wm_in = part_main;
     #endif // VALUE_MODE_MATH
 }
 
@@ -1903,33 +2192,32 @@ static void __local_rls_step(
         den += phi[i]*pphi[i];
     }
 
-    // 2.计算增益与先验误差
+    // 2.计算增益与先验误差，并更新参数估计
     for (i = 0; i < 3; i++){
         k[i] = pphi[i]/den;
         err -= phi[i]*rls->data->theta[i];
     }
-
-    // 3.更新参数估计
     for (i = 0; i < 3; i++){
         rls->data->theta[i] += k[i]*err;
     }
 
-    // 4.更新协方差矩阵
+    // 3.最后更新协方差矩阵
     for (i = 0; i < 3; i++){
         for (j = 0; j < 3; j++){
-            rls->data->p[i][j] = (rls->data->p[i][j] - k[i]*pphi[j])/rls->params.lambda;
+            rls->data->p[i][j] = 
+                (rls->data->p[i][j] - k[i]*pphi[j])/rls->params.lambda;
         }
     }
 }
 
 // (电机参数在线辨识观测器，计数26)
 static void __local_rls_init(__LocalRls *rls){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_rls_init(rls);
-    #else // VALUE_MODE_MATH
     // 1.清除输入输出与运算状态
     __LOCAL_ZERO_ALL(rls);
 
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_rls_init(rls);
+    #else // VALUE_MODE_MATH
     // 2.载入用户初值
     uint8_t i, j;
     for (i = 0; i < 3; i++){
@@ -1980,23 +2268,85 @@ void transfer_rls_loop(__LocalRls *rls){
 
 // ("无感"滑模观测器，计数27)-------------------------|------------------------------
 struct __LocalSmoData{
-    SguanQ num;
-    SguanQ den;
+    SguanQ ialpha_now;                              // ()
+    SguanQ ibeta_now;                               // ()
+    SguanQ ialpha_last;                             // ()
+    SguanQ ibeta_last;                              // ()
+
+    SguanQ gain0;                                   // ()
+    SguanQ gain1;                                   // ()
+    SguanQ gain2;                                   // ()
+
+    uint8_t integralfrozen_alpha_flag;              // ()
+    uint8_t integralfrozen_beta_flag;               // ()
 };
 
 // ("无感"滑模观测器，计数27)
-static void __local_smo_initial(__LocalSmo *smo){
+static void __local_smo_step(
+    __LocalSmo *smo, 
+    SguanQ ix_input, 
+    SguanQ ux_input, 
+    SguanQ iy_input, 
+    SguanQ *ix_output, 
+    SguanQ *ex_output, 
+    uint8_t *integralfrozen_flag, 
+    int8_t dir){
+    // 局部临时变量定义
+    SguanQ integrate_input,part0,part1,part2,part3;
+    part0 = ux_input*smo->data->gain0;
+    part1 = (*ex_output)*smo->data->gain0;
+    part2 = (*ix_output)*smo->data->gain1;
+    part3 = smo->in.we*smo->data->gain2*iy_input*dir;
+    integrate_input = part0 - part1 - part2 + part3;
+    
+    // 积分x轴，判断是否需要冻结积分
+    if (*integralfrozen_flag){
+        // 如果积分已冻结，保持上次的积分值
+        
+        // 检查是否可以解除冻结
+        // 情况1：误差反向（误差符号与积分输出符号相反）
+        // 情况2：积分值回到限幅范围内
+        if ((integrate_input*(*ix_output) < 0) ||  // 误差反向
+            (((*ix_output) < smo->params.int_max) && 
+            ((*ix_output) > smo->params.int_min))){
+            (*integralfrozen_flag) = 0;
+        }
+    } else{
+        // 正常计算积分
+        (*ix_output) += integrate_input*smo->params.t;
+        
+        // 检查是否达到限幅，达到则冻结积分
+        if ((*ix_output) > smo->params.int_max){
+            (*ix_output) = smo->params.int_max;
+            (*integralfrozen_flag) = 1;
+        }
+        else if ((*ix_output) < smo->params.int_min){
+            (*ix_output) = smo->params.int_min;
+            (*integralfrozen_flag) = 1;
+        }
+    }
 
+    // 输出x轴的预测反电动势，并滤波
+    SguanQ error = (*ix_output) - ix_input;
+	error = math_limit(error, 
+        smo->params.out_max, 
+        smo->params.out_min);	
+    (*ex_output) = error*smo->params.gain;
 }
 
 // ("无感"滑模观测器，计数27)
 static void __local_smo_init(__LocalSmo *smo){
+    // 初始化为零
+    __LOCAL_ZERO_ALL(smo);
+
+    // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_smo_init(smo);
     #else // VALUE_MODE_MATH
-
-
-    
+    smo->data->gain0 = VALUE_F_ONE/smo->params.ld;
+    smo->data->gain1 = smo->params.rs/smo->params.ld;
+    smo->data->gain2 = 
+        (smo->params.ld-smo->params.lq)/smo->params.ld;
     #endif // VALUE_MODE_MATH
 }
 
@@ -2005,32 +2355,65 @@ void transfer_smo_loop(__LocalSmo *smo){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_smo_loop(smo);
     #else // VALUE_MODE_MATH
+    // 1.传递函数运算系数动态计算
+    if (smo->params.recalculate_total_flag){
+        smo->data->gain0 = VALUE_F_ONE/smo->params.ld;
+        smo->data->gain1 = smo->params.rs/smo->params.ld;
+        smo->data->gain2 = 
+            (smo->params.ld-smo->params.lq)/smo->params.ld;
+    }
 
-
+    // 2.运算静止坐标系下的滑模观测器
+    __local_smo_step(smo, 
+        smo->in.ialpha, 
+        smo->in.uaplha, 
+        smo->data->ibeta_last, 
+        &smo->data->ialpha_now, 
+        &smo->out.e_alpha, 
+        &smo->data->integralfrozen_alpha_flag, 
+        -1);
+    __local_smo_step(smo, 
+        smo->in.ibeta, 
+        smo->in.ubeta, 
+        smo->data->ialpha_last, 
+        &smo->data->ibeta_now, 
+        &smo->out.e_beta, 
+        &smo->data->integralfrozen_beta_flag, 
+        1);
     
-
+    // 3.更新历史数值
+    smo->data->ialpha_last = smo->data->ialpha_now;
+    smo->data->ibeta_last = smo->data->ibeta_now;
     #endif // VALUE_MODE_MATH
 }
 
 // ("无感"非线性磁链观测器，计数28)-------------------|------------------------------
 struct __LocalNfoData{
-    SguanQ num;
-    SguanQ den;
+    SguanQ alpha_out;                               // ()
+    SguanQ beta_out;                                // ()
+
+    SguanQ ls;                                      // ()
+    SguanQ flux_pow;                                // ()
+    SguanQ flux_inv;                                // ()
 };
 
 // ("无感"非线性磁链观测器，计数28)
 static void __local_nfo_initial(__LocalNfo *nfo){
-
+    nfo->data->ls = (nfo->params.ld+nfo->params.lq)/VALUE_F_TWO;
+    nfo->data->flux_pow = nfo->params.flux*nfo->params.flux;
+    nfo->data->flux_inv = (VALUE_F_ONE/(nfo->params.flux));
 }
 
 // ("无感"非线性磁链观测器，计数28)
 static void __local_nfo_init(__LocalNfo *nfo){
+    // 初始化为零
+    __LOCAL_ZERO_ALL(nfo);
+
+    // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_nfo_init(nfo);
     #else // VALUE_MODE_MATH
-
-
-    
+    __local_nfo_initial(nfo);
     #endif // VALUE_MODE_MATH
 }
 
@@ -2039,10 +2422,41 @@ void transfer_nfo_loop(__LocalNfo *nfo){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_nfo_loop(nfo);
     #else // VALUE_MODE_MATH
+    // 1.传递函数运算系数动态计算
+    if (nfo->params.recalculate_total_flag){
+        __local_nfo_initial(nfo);
+    }
 
+    // 2.运算非线性磁链观测器
+    SguanQ num0,num1,gain0,gain1,flux_error;
+    num0 = nfo->in.ialpha*nfo->data->ls;
+    num1 = nfo->in.ibeta*nfo->data->ls;
 
-    
+    gain0 = nfo->data->alpha_out - num0;
+    gain1 = nfo->data->beta_out - num1;
+    flux_error = 
+        nfo->data->flux_pow - 
+        gain0*gain0 - 
+        gain1*gain1;
 
+    SguanQ alpha = 
+        nfo->params.gain*gain0*flux_error + 
+        nfo->in.ualpha - 
+        nfo->in.ialpha*nfo->params.rs;
+    SguanQ beta = 
+        nfo->params.gain*gain1*flux_error + 
+        nfo->in.ubeta - 
+        nfo->in.ibeta*nfo->params.rs;
+
+    // 3.计算积分器
+    nfo->data->alpha_out += alpha*nfo->params.t;
+    nfo->data->beta_out += beta*nfo->params.t;
+
+    // 4.输出角度信息sin和cos
+    nfo->out.cosine_hat = 
+        (nfo->data->alpha_out - num0)*nfo->data->flux_inv;
+    nfo->out.sine_hat = 
+        (nfo->data->beta_out - num1)*nfo->data->flux_inv;
     #endif // VALUE_MODE_MATH
 }
 
@@ -2059,12 +2473,13 @@ static void __local_afo_initial(__LocalAfo *afo){
 
 // ("无感"有效磁链观测器，计数29)
 static void __local_afo_init(__LocalAfo *afo){
+    // 初始化为零
+    __LOCAL_ZERO_ALL(afo);
+
+    // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_afo_init(afo);
     #else // VALUE_MODE_MATH
-
-
-    
     #endif // VALUE_MODE_MATH
 }
 
@@ -2093,12 +2508,13 @@ static void __local_hfi_initial(__LocalHfi *hfi){
 
 // ("无感"高频正弦波注入，计数30)
 static void __local_hfi_init(__LocalHfi *hfi){
+    // 初始化为零
+    __LOCAL_ZERO_ALL(hfi);
+
+    // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_hfi_init(hfi);
     #else // VALUE_MODE_MATH
-
-
-    
     #endif // VALUE_MODE_MATH
 }
 
@@ -2127,12 +2543,13 @@ static void __local_rolo_initial(__LocalRolo *rolo){
 
 // ("无感"降阶龙伯格观测器，计数31)
 static void __local_rolo_init(__LocalRolo *rolo){
+    // 初始化为零
+    __LOCAL_ZERO_ALL(rolo);
+
+    // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_rolo_init(rolo);
     #else // VALUE_MODE_MATH
-
-
-    
     #endif // VALUE_MODE_MATH
 }
 
@@ -2149,31 +2566,32 @@ void transfer_rolo_loop(__LocalRolo *rolo){
 }
 
 // ("无感"模型参考自适应观测器，计数32)---------------|-------------------------------
-struct __LocalMarsData{
+struct __LocalMrasData{
     SguanQ num;
     SguanQ den;
 };
 
 // ("无感"模型参考自适应观测器，计数32)
-static void __local_mars_initial(__LocalMars *mars){
+static void __local_mras_initial(__LocalMras *mras){
 
 }
 
 // ("无感"模型参考自适应观测器，计数32)
-static void __local_mars_init(__LocalMars *mars){
+static void __local_mras_init(__LocalMras *mras){
+    // 初始化为零
+    __LOCAL_ZERO_ALL(mras);
+
+    // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_mars_init(mars);
+    patch_mras_init(mras);
     #else // VALUE_MODE_MATH
-
-
-    
     #endif // VALUE_MODE_MATH
 }
 
 // ("无感"模型参考自适应观测器，计数32)
-void transfer_mars_loop(__LocalMars *mars){
+void transfer_mras_loop(__LocalMras *mras){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_mars_loop(mars);
+    patch_mras_loop(mras);
     #else // VALUE_MODE_MATH
 
 
@@ -2193,12 +2611,12 @@ struct __LocalEkfData{
 
 // ("无感"扩展卡尔曼滤波，计数33)
 static void __local_ekf_init(__LocalEkf *ekf){
-    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
-    patch_ekf_init(ekf);
-    #else // VALUE_MODE_MATH
     // 1.清除输入输出与运算状态
     __LOCAL_ZERO_ALL(ekf);
 
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    patch_ekf_init(ekf);
+    #else // VALUE_MODE_MATH
     // 2.载入用户初值
     uint8_t i, j;
     ekf->data->ls = VALUE_F_HALF*(ekf->params.ld + ekf->params.lq);
@@ -2726,13 +3144,13 @@ __LocalRolo *__local_rolo_get(uint8_t motor, int ch){
     return self;
 }
 #endif
-#if CONFIG_MARS
-static __LocalMars mars_pool[CONFIG_MOTOR][CONFIG_MARS];
-static __LocalMarsData mars_data_pool[CONFIG_MOTOR][CONFIG_MARS];
-__LocalMars *__local_mars_get(uint8_t motor, int ch){
-    if (motor >= CONFIG_MOTOR || ch >= CONFIG_MARS) return 0;
-    __LocalMars *self = &mars_pool[motor][ch];
-    self->data = &mars_data_pool[motor][ch];
+#if CONFIG_MRAS
+static __LocalMras mras_pool[CONFIG_MOTOR][CONFIG_MRAS];
+static __LocalMrasData mras_data_pool[CONFIG_MOTOR][CONFIG_MRAS];
+__LocalMras *__local_mras_get(uint8_t motor, int ch){
+    if (motor >= CONFIG_MOTOR || ch >= CONFIG_MRAS) return 0;
+    __LocalMras *self = &mras_pool[motor][ch];
+    self->data = &mras_data_pool[motor][ch];
     return self;
 }
 #endif

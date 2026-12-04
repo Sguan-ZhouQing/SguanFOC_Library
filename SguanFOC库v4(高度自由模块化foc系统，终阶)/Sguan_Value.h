@@ -103,6 +103,7 @@ typedef float                   SguanF;
 #define VALUE_F_PI_2            (SguanF)1.570796326794896619
 #define VALUE_F_2_SQRT2         (SguanF)2.828427124746190098
 #define VALUE_F_SQRT3           (SguanF)1.732050807568877293
+#define VALUE_F_SQRT2           (SguanF)1.414213562373095048
 #define VALUE_F_INV_SQRT3       (SguanF)0.577350269189625764
 #define VALUE_F_SQRT3_2         (SguanF)0.866025403784438646
 #define VALUE_F_2_3             (SguanF)0.666666666666666666

@@ -237,11 +237,11 @@
 #define CONFIG_ROLO         0
 #endif // DEFINE0_NUM0_ROLO
 
-#ifdef DEFINE0_NUM0_MARS
-#define CONFIG_MARS         DEFINE0_NUM0_MARS
-#else // DEFINE0_NUM0_MARS
-#define CONFIG_MARS         0
-#endif // DEFINE0_NUM0_MARS
+#ifdef DEFINE0_NUM0_MRAS
+#define CONFIG_MRAS         DEFINE0_NUM0_MRAS
+#else // DEFINE0_NUM0_MRAS
+#define CONFIG_MRAS         0
+#endif // DEFINE0_NUM0_MRAS
 
 #ifdef DEFINE0_NUM0_EKF
 #define CONFIG_EKF          DEFINE0_NUM0_EKF
