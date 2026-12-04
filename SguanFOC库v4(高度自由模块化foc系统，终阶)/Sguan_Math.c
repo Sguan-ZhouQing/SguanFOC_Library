@@ -1782,6 +1782,31 @@ __LOCAL_WEAK void math_clarke1(
     (*i_beta) = math_mul(math_sub(i_b,i_c), temp_inv_sqrt3);
 }
 
+// (等幅值克拉克的逆变换)
+__LOCAL_WEAK void math_iclarke(
+    SguanQ *i_a, 
+    SguanQ *i_b, 
+    SguanQ *i_c, 
+    SguanQ i_alpha, 
+    SguanQ i_beta){
+    #if VALUE_MODE_MATH==VALUE_MODE_Q15
+    const SguanQ temp_half = VALUE_Q15_HALF;
+    const SguanQ temp_sqrt3_2 = VALUE_Q15_SQRT3_2;
+    #elif VALUE_MODE_MATH==VALUE_MODE_Q31
+    const SguanQ temp_half = VALUE_Q31_HALF;
+    const SguanQ temp_sqrt3_2 = VALUE_Q31_SQRT3_2;
+    #else // VALUE_MODE_MATH
+    const SguanQ temp_half = VALUE_F_HALF;
+    const SguanQ temp_sqrt3_2 = VALUE_F_SQRT3_2;
+    #endif // VALUE_MODE_MATH
+
+    SguanQ temp_alpha_half = math_mul(i_alpha, temp_half);
+    SguanQ temp_beta_sqrt3 = math_mul(i_beta, temp_sqrt3_2);
+    (*i_a) = i_alpha;
+    (*i_b) = math_sub(temp_beta_sqrt3, temp_alpha_half);
+    (*i_c) = math_sub(-temp_alpha_half, temp_beta_sqrt3);
+}
+
 // (帕克变换)
 __LOCAL_WEAK void math_park(
     SguanQ *i_d, 

@@ -75,6 +75,12 @@ void math_clarke1(
     SguanQ i_a, 
     SguanQ i_b,
     SguanQ i_c);
+void math_iclarke(
+    SguanQ *i_a, 
+    SguanQ *i_b, 
+    SguanQ *i_c, 
+    SguanQ i_alpha, 
+    SguanQ i_beta);
 void math_park(
     SguanQ *i_d, 
     SguanQ *i_q, 

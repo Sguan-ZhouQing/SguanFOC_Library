@@ -150,7 +150,7 @@ void patch_rolo_init(__LocalRolo *rolo){
 
 }
 
-void patch_mars_init(__LocalMars *mars){
+void patch_mras_init(__LocalMras *mras){
 
 }
 
@@ -283,7 +283,7 @@ void patch_rolo_loop(__LocalRolo *rolo){
 
 }
 
-void patch_mars_loop(__LocalMars *mars){
+void patch_mras_loop(__LocalMras *mras){
 
 }
 

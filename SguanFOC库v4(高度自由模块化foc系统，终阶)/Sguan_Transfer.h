@@ -643,11 +643,13 @@ typedef struct{
 }__LocalSogiIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ out_q;
+    SguanQ out_d;
 }__LocalSogiOut;
 
 typedef struct{
     SguanQ t;
+    SguanQ wc;
     SguanQ wo;
     SguanQ zeta;
 
@@ -787,7 +789,7 @@ typedef struct __LocalRls{
 typedef struct{
     SguanQ ialpha;
     SguanQ ibeta;
-    SguanQ uaplha;
+    SguanQ ualpha;
     SguanQ ubeta;
     SguanQ we;
 }__LocalSmoIn;
@@ -860,7 +862,7 @@ typedef struct __LocalNfo{
 typedef struct{
     SguanQ ialpha;
     SguanQ ibeta;
-    SguanQ uaplha;
+    SguanQ ualpha;
     SguanQ ubeta;
 }__LocalAfoIn;
 
@@ -871,10 +873,11 @@ typedef struct{
 
 typedef struct{
     SguanQ t;
-    SguanQ wo;
+    SguanQ wc;
 
-    SguanQ k1;
-    SguanQ k2;
+    SguanQ rs;
+    SguanQ lq;
+    SguanQ flux;
 
     uint8_t recalculate_total_flag;
 }__LocalAfoParams;
@@ -889,19 +892,24 @@ typedef struct __LocalAfo{
 }__LocalAfo;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ in_iq;
 }__LocalHfiIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ out_ud;
+    SguanQ out_iq;
 }__LocalHfiOut;
 
 typedef struct{
     SguanQ t;
+    SguanQ wr;
     SguanQ wo;
 
     SguanQ k1;
     SguanQ k2;
+
+    SguanQ gain;
+    SguanQ uh;
 
     uint8_t recalculate_total_flag;
 }__LocalHfiParams;
@@ -916,19 +924,26 @@ typedef struct __LocalHfi{
 }__LocalHfi;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ ualpha;
+    SguanQ ubeta;
+    SguanQ ialpha;
+    SguanQ ibeta;
+    SguanQ we;
 }__LocalRoloIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ valpha;
+    SguanQ vbeta;
 }__LocalRoloOut;
 
 typedef struct{
     SguanQ t;
-    SguanQ wo;
 
-    SguanQ k1;
-    SguanQ k2;
+    SguanQ rs;
+    SguanQ ld;
+    SguanQ lq;
+
+    SguanQ gain;
 
     uint8_t recalculate_total_flag;
 }__LocalRoloParams;
@@ -943,21 +958,28 @@ typedef struct __LocalRolo{
 }__LocalRolo;
 // (分割线)-----------------------------------------|-------------------------------
 typedef struct{
-    SguanQ input;
+    SguanQ id;
+    SguanQ iq;
+    SguanQ ud;
+    SguanQ uq;
 }__LocalMrasIn;
 
 typedef struct{
-    SguanQ output;
+    SguanQ we;
+    SguanQ theta;
 }__LocalMrasOut;
 
 typedef struct{
     SguanQ t;
-    SguanQ wo;
 
-    SguanQ k1;
-    SguanQ k2;
+    SguanQ kp;
+    SguanQ ki;
+    SguanQ wc;
 
-    uint8_t recalculate_total_flag;
+    SguanQ rs;
+    SguanQ ld;
+    SguanQ lq;
+    SguanQ flux;
 }__LocalMrasParams;
 
 typedef struct __LocalMrasData __LocalMrasData;
