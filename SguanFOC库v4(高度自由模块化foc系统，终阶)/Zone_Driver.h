@@ -32,7 +32,10 @@
 // =================================================|==============================
 // 1.电机驱动能力表(局部)
 typedef struct{
-    void   (*set_pwm)(const uint32_t duty[8]);      // (输出)PWM占空比下发
+    void   (*set_pwm)(const uint32_t duty[6]);      // (输出)PWM占空比下发
+    uint8_t (*read_hall0)(void);                    // (输入)Hall的A相
+    uint8_t (*read_hall1)(void);                    // (输入)Hall的B相
+    uint8_t (*read_hall2)(void);                    // (输入)Hall的C相
     SguanQ (*read_adc0)(void);                      // (输入)ADC0采样值
     SguanQ (*read_adc1)(void);                      // (输入)ADC1采样值
     SguanQ (*read_adc2)(void);                      // (输入)ADC2采样值

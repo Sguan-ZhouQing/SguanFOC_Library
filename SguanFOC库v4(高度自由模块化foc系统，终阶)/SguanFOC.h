@@ -27,33 +27,20 @@
 #define __SGUANFOC_H
 
 /* SguanFOC配置文件声明 */
-#include "Sguan_Method.h"
-#include "Sguan_Modbus.h"
-#include "Sguan_MotorStatus.h"
-#include "Sguan_Printf.h"
-#include "Sguan_Transfer.h"
+#include "Sguan_Method.h"                           // (方式方法)
+#include "Sguan_Modbus.h"                           // (通信协议)
+#include "Sguan_MotorStatus.h"                      // (电机状态)
+#include "Sguan_Printf.h"                           // (串口调试)
+#include "Sguan_Transfer.h"                         // (传函模块)
 
 // =================================================|==============================
 // 1.全局宏定义设计
-#define SGUANFOC_MOTOR_ONE              0X00        // 
-#define SGUANFOC_MOTOR_TWO              0X01        // 
-#define SGUANFOC_MOTOR_THREE            0X02        // 
-#define SGUANFOC_MOTOR_FOUR             0X03        // 
-#define SGUANFOC_MOTOR_FIVE             0X04        // 
-#define SGUANFOC_MOTOR_SIX              0X05        // 
-
-#define SGUANFOC_CONTROL_TORUE          0x00        // 
-#define SGUANFOC_CONTROL_VELOCITY       0x01        // 
-#define SGUANFOC_CONTROL_POSITION       0x02        // 
-
-#define SGUANFOC_CURRENT_U              0x00        // 
-#define SGUANFOC_CURRENT_V              0x01        // 
-#define SGUANFOC_CURRENT_W              0x02        // 
-#define SGUANFOC_CURRENT_OTHER          0x03        // 
-
-#define SGUANFOC_HALL_A                 0x00        // 
-#define SGUANFOC_HALL_B                 0x01        // 
-#define SGUANFOC_HALL_C                 0x02        // 
+#define SGUANFOC_MOTOR_ONE                  0X00    // 电机1号宏定义
+#define SGUANFOC_MOTOR_TWO                  0X01    // 电机2号宏定义
+#define SGUANFOC_MOTOR_THREE                0X02    // 电机3号宏定义
+#define SGUANFOC_MOTOR_FOUR                 0X03    // 电机4号宏定义
+#define SGUANFOC_MOTOR_FIVE                 0X04    // 电机5号宏定义
+#define SGUANFOC_MOTOR_SIX                  0X05    // 电机6号宏定义
 
 // =================================================|==============================
 // 2.局部结构体(声明)
@@ -88,73 +75,66 @@ typedef struct{
 }Foc;
 
 typedef struct{
-    SguanQ real_speed;                              // ()
-    SguanQ real_position;                           // ()
-    SguanQ real_We;                                 // ()
-    SguanQ real_Re;                                 // ()
+    SguanQ real_speed;                              // (编码器)speed机械角速度
+    SguanQ real_position;                           // (编码器)position机械角度
+    SguanQ real_we;                                 // (编码器)we电子角速度
+    SguanQ real_re;                                 // (编码器)re电子角度
 
-    SguanQ real_offset;                             // ()
+    SguanQ real_offset;                             // (编码器)offset角度偏置
 
     // (分割线)-------------------------------------|-------------------------------
-    SguanQ other_speed;                             // ()
-    SguanQ other_position;                          // ()
-    SguanQ other_We;                                // ()
-    SguanQ other_Re;                                // ()
+    SguanQ other_speed;                             // (编码器other)speed机械角速度
+    SguanQ other_position;                          // (编码器other)position机械角度
+    SguanQ other_we;                                // (编码器other)we电子角速度
+    SguanQ other_re;                                // (编码器other)re电子角度
 
-    SguanQ other_offset;                            // ()
+    SguanQ other_offset;                            // (编码器other)offset角度偏置
 }Encoder;
 
 typedef struct{
-    SguanQ real_id;                                 // (Current电流)Real实际D轴电流
-    SguanQ real_iq;                                 // (Current电流)Real实际Q轴电流
+    SguanQ real_id;                                 // (电流)Real实际D轴电流
+    SguanQ real_iq;                                 // (电流)Real实际Q轴电流
 
-    SguanQ real_ia;                                 // (Current相电流)A相电流
-    SguanQ real_ib;                                 // (Current相电流)B相电流
-    SguanQ real_ic;                                 // (Current相电流)C相电流
+    SguanQ real_ia;                                 // (相电流)A相电流
+    SguanQ real_ib;                                 // (相电流)B相电流
+    SguanQ real_ic;                                 // (相电流)C相电流
 
-    SguanQ real_ialpha;                             // (Current中间量电流)alpha轴电流
-    SguanQ real_ibeta;                              // (Current中间量电流)beta轴电流
+    SguanQ real_ialpha;                             // (中间量电流)alpha轴电流
+    SguanQ real_ibeta;                              // (中间量电流)beta轴电流
 
-    SguanQ real_is;                                 // (Current电流)电流峰值
-    SguanQ real_ibus;                               // (Current电流)母线电流
+    SguanQ real_is;                                 // (电流)电流峰值
+    SguanQ real_ibus;                               // (电流)母线电流
 
     SguanQ final_gain;                              // (ADC增益)最终的ADC电流采样增益
-    int32_t current_offset0;                        // (Current电流偏置)offset偏置位
-    int32_t current_offset1;                        // (Current电流偏置)offset偏置位
-    int32_t current_offset2;                        // (Current电流偏置)offset偏置位
+    int32_t current_offset0;                        // (电流偏置)offset偏置位
+    int32_t current_offset1;                        // (电流偏置)offset偏置位
+    int32_t current_offset2;                        // (电流偏置)offset偏置位
 }Current;
 
 // =================================================|==============================
 // 3.全局结构体及函数(声明)
 typedef struct{
-    uint8_t run;                                    // []
-    uint8_t id;                                     // []
+    uint8_t run;                                    // [标志位]运行设置函数
+    uint8_t id;                                     // [标志位]电机当前号码
 
-    Method method;                                  // []
-    Modbus modbus;                                  // []
-    MotorStatus motorstatus;                        // []
-    Printf printf;                                  // []
-    Transfer transfer;                              // []
+    Method method;                                  // [外部结构]方式方法
+    Modbus modbus;                                  // [外部结构]通信协议
+    MotorStatus motorstatus;                        // [外部结构]电机状态
+    Printf printf;                                  // [外部结构]串口调试
+    Transfer transfer;                              // [外部结构]传函模块
 
-    Foc foc;                                        // []
-    Encoder encoder;                                // []
-    Current current;                                // []
+    Foc foc;                                        // [内嵌结构]foc控制核心
+    Encoder encoder;                                // [内嵌结构]角度相关
+    Current current;                                // [内嵌结构]电流相关
 
-    void (*func_high_loop)(void);                   // []
-    void (*func_low_loop)(void);                    // []
-    void (*func_printf_loop)(uint8_t *,uint16_t);   // []
-    void (*func_main_loop)(void);                   // []
+    void (*func_high_loop)(void);                   // [函数]高频电控核心任务
+    void (*func_low_loop)(void);                    // [函数]低频状态调度任务
+    void (*func_master_loop)(void);                 // [函数]主循环持续任务
 }SguanFoc;
 
-// extern SguanFoc sguanfoc[CONFIG_MOTOR];
-void __local_high_loop(const uint8_t *cmds, int count);
-
-
-#define SGUANFOC_HIGH_LOOP(arr) do { \
-    int count = (int)(sizeof(arr)/sizeof((arr)[0])); \
-    sguanfoc_high_loop((arr), count); \
-} while (0)
+void sguanfoc_master_loop(void);
 void sguanfoc_printf_loop(uint8_t *data, uint16_t length);
+void sguanfoc_modbus_loop(uint8_t *data, uint16_t length);
 
 
 #endif // SGUANFOC_H

@@ -2734,7 +2734,6 @@ void transfer_mras_loop(__LocalMras *mras){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
     patch_mras_loop(mras);
     #else // VALUE_MODE_MATH
-    
     // 1.初始变量定义
     SguanQ eps, we_raw, did_ref, diq_ref, theta;
     SguanQ id_ref, iq_ref, we;

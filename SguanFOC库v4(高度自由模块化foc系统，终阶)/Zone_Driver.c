@@ -67,7 +67,10 @@
 
 // (本地函数声明宏)
 #define __LOCAL_DECLARE(n) \
-    static void   __local_set_pwm_m##n(const uint32_t duty[8]); \
+    static void   __local_set_pwm_m##n(const uint32_t duty[6]); \
+    static uint8_t __local_read_hall0_m##n(void); \
+    static uint8_t __local_read_hall1_m##n(void); \
+    static uint8_t __local_read_hall2_m##n(void); \
     static SguanQ __local_read_adc0_m##n(void); \
     static SguanQ __local_read_adc1_m##n(void); \
     static SguanQ __local_read_adc2_m##n(void); \
@@ -106,6 +109,9 @@ __LOCAL_MOTOR_FOREACH(__LOCAL_DECLARE)
 // (能力表项生成宏)
 #define __LOCAL_OPS_ENTRY(n) { \
     __local_set_pwm_m##n, \
+    __local_read_hall0_m##n, \
+    __local_read_hall1_m##n, \
+    __local_read_hall2_m##n, \
     __local_read_adc0_m##n, \
     __local_read_adc1_m##n, \
     __local_read_adc2_m##n, \
@@ -176,9 +182,27 @@ void driver_initial(void){
 
 // (分割线)-------------------------------------------------------------------------
 // (下发三相PWM)
-static void __local_set_pwm_m1(const uint32_t duty[8]){ 
+static void __local_set_pwm_m1(const uint32_t duty[6]){ 
     // Write_your_driver_code
     (void)duty; 
+}
+
+// (Hall的A相)
+static uint8_t __local_read_hall0_m1(void){ 
+    // Write_your_driver_code
+    return 0; 
+}
+
+// (Hall的B相)
+static uint8_t __local_read_hall1_m1(void){ 
+    // Write_your_driver_code
+    return 0; 
+}
+
+// (Hall的C相)
+static uint8_t __local_read_hall2_m1(void){ 
+    // Write_your_driver_code
+    return 0; 
 }
 
 // (ADC0采样值)
@@ -335,8 +359,11 @@ static void __local_fault2_loop_m1(void){
     // Write_your_driver_code
 }
 
-#if CONFIG_MOTOR > SGUANFOC_MOTOR_TWO
-static void   __local_set_pwm_m2(const uint32_t duty[8]){ (void)duty; }
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_TWO
+static void   __local_set_pwm_m2(const uint32_t duty[6]){ (void)duty; }
+static uint8_t __local_read_hall0_m2(void){ return 0; }
+static uint8_t __local_read_hall1_m2(void){ return 0; }
+static uint8_t __local_read_hall2_m2(void){ return 0; }
 static SguanQ __local_read_adc0_m2(void){ return (SguanQ)0; }
 static SguanQ __local_read_adc1_m2(void){ return (SguanQ)0; }
 static SguanQ __local_read_adc2_m2(void){ return (SguanQ)0; }
@@ -366,10 +393,13 @@ static void   __local_undertemp_pcb_loop_m2(void){ }
 static void   __local_fault0_loop_m2(void){ }
 static void   __local_fault1_loop_m2(void){ }
 static void   __local_fault2_loop_m2(void){ }
-#endif
+#endif // CONFIG_MOTOR
 
-#if CONFIG_MOTOR > SGUANFOC_MOTOR_THREE
-static void   __local_set_pwm_m3(const uint32_t duty[8]){ (void)duty; }
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_THREE
+static void   __local_set_pwm_m3(const uint32_t duty[6]){ (void)duty; }
+static uint8_t __local_read_hall0_m3(void){ return 0; }
+static uint8_t __local_read_hall1_m3(void){ return 0; }
+static uint8_t __local_read_hall2_m3(void){ return 0; }
 static SguanQ __local_read_adc0_m3(void){ return (SguanQ)0; }
 static SguanQ __local_read_adc1_m3(void){ return (SguanQ)0; }
 static SguanQ __local_read_adc2_m3(void){ return (SguanQ)0; }
@@ -399,10 +429,13 @@ static void   __local_undertemp_pcb_loop_m3(void){ }
 static void   __local_fault0_loop_m3(void){ }
 static void   __local_fault1_loop_m3(void){ }
 static void   __local_fault2_loop_m3(void){ }
-#endif
+#endif // CONFIG_MOTOR
 
-#if CONFIG_MOTOR > SGUANFOC_MOTOR_FOUR
-static void   __local_set_pwm_m4(const uint32_t duty[8]){ (void)duty; }
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_FOUR
+static void   __local_set_pwm_m4(const uint32_t duty[6]){ (void)duty; }
+static uint8_t __local_read_hall0_m4(void){ return 0; }
+static uint8_t __local_read_hall1_m4(void){ return 0; }
+static uint8_t __local_read_hall2_m4(void){ return 0; }
 static SguanQ __local_read_adc0_m4(void){ return (SguanQ)0; }
 static SguanQ __local_read_adc1_m4(void){ return (SguanQ)0; }
 static SguanQ __local_read_adc2_m4(void){ return (SguanQ)0; }
@@ -432,10 +465,13 @@ static void   __local_undertemp_pcb_loop_m4(void){ }
 static void   __local_fault0_loop_m4(void){ }
 static void   __local_fault1_loop_m4(void){ }
 static void   __local_fault2_loop_m4(void){ }
-#endif
+#endif // CONFIG_MOTOR
 
-#if CONFIG_MOTOR > SGUANFOC_MOTOR_FIVE
-static void   __local_set_pwm_m5(const uint32_t duty[8]){ (void)duty; }
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_FIVE
+static void   __local_set_pwm_m5(const uint32_t duty[6]){ (void)duty; }
+static uint8_t __local_read_hall0_m5(void){ return 0; }
+static uint8_t __local_read_hall1_m5(void){ return 0; }
+static uint8_t __local_read_hall2_m5(void){ return 0; }
 static SguanQ __local_read_adc0_m5(void){ return (SguanQ)0; }
 static SguanQ __local_read_adc1_m5(void){ return (SguanQ)0; }
 static SguanQ __local_read_adc2_m5(void){ return (SguanQ)0; }
@@ -465,10 +501,13 @@ static void   __local_undertemp_pcb_loop_m5(void){ }
 static void   __local_fault0_loop_m5(void){ }
 static void   __local_fault1_loop_m5(void){ }
 static void   __local_fault2_loop_m5(void){ }
-#endif
+#endif // CONFIG_MOTOR
 
-#if CONFIG_MOTOR > SGUANFOC_MOTOR_SIX
-static void   __local_set_pwm_m6(const uint32_t duty[8]){ (void)duty; }
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_SIX
+static void   __local_set_pwm_m6(const uint32_t duty[6]){ (void)duty; }
+static uint8_t __local_read_hall0_m6(void){ return 0; }
+static uint8_t __local_read_hall1_m6(void){ return 0; }
+static uint8_t __local_read_hall2_m6(void){ return 0; }
 static SguanQ __local_read_adc0_m6(void){ return (SguanQ)0; }
 static SguanQ __local_read_adc1_m6(void){ return (SguanQ)0; }
 static SguanQ __local_read_adc2_m6(void){ return (SguanQ)0; }
@@ -498,4 +537,4 @@ static void   __local_undertemp_pcb_loop_m6(void){ }
 static void   __local_fault0_loop_m6(void){ }
 static void   __local_fault1_loop_m6(void){ }
 static void   __local_fault2_loop_m6(void){ }
-#endif
+#endif // CONFIG_MOTOR

@@ -28,27 +28,35 @@
 
 /* SguanFOC配置文件声明 */
 #include "SguanFOC.h"
+#include "UnitLib_Design.h"
 
+void main_high_loop_m1(SguanFoc *sguan);
+void main_master_loop_m1(SguanFoc *sguan);
 
-void main_high_loop_one(SguanFoc *sguan);
-void main_high_loop_two(SguanFoc *sguan);
-void main_high_loop_three(SguanFoc *sguan);
-void main_high_loop_four(SguanFoc *sguan);
-void main_high_loop_five(SguanFoc *sguan);
-void main_high_loop_six(SguanFoc *sguan);
-// =====================================================
-void main_high_loop(SguanFoc *sguan);
-// =====================================================
-void main_low_loop(SguanFoc *sguan);
-// =====================================================
-void main_main_loop_one(SguanFoc *sguan);
-void main_main_loop_two(SguanFoc *sguan);
-void main_main_loop_three(SguanFoc *sguan);
-void main_main_loop_four(SguanFoc *sguan);
-void main_main_loop_five(SguanFoc *sguan);
-void main_main_loop_six(SguanFoc *sguan);
-// =====================================================
-void main_main_loop(SguanFoc *sguan);
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_TWO
+void main_high_loop_m2(SguanFoc *sguan);
+void main_master_loop_m2(SguanFoc *sguan);
+#endif // CONFIG_MOTOR
+
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_THREE
+void main_high_loop_m3(SguanFoc *sguan);
+void main_master_loop_m3(SguanFoc *sguan);
+#endif // CONFIG_MOTOR
+
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_FOUR
+void main_high_loop_m4(SguanFoc *sguan);
+void main_master_loop_m4(SguanFoc *sguan);
+#endif // CONFIG_MOTOR
+
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_FIVE
+void main_high_loop_m5(SguanFoc *sguan);
+void main_master_loop_m5(SguanFoc *sguan);
+#endif // CONFIG_MOTOR
+
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_SIX
+void main_high_loop_m6(SguanFoc *sguan);
+void main_master_loop_m6(SguanFoc *sguan);
+#endif // CONFIG_MOTOR
 
 
 #endif // UNITLIB_MAIN_H

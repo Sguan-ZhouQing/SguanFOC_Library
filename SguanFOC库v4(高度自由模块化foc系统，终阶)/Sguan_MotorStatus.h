@@ -85,7 +85,7 @@ typedef enum{
 
 typedef enum{
     // (分割线)-------------------------------------|-------------------------------
-    // standby      ready          start0_current  start1_angle
+    // ready        prepare       start0_current  start1_angle
     // 电流偏置计算||开PWM和栅极驱动||->电流计算开始->角度计算开始->控制器
     // ...........................||->角度偏置计算->xxxxxxxxxxx->xxxxx
 

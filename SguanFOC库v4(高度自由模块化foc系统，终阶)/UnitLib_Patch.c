@@ -134,11 +134,11 @@ void patch_smo_init(__LocalSmo *smo){
 
 }
 
-void patch_nlfo_init(__LocalNfo *nlfo){
+void patch_nfo_init(__LocalNfo *nlfo){
 
 }
 
-void patch_vcfo_init(__LocalAfo *vcfo){
+void patch_afo_init(__LocalAfo *vcfo){
 
 }
 
@@ -267,11 +267,11 @@ void patch_smo_loop(__LocalSmo *smo){
 
 }
 
-void patch_nlfo_loop(__LocalNfo *nlfo){
+void patch_nfo_loop(__LocalNfo *nlfo){
 
 }
 
-void patch_vcfo_loop(__LocalAfo *vcfo){
+void patch_afo_loop(__LocalAfo *vcfo){
 
 }
 

@@ -31,9 +31,8 @@
 #include <stdio.h>                                  // (C标准库......)
 #include <string.h>                                 // (C标准库......)
 #include "UnitLib_Define0.h"                        // (应用库UnitLib)
-#include "UnitLib_Define1.h"                        // (应用库UnitLib)
-#include "UserMotor_Define2.h"                      // (电参库UserMotor)
-#include "Zone_Define3.h"                           // (用户驱动层Zone)
+#include "UserMotor_Define1.h"                      // (电参库UserMotor)
+#include "Zone_Define2.h"                           // (用户驱动层Zone)
 
 // =================================================|==============================
 // 1.C和C++配置文件声明

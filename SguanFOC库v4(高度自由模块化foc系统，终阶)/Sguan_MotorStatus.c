@@ -92,6 +92,7 @@ static void __local_event_manual1(
     const __LocalTab *tab);
 static void __local_standby_init(MotorStatus *motorstatus);
 static void __local_ready_init(MotorStatus *motorstatus);
+static void __local_prepare_init(MotorStatus *motorstatus);
 static void __local_initializing_init(MotorStatus *motorstatus);
 static void __local_start0_current_init(MotorStatus *motorstatus);
 static void __local_start1_angle_init(MotorStatus *motorstatus);
@@ -142,8 +143,6 @@ static const __LocalTab __local_motor_tab[] = {
 
     // (分割线)---------------------------------------------------------------------
     {STATUS(status_ready),             EVENT(event_next),              STATUS(status_prepare)},
-    
-    // (分割线)---------------------------------------------------------------------
     {STATUS(status_prepare),           EVENT(event_initializing),      STATUS(status_initializing)},
     {STATUS(status_prepare),           EVENT(event_standby0),          STATUS(status_standby)},
 
@@ -283,7 +282,7 @@ static void (*const __local_action_init[])(MotorStatus *) = {
     __local_standby_init,
 
     __local_ready_init,
-    // __local__init,
+    __local_prepare_init,
     __local_initializing_init,
     __local_start0_current_init,
     __local_start1_angle_init,
@@ -313,7 +312,7 @@ static void (*const __local_action_loop[])(uint8_t id) = {
     __local_standby_loop,
 
     __local_ready_loop,
-    // __local_ready_loop,
+    __local_ready_loop,
     __local_initial_loop,
     __local_initial_loop,
     __local_initial_loop,
@@ -376,8 +375,13 @@ static void __local_standby_init(MotorStatus *motorstatus){
 
 // (就绪状态初始化)
 static void __local_ready_init(MotorStatus *motorstatus){
-    driver_ops[motorstatus->params.motor_id].start();
     motorstatus->state = state_ready;
+}
+
+// (就绪状态初始化)
+static void __local_prepare_init(MotorStatus *motorstatus){
+    driver_ops[motorstatus->params.motor_id].start();
+    motorstatus->state = state_prepare;
 }
 
 // (初始化状态入口)
@@ -404,7 +408,7 @@ static void __local_com_init(MotorStatus *motorstatus){
 // (故障状态初始化)
 static void __local_fault_init(MotorStatus *motorstatus){
     driver_ops[motorstatus->params.motor_id].stop();
-    motorstatus->error_code = (STATUS(motorstatus->status) - 8);
+    motorstatus->error_code = (STATUS(motorstatus->status) - 9);
     motorstatus->state = state_fault;
 }
 
