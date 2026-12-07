@@ -104,7 +104,7 @@ uint8_t math_swpwm(int8_t *sector, uint32_t *num_count,
     SguanQ ubus, SguanQ we, 
     SguanQ ua, SguanQ ub, SguanQ uc, SguanQ umid, 
     uint8_t key[3], SguanQ *d_u, SguanQ *d_v, SguanQ *d_w);
-void math_singlers_start(
+void math_singlers_begin(
     uint8_t sector_svpwm, 
     int16_t motor_ix[3], 
     uint16_t raw_ch0, 

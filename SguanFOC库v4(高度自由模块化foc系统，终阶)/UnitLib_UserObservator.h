@@ -32,28 +32,28 @@
 typedef struct{
     // Write_your_observator_code
     SguanQ in;
-}__LocalIn;
+}__LocalUserIn;
 
 typedef struct{
     // Write_your_observator_code
     SguanQ out;
-}__LocalOut;
+}__LocalUserOut;
 
 typedef struct{
     // Write_your_observator_code
     SguanQ params;
-}__LocalParams;
+}__LocalUserParams;
 
 typedef struct{
     // Write_your_observator_code
     SguanQ data;
-}__LocalData;
+}__LocalUserData;
 
 typedef struct{
-    __LocalIn in;
-    __LocalOut out;
-    __LocalParams params;
-    __LocalData data;
+    __LocalUserIn in;
+    __LocalUserOut out;
+    __LocalUserParams params;
+    __LocalUserData data;
 }UserObservator;
 
 void userobservator_init(UserObservator *userobservator);

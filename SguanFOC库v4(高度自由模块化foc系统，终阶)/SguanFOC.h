@@ -132,6 +132,8 @@ typedef struct{
     void (*func_master_loop)(void);                 // [函数]主循环持续任务
 }SguanFoc;
 
+extern SguanFoc sguanfoc[CONFIG_MOTOR];
+
 void sguanfoc_master_loop(void);
 void sguanfoc_printf_loop(uint8_t *data, uint16_t length);
 void sguanfoc_modbus_loop(uint8_t *data, uint16_t length);

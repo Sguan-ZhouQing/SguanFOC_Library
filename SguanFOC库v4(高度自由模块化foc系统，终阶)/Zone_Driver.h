@@ -36,20 +36,24 @@ typedef struct{
     uint8_t (*read_hall0)(void);                    // (输入)Hall的A相
     uint8_t (*read_hall1)(void);                    // (输入)Hall的B相
     uint8_t (*read_hall2)(void);                    // (输入)Hall的C相
-    SguanQ (*read_adc0)(void);                      // (输入)ADC0采样值
-    SguanQ (*read_adc1)(void);                      // (输入)ADC1采样值
-    SguanQ (*read_adc2)(void);                      // (输入)ADC2采样值
-    SguanQ (*read_adc3)(void);                      // (输入)ADC3采样值
+    SguanQ (*read_adc0_x)(void);                    // (输入)ADC0采样值
+    SguanQ (*read_adc1_x)(void);                    // (输入)ADC1采样值
+    SguanQ (*read_adc2_x)(void);                    // (输入)ADC2采样值
+    SguanQ (*read_adc3_x)(void);                    // (输入)ADC3采样值
+    SguanQ (*read_adc0_y)(void);                    // (输入)ADC0采样值
+    SguanQ (*read_adc1_y)(void);                    // (输入)ADC1采样值
+    SguanQ (*read_adc2_y)(void);                    // (输入)ADC2采样值
+    SguanQ (*read_adc3_y)(void);                    // (输入)ADC3采样值
     SguanQ (*read_vbus)(void);                      // (输入)母线电压采样值
     SguanQ (*read_temp_motor)(void);                // (输入)电机温度采样值
     SguanQ (*read_temp_driver)(void);               // (输入)驱动器件温度采样值
     SguanQ (*read_temp_pcb)(void);                  // (输入)电路板温度采样值
-    void (*start)(void);                            // (动作)启动
-    void (*stop)(void);                             // (动作)停止
+    void (*start_init)(void);                       // (动作)启动
+    void (*stop_deinit)(void);                      // (动作)停止
     void (*standby_loop)(void);                     // (状态)待机
     void (*ready_loop)(void);                       // (状态)就绪
-    void (*initial_loop)(void);                     // (状态)初始化
-    void (*holding_loop)(void);                     // (状态)数值保持
+    void (*start_loop)(void);                       // (状态)初始化
+    void (*com_loop)(void);                         // (状态)数值保持
     void (*above_loop)(void);                       // (状态)数值高
     void (*below_loop)(void);                       // (状态)数值低
     void (*overvoltage_loop)(void);                 // (故障)过压

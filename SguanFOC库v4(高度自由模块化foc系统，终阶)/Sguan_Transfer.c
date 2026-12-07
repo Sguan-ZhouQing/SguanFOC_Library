@@ -3406,23 +3406,530 @@ __LocalAtan *__local_atan_get(uint8_t motor){
 // ================================================================================
 // 8.全局函数transfer初始化函数
 // (初始化函数，拿指针)
-void transfer_init_0(Transfer *transfer){
+void transfer_init_begin(Transfer *transfer, uint8_t id){
+    int ch;
 
-}
+    if (transfer == 0){
+        return;
+    }
 
-// (失能函数，清空指针)
-void transfer_deinit_0(Transfer *transfer){
+    #if CONFIG_TRANSFER1
+    for (ch = 0; ch < CONFIG_TRANSFER1; ch++){
+        transfer->transfer1_ch[ch] = __local_transfer1_get(id, ch);
+    }
+    #endif
 
+    #if CONFIG_TRANSFER2
+    for (ch = 0; ch < CONFIG_TRANSFER2; ch++){
+        transfer->transfer2_ch[ch] = __local_transfer2_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_TRANSFER3
+    for (ch = 0; ch < CONFIG_TRANSFER3; ch++){
+        transfer->transfer3_ch[ch] = __local_transfer3_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_TRANSFER4
+    for (ch = 0; ch < CONFIG_TRANSFER4; ch++){
+        transfer->transfer4_ch[ch] = __local_transfer4_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_TRANSFER5
+    for (ch = 0; ch < CONFIG_TRANSFER5; ch++){
+        transfer->transfer5_ch[ch] = __local_transfer5_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_INTEGRATOR
+    for (ch = 0; ch < CONFIG_INTEGRATOR; ch++){
+        transfer->integrator_ch[ch] = __local_integrator_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_DERIVATIVE
+    for (ch = 0; ch < CONFIG_DERIVATIVE; ch++){
+        transfer->derivative_ch[ch] = __local_derivative_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_HALL
+    for (ch = 0; ch < CONFIG_HALL; ch++){
+        transfer->hall_ch[ch] = __local_hall_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_LADRC1
+    for (ch = 0; ch < CONFIG_LADRC1; ch++){
+        transfer->ladrc1_ch[ch] = __local_ladrc1_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_LADRC2
+    for (ch = 0; ch < CONFIG_LADRC2; ch++){
+        transfer->ladrc2_ch[ch] = __local_ladrc2_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_SMC
+    for (ch = 0; ch < CONFIG_SMC; ch++){
+        transfer->smc_ch[ch] = __local_smc_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_DPCC
+    for (ch = 0; ch < CONFIG_DPCC; ch++){
+        transfer->dpcc_ch[ch] = __local_dpcc_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_PIR
+    for (ch = 0; ch < CONFIG_PIR; ch++){
+        transfer->pir_ch[ch] = __local_pir_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_PID
+    for (ch = 0; ch < CONFIG_PID; ch++){
+        transfer->pid_ch[ch] = __local_pid_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_PLL
+    for (ch = 0; ch < CONFIG_PLL; ch++){
+        transfer->pll_ch[ch] = __local_pll_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_LPF1
+    for (ch = 0; ch < CONFIG_LPF1; ch++){
+        transfer->lpf1_ch[ch] = __local_lpf1_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_LPF2
+    for (ch = 0; ch < CONFIG_LPF2; ch++){
+        transfer->lpf2_ch[ch] = __local_lpf2_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_HPF1
+    for (ch = 0; ch < CONFIG_HPF1; ch++){
+        transfer->hpf1_ch[ch] = __local_hpf1_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_HPF2
+    for (ch = 0; ch < CONFIG_HPF2; ch++){
+        transfer->hpf2_ch[ch] = __local_hpf2_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_BPF1
+    for (ch = 0; ch < CONFIG_BPF1; ch++){
+        transfer->bpf1_ch[ch] = __local_bpf1_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_BPF2
+    for (ch = 0; ch < CONFIG_BPF2; ch++){
+        transfer->bpf2_ch[ch] = __local_bpf2_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_SOGI
+    for (ch = 0; ch < CONFIG_SOGI; ch++){
+        transfer->sogi_ch[ch] = __local_sogi_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_NF
+    for (ch = 0; ch < CONFIG_NF; ch++){
+        transfer->nf_ch[ch] = __local_nf_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_TPNF
+    for (ch = 0; ch < CONFIG_TPNF; ch++){
+        transfer->tpnf_ch[ch] = __local_tpnf_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_DOB
+    for (ch = 0; ch < CONFIG_DOB; ch++){
+        transfer->dob_ch[ch] = __local_dob_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_RLS
+    for (ch = 0; ch < CONFIG_RLS; ch++){
+        transfer->rls_ch[ch] = __local_rls_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_SMO
+    for (ch = 0; ch < CONFIG_SMO; ch++){
+        transfer->smo_ch[ch] = __local_smo_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_NFO
+    for (ch = 0; ch < CONFIG_NFO; ch++){
+        transfer->nfo_ch[ch] = __local_nfo_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_AFO
+    for (ch = 0; ch < CONFIG_AFO; ch++){
+        transfer->afo_ch[ch] = __local_afo_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_HFI
+    for (ch = 0; ch < CONFIG_HFI; ch++){
+        transfer->hfi_ch[ch] = __local_hfi_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_ROLO
+    for (ch = 0; ch < CONFIG_ROLO; ch++){
+        transfer->rolo_ch[ch] = __local_rolo_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_MRAS
+    for (ch = 0; ch < CONFIG_MRAS; ch++){
+        transfer->mras_ch[ch] = __local_mras_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_EKF
+    for (ch = 0; ch < CONFIG_EKF; ch++){
+        transfer->ekf_ch[ch] = __local_ekf_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_DELAY1
+    for (ch = 0; ch < CONFIG_DELAY1; ch++){
+        transfer->delay1_ch[ch] = __local_delay1_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_DELAY2
+    for (ch = 0; ch < CONFIG_DELAY2; ch++){
+        transfer->delay2_ch[ch] = __local_delay2_get(id, ch);
+    }
+    #endif
+
+    #if CONFIG_DELAY3
+    for (ch = 0; ch < CONFIG_DELAY3; ch++){
+        transfer->delay3_ch[ch] = __local_delay3_get(id, ch);
+    }
+    #endif
+
+    transfer->sine = __local_sine_get(id);
+    transfer->cosine = __local_cosine_get(id);
+    transfer->sincos = __local_sincos_get(id);
+    transfer->tan = __local_tan_get(id);
+    transfer->atan = __local_atan_get(id);
 }
 
 // (初始化函数，功能模块初始化)
-void transfer_init_1(Transfer *transfer){
+void transfer_init_end(Transfer *transfer){
+    int ch;
+
+    if (transfer == 0){
+        return;
+    }
+
+    #if CONFIG_TRANSFER1
+    for (ch = 0; ch < CONFIG_TRANSFER1; ch++){
+        if (transfer->transfer1_ch[ch] != 0){
+            __local_transfer1_init(transfer->transfer1_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_TRANSFER2
+    for (ch = 0; ch < CONFIG_TRANSFER2; ch++){
+        if (transfer->transfer2_ch[ch] != 0){
+            __local_transfer2_init(transfer->transfer2_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_TRANSFER3
+    for (ch = 0; ch < CONFIG_TRANSFER3; ch++){
+        if (transfer->transfer3_ch[ch] != 0){
+            __local_transfer3_init(transfer->transfer3_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_TRANSFER4
+    for (ch = 0; ch < CONFIG_TRANSFER4; ch++){
+        if (transfer->transfer4_ch[ch] != 0){
+            __local_transfer4_init(transfer->transfer4_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_TRANSFER5
+    for (ch = 0; ch < CONFIG_TRANSFER5; ch++){
+        if (transfer->transfer5_ch[ch] != 0){
+            __local_transfer5_init(transfer->transfer5_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_INTEGRATOR
+    for (ch = 0; ch < CONFIG_INTEGRATOR; ch++){
+        if (transfer->integrator_ch[ch] != 0){
+            __local_integrator_init(transfer->integrator_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_DERIVATIVE
+    for (ch = 0; ch < CONFIG_DERIVATIVE; ch++){
+        if (transfer->derivative_ch[ch] != 0){
+            __local_derivative_init(transfer->derivative_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_HALL
+    for (ch = 0; ch < CONFIG_HALL; ch++){
+        if (transfer->hall_ch[ch] != 0){
+            __local_hall_init(transfer->hall_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_LADRC1
+    for (ch = 0; ch < CONFIG_LADRC1; ch++){
+        if (transfer->ladrc1_ch[ch] != 0){
+            __local_ladrc1_init(transfer->ladrc1_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_LADRC2
+    for (ch = 0; ch < CONFIG_LADRC2; ch++){
+        if (transfer->ladrc2_ch[ch] != 0){
+            __local_ladrc2_init(transfer->ladrc2_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_SMC
+    for (ch = 0; ch < CONFIG_SMC; ch++){
+        if (transfer->smc_ch[ch] != 0){
+            __local_smc_init(transfer->smc_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_DPCC
+    for (ch = 0; ch < CONFIG_DPCC; ch++){
+        if (transfer->dpcc_ch[ch] != 0){
+            __local_dpcc_init(transfer->dpcc_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_PIR
+    for (ch = 0; ch < CONFIG_PIR; ch++){
+        if (transfer->pir_ch[ch] != 0){
+            __local_pir_init(transfer->pir_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_PID
+    for (ch = 0; ch < CONFIG_PID; ch++){
+        if (transfer->pid_ch[ch] != 0){
+            __local_pid_init(transfer->pid_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_PLL
+    for (ch = 0; ch < CONFIG_PLL; ch++){
+        if (transfer->pll_ch[ch] != 0){
+            __local_pll_init(transfer->pll_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_LPF1
+    for (ch = 0; ch < CONFIG_LPF1; ch++){
+        if (transfer->lpf1_ch[ch] != 0){
+            __local_lpf1_init(transfer->lpf1_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_LPF2
+    for (ch = 0; ch < CONFIG_LPF2; ch++){
+        if (transfer->lpf2_ch[ch] != 0){
+            __local_lpf2_init(transfer->lpf2_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_HPF1
+    for (ch = 0; ch < CONFIG_HPF1; ch++){
+        if (transfer->hpf1_ch[ch] != 0){
+            __local_hpf1_init(transfer->hpf1_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_HPF2
+    for (ch = 0; ch < CONFIG_HPF2; ch++){
+        if (transfer->hpf2_ch[ch] != 0){
+            __local_hpf2_init(transfer->hpf2_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_BPF1
+    for (ch = 0; ch < CONFIG_BPF1; ch++){
+        if (transfer->bpf1_ch[ch] != 0){
+            __local_bpf1_init(transfer->bpf1_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_BPF2
+    for (ch = 0; ch < CONFIG_BPF2; ch++){
+        if (transfer->bpf2_ch[ch] != 0){
+            __local_bpf2_init(transfer->bpf2_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_SOGI
+    for (ch = 0; ch < CONFIG_SOGI; ch++){
+        if (transfer->sogi_ch[ch] != 0){
+            __local_sogi_init(transfer->sogi_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_NF
+    for (ch = 0; ch < CONFIG_NF; ch++){
+        if (transfer->nf_ch[ch] != 0){
+            __local_nf_init(transfer->nf_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_TPNF
+    for (ch = 0; ch < CONFIG_TPNF; ch++){
+        if (transfer->tpnf_ch[ch] != 0){
+            __local_tpnf_init(transfer->tpnf_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_DOB
+    for (ch = 0; ch < CONFIG_DOB; ch++){
+        if (transfer->dob_ch[ch] != 0){
+            __local_dob_init(transfer->dob_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_RLS
+    for (ch = 0; ch < CONFIG_RLS; ch++){
+        if (transfer->rls_ch[ch] != 0){
+            __local_rls_init(transfer->rls_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_SMO
+    for (ch = 0; ch < CONFIG_SMO; ch++){
+        if (transfer->smo_ch[ch] != 0){
+            __local_smo_init(transfer->smo_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_NFO
+    for (ch = 0; ch < CONFIG_NFO; ch++){
+        if (transfer->nfo_ch[ch] != 0){
+            __local_nfo_init(transfer->nfo_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_AFO
+    for (ch = 0; ch < CONFIG_AFO; ch++){
+        if (transfer->afo_ch[ch] != 0){
+            __local_afo_init(transfer->afo_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_HFI
+    for (ch = 0; ch < CONFIG_HFI; ch++){
+        if (transfer->hfi_ch[ch] != 0){
+            __local_hfi_init(transfer->hfi_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_ROLO
+    for (ch = 0; ch < CONFIG_ROLO; ch++){
+        if (transfer->rolo_ch[ch] != 0){
+            __local_rolo_init(transfer->rolo_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_MRAS
+    for (ch = 0; ch < CONFIG_MRAS; ch++){
+        if (transfer->mras_ch[ch] != 0){
+            __local_mras_init(transfer->mras_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_EKF
+    for (ch = 0; ch < CONFIG_EKF; ch++){
+        if (transfer->ekf_ch[ch] != 0){
+            __local_ekf_init(transfer->ekf_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_DELAY1
+    for (ch = 0; ch < CONFIG_DELAY1; ch++){
+        if (transfer->delay1_ch[ch] != 0){
+            __local_delay1_init(transfer->delay1_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_DELAY2
+    for (ch = 0; ch < CONFIG_DELAY2; ch++){
+        if (transfer->delay2_ch[ch] != 0){
+            __local_delay2_init(transfer->delay2_ch[ch]);
+        }
+    }
+    #endif
+
+    #if CONFIG_DELAY3
+    for (ch = 0; ch < CONFIG_DELAY3; ch++){
+        if (transfer->delay3_ch[ch] != 0){
+            __local_delay3_init(transfer->delay3_ch[ch]);
+        }
+    }
+    #endif
 
 }
-
-// (失能函数，功能模块情况内容)
-void transfer_deinit_1(Transfer *transfer){
-
-}
-
-

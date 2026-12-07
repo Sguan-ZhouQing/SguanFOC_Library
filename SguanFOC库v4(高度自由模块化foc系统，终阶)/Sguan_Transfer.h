@@ -1350,10 +1350,8 @@ void transfer_sincos_loop(__LocalSinCos *sincos);
 void transfer_tan_loop(__LocalTan *tan);
 void transfer_atan_loop(__LocalAtan *atan);
 // (分割线)-----------------------------------------|------------------------------
-void transfer_init_0(Transfer *transfer);           // (指针)初始化
-void transfer_deinit_0(Transfer *transfer);         // (指针)失能
-void transfer_init_1(Transfer *transfer);           // (功能模块)初始化
-void transfer_deinit_1(Transfer *transfer);         // (功能模块)失能
+void transfer_init_begin(Transfer *transfer, uint8_t id);
+void transfer_init_end(Transfer *transfer);
 CPLUSPLUS_C_END // C和C++配置文件声明_END
 
 

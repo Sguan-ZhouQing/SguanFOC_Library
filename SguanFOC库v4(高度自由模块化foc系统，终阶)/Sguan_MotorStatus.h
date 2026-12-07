@@ -32,7 +32,7 @@
 // =================================================|==============================
 // 1.各种标志位宏定义
 #define MOTORSTATUS_RUN_READY                0x01   // (system_run_flag)准备
-#define MOTORSTATUS_RUN_INITIALIZING         0x02   // (system_run_flag)初始化
+#define MOTORSTATUS_RUN_START                0x02   // (system_run_flag)初始化
 #define MOTORSTATUS_RUN_NEXT                 0x03   // (system_run_flag)传递
 #define MOTORSTATUS_RUN_STANDBY              0x04   // (system_run_flag)待机
 
@@ -56,15 +56,17 @@
 typedef enum{
     status_standby = 0,                             // (待机状态)待机
 
-    status_ready,                                   // (初始化状态)准备开始
-    status_prepare,                                 // (初始化状态)预备中
-
-    status_initializing,                            // (初始化状态)启动初始
-    status_start0_current,                          // (初始化状态)电流开始
-    status_start1_angle,                            // (初始化状态)角度开始
-
+    status_ready_temp,                              // (初始化状态)准备开始
+    status_ready,                                   // (初始化状态)准备中
     status_idle,                                    // (正常状态)空闲
-    status_value_holding,                           // (正常状态)数值保持中
+
+    status_start_temp,                              // (初始化状态)启动初始
+    status_start0_idle,                             // (初始化状态)仅空闲
+    status_start1_vector,                           // (初始化状态)矢量开始
+    status_start2_current,                          // (初始化状态)角度开始
+    status_start3_angle,                            // (初始化状态)角度开始
+    status_com,                                     // (正常状态)空闲或数值保持中
+
     status_value_above,                             // (正常状态)数值高于控制值
     status_value_below,                             // (正常状态)数值低于控制值
 
@@ -84,20 +86,12 @@ typedef enum{
 }__LocalStatus;
 
 typedef enum{
-    // (分割线)-------------------------------------|-------------------------------
-    // ready        prepare       start0_current  start1_angle
-    // 电流偏置计算||开PWM和栅极驱动||->电流计算开始->角度计算开始->控制器
-    // ...........................||->角度偏置计算->xxxxxxxxxxx->xxxxx
-
-    // (分割线)-------------------------------------|-------------------------------
-    state_standby = 0,                              // (standby)待机
-    state_ready,                                    // (ready)准备开始
-    state_prepare,                                  // (prepare)预备中
-    state_initializing,                             // (initializing)启动初始
-    state_start0_current,                           // (current)电流开始
-    state_start1_angle,                             // (angle)角度开始
-    state_com,                                      // (com)正常
-    state_fault                                     // (fault)错误
+    state_null = 0,                                 // (权限状态)
+    state_permission0_idle,                         // (权限状态)
+    state_permission1_vector,                       // (权限状态)
+    state_permission2_current,                      // (权限状态)
+    state_permission3_angle,                        // (权限状态)
+    state_permission4_com,                          // (权限状态)
 }__LocalState;
 
 typedef struct{
@@ -156,7 +150,8 @@ typedef struct{
     __LocalData data;                               // (data)动态实时数据
     __LocalParams params;                           // (params)固定参数
 
-    __LocalStatus last;                             // (last)过去状态...仅用于判断触发一次“status的init”
+    uint8_t counter;                                // (counter)计数状态...仅用于判断触发“stop_deinit”
+    __LocalStatus last;                             // (status)过于状态...用于跳出余下for循环
     __LocalState state;                             // (state)状况标志位...用于sguanfoc电机判断当前状态
 
     uint8_t error_code;                             // (error_code)错误码记录
@@ -164,7 +159,7 @@ typedef struct{
 
 CPLUSPLUS_C_BEGIN // C和C++配置文件声明_BEGIN
 void motorstatus_ready_init(MotorStatus *motorstatus);
-void motorstatus_initializing_init(MotorStatus *motorstatus);
+void motorstatus_start_init(MotorStatus *motorstatus);
 void motorstatus_next_init(MotorStatus *motorstatus);
 void motorstatus_standby_init(MotorStatus *motorstatus);
 void motorstatus_loop(MotorStatus *motorstatus);

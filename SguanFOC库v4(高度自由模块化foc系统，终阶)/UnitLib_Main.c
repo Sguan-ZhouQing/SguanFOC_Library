@@ -29,55 +29,138 @@
 #include "UserMotor_Parameter.h"
 #include "Zone_Driver.h"
 
-void main_high_loop_m1(SguanFoc *sguan){
-    if (sguan->motorstatus.state >= status_initializing){
-        
-    }
+// ================================================================================
 
-    if (sguan->motorstatus.state >= status_start0_current){
-        
-    }
+// ================================================================================
 
-    if (sguan->motorstatus.state >= status_start1_angle){
-        
-    }
+// ================================================================================
+void main_high_idle_m1(SguanFoc *sguan){
 
-    if (sguan->motorstatus.state >= status_idle){
-        
-    }
 }
 
-void main_master_loop_m1(SguanFoc *sguan){
-    if (sguan->motorstatus.state == status_ready){
-        
-    }
+void main_high_vector_m1(SguanFoc *sguan){
 
-    if (sguan->motorstatus.state == status_initializing){
-        
-    }
 }
 
+void main_high_current_m1(SguanFoc *sguan){
+
+}
+
+void main_high_angle_m1(SguanFoc *sguan){
+
+}
+
+void main_high_com_m1(SguanFoc *sguan){
+
+}
+
+// (分割线)-------------------------------------------------------------------------
+void main_low_value_m1(SguanFoc *sguan){
+
+}
+
+// (分割线)-------------------------------------------------------------------------
+void main_master_ready_m1(SguanFoc *sguan){
+
+}
+
+void main_master_idle_m1(SguanFoc *sguan){
+
+}
+
+void main_master_vector_m1(SguanFoc *sguan){
+
+}
+
+void main_master_current_m1(SguanFoc *sguan){
+
+}
+
+void main_master_angle_m1(SguanFoc *sguan){
+
+}
+
+// ================================================================================
 #if CONFIG_MOTOR>SGUANFOC_MOTOR_TWO
-void main_high_loop_m2(SguanFoc *sguan){ }
-void main_master_loop_m2(SguanFoc *sguan){ }
+void main_high_idle_m2(SguanFoc *sguan){ }
+void main_high_vector_m2(SguanFoc *sguan){ }
+void main_high_current_m2(SguanFoc *sguan){ }
+void main_high_angle_m2(SguanFoc *sguan){ }
+void main_high_com_m2(SguanFoc *sguan){ }
+// (分割线)-------------------------------------------------------------------------
+void main_low_value_m2(SguanFoc *sguan){ }
+// (分割线)-------------------------------------------------------------------------
+void main_master_ready_m2(SguanFoc *sguan){ }
+void main_master_idle_m2(SguanFoc *sguan){ }
+void main_master_vector_m2(SguanFoc *sguan){ }
+void main_master_current_m2(SguanFoc *sguan){ }
+void main_master_angle_m2(SguanFoc *sguan){ }
 #endif // CONFIG_MOTOR
 
+// ================================================================================
 #if CONFIG_MOTOR>SGUANFOC_MOTOR_THREE
-void main_high_loop_m3(SguanFoc *sguan){ }
-void main_master_loop_m3(SguanFoc *sguan){ }
+void main_high_idle_m3(SguanFoc *sguan){ }
+void main_high_vector_m3(SguanFoc *sguan){ }
+void main_high_current_m3(SguanFoc *sguan){ }
+void main_high_angle_m3(SguanFoc *sguan){ }
+void main_high_com_m3(SguanFoc *sguan){ }
+// (分割线)-------------------------------------------------------------------------
+void main_low_value_m3(SguanFoc *sguan){ }
+// (分割线)-------------------------------------------------------------------------
+void main_master_ready_m3(SguanFoc *sguan){ }
+void main_master_idle_m3(SguanFoc *sguan){ }
+void main_master_vector_m3(SguanFoc *sguan){ }
+void main_master_current_m3(SguanFoc *sguan){ }
+void main_master_angle_m3(SguanFoc *sguan){ }
 #endif // CONFIG_MOTOR
 
+// ================================================================================
 #if CONFIG_MOTOR>SGUANFOC_MOTOR_FOUR
-void main_high_loop_m4(SguanFoc *sguan){ }
-void main_master_loop_m4(SguanFoc *sguan){ }
+void main_high_idle_m4(SguanFoc *sguan){ }
+void main_high_vector_m4(SguanFoc *sguan){ }
+void main_high_current_m4(SguanFoc *sguan){ }
+void main_high_angle_m4(SguanFoc *sguan){ }
+void main_high_com_m4(SguanFoc *sguan){ }
+// (分割线)-------------------------------------------------------------------------
+void main_low_value_m4(SguanFoc *sguan){ }
+// (分割线)-------------------------------------------------------------------------
+void main_master_ready_m4(SguanFoc *sguan){ }
+void main_master_idle_m4(SguanFoc *sguan){ }
+void main_master_vector_m4(SguanFoc *sguan){ }
+void main_master_current_m4(SguanFoc *sguan){ }
+void main_master_angle_m4(SguanFoc *sguan){ }
 #endif // CONFIG_MOTOR
 
+// ================================================================================
 #if CONFIG_MOTOR>SGUANFOC_MOTOR_FIVE
-void main_high_loop_m5(SguanFoc *sguan){ }
-void main_master_loop_m5(SguanFoc *sguan){ }
+void main_high_idle_m5(SguanFoc *sguan){ }
+void main_high_vector_m5(SguanFoc *sguan){ }
+void main_high_current_m5(SguanFoc *sguan){ }
+void main_high_angle_m5(SguanFoc *sguan){ }
+void main_high_com_m5(SguanFoc *sguan){ }
+// (分割线)-------------------------------------------------------------------------
+void main_low_value_m5(SguanFoc *sguan){ }
+// (分割线)-------------------------------------------------------------------------
+void main_master_ready_m5(SguanFoc *sguan){ }
+void main_master_idle_m5(SguanFoc *sguan){ }
+void main_master_vector_m5(SguanFoc *sguan){ }
+void main_master_current_m5(SguanFoc *sguan){ }
+void main_master_angle_m5(SguanFoc *sguan){ }
 #endif // CONFIG_MOTOR
 
+// ================================================================================
 #if CONFIG_MOTOR>SGUANFOC_MOTOR_SIX
-void main_high_loop_m6(SguanFoc *sguan){ }
-void main_master_loop_m6(SguanFoc *sguan){ }
+void main_high_idle_m6(SguanFoc *sguan){ }
+void main_high_vector_m6(SguanFoc *sguan){ }
+void main_high_current_m6(SguanFoc *sguan){ }
+void main_high_angle_m6(SguanFoc *sguan){ }
+void main_high_com_m6(SguanFoc *sguan){ }
+// (分割线)-------------------------------------------------------------------------
+void main_low_value_m6(SguanFoc *sguan){ }
+// (分割线)-------------------------------------------------------------------------
+void main_master_ready_m6(SguanFoc *sguan){ }
+void main_master_idle_m6(SguanFoc *sguan){ }
+void main_master_vector_m6(SguanFoc *sguan){ }
+void main_master_current_m6(SguanFoc *sguan){ }
+void main_master_angle_m(SguanFoc *sguan){ }
 #endif // CONFIG_MOTOR

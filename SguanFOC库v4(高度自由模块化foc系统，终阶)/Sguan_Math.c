@@ -2211,7 +2211,7 @@ __LOCAL_WEAK uint8_t math_swpwm(int8_t *sector, uint32_t *num_count,
 }
 
 // (singlers函数“单电阻采样读取电流”)
-__LOCAL_WEAK void math_singlers_start(
+__LOCAL_WEAK void math_singlers_begin(
     uint8_t sector_svpwm, 
     int16_t motor_ix[3], 
     uint16_t raw_ch0, 

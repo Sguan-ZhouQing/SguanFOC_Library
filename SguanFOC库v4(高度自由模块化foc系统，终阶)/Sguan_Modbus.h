@@ -29,13 +29,13 @@
 /* SguanFOC配置文件声明 */
 #include "UnitLib_UserRTU.h"
 
-typedef enum{   // 地址定义
+// typedef enum{   // 地址定义
     
-}__LocalAddress;
+// }__LocalAddress;
 
-typedef enum{   // 功能码定义
+// typedef enum{   // 功能码定义
 
-}__LocalCode;
+// }__LocalCode;
 
 typedef struct{ // 寄存器定义
     uint8_t coil_8;

@@ -25,9 +25,40 @@
  * =================================================================== */
 #include "UserMotor_Parameter.h"
 
-
-void parameter_control_settings(SguanFoc *zone){
+// ================================================================================
+// 1.电机1号的内部处理逻辑
+void parameter_control_settings_m1(SguanFoc *zone){
 
 }
+
+// ================================================================================
+// 2.电机2号的内部处理逻辑
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_TWO
+void parameter_control_settings_m2(SguanFoc *zone){ }
+#endif // CONFIG_MOTOR
+
+// ================================================================================
+// 3.电机3号的内部处理逻辑
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_THREE
+void parameter_control_settings_m3(SguanFoc *zone){ }
+#endif // CONFIG_MOTOR
+
+// ================================================================================
+// 4.电机4号的内部处理逻辑
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_FOUR
+void parameter_control_settings_m4(SguanFoc *zone){ }
+#endif // CONFIG_MOTOR
+
+// ================================================================================
+// 5.电机5号的内部处理逻辑
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_FIVE
+void parameter_control_settings_m5(SguanFoc *zone){ }
+#endif // CONFIG_MOTOR
+
+// ================================================================================
+// 6.电机6号的内部处理逻辑
+#if CONFIG_MOTOR>SGUANFOC_MOTOR_SIX
+void parameter_control_settings_m6(SguanFoc *zone){ }
+#endif // CONFIG_MOTOR
 
 

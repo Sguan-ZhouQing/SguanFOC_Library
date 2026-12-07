@@ -71,20 +71,24 @@
     static uint8_t __local_read_hall0_m##n(void); \
     static uint8_t __local_read_hall1_m##n(void); \
     static uint8_t __local_read_hall2_m##n(void); \
-    static SguanQ __local_read_adc0_m##n(void); \
-    static SguanQ __local_read_adc1_m##n(void); \
-    static SguanQ __local_read_adc2_m##n(void); \
-    static SguanQ __local_read_adc3_m##n(void); \
+    static SguanQ __local_read_adc0_x_m##n(void); \
+    static SguanQ __local_read_adc1_x_m##n(void); \
+    static SguanQ __local_read_adc2_x_m##n(void); \
+    static SguanQ __local_read_adc3_x_m##n(void); \
+    static SguanQ __local_read_adc0_y_m##n(void); \
+    static SguanQ __local_read_adc1_y_m##n(void); \
+    static SguanQ __local_read_adc2_y_m##n(void); \
+    static SguanQ __local_read_adc3_y_m##n(void); \
     static SguanQ __local_read_vbus_m##n(void); \
     static SguanQ __local_read_temp_motor_m##n(void); \
     static SguanQ __local_read_temp_driver_m##n(void); \
     static SguanQ __local_read_temp_pcb_m##n(void); \
-    static void   __local_start_m##n(void); \
-    static void   __local_stop_m##n(void); \
+    static void   __local_start_init_m##n(void); \
+    static void   __local_stop_deinit_m##n(void); \
     static void   __local_standby_loop_m##n(void); \
     static void   __local_ready_loop_m##n(void); \
-    static void   __local_initial_loop_m##n(void); \
-    static void   __local_holding_loop_m##n(void); \
+    static void   __local_start_loop_m##n(void); \
+    static void   __local_com_loop_m##n(void); \
     static void   __local_above_loop_m##n(void); \
     static void   __local_below_loop_m##n(void); \
     static void   __local_overvoltage_loop_m##n(void); \
@@ -112,20 +116,24 @@ __LOCAL_MOTOR_FOREACH(__LOCAL_DECLARE)
     __local_read_hall0_m##n, \
     __local_read_hall1_m##n, \
     __local_read_hall2_m##n, \
-    __local_read_adc0_m##n, \
-    __local_read_adc1_m##n, \
-    __local_read_adc2_m##n, \
-    __local_read_adc3_m##n, \
+    __local_read_adc0_x_m##n, \
+    __local_read_adc1_x_m##n, \
+    __local_read_adc2_x_m##n, \
+    __local_read_adc3_x_m##n, \
+    __local_read_adc0_y_m##n, \
+    __local_read_adc1_y_m##n, \
+    __local_read_adc2_y_m##n, \
+    __local_read_adc3_y_m##n, \
     __local_read_vbus_m##n, \
     __local_read_temp_motor_m##n, \
     __local_read_temp_driver_m##n, \
     __local_read_temp_pcb_m##n, \
-    __local_start_m##n, \
-    __local_stop_m##n, \
+    __local_start_init_m##n, \
+    __local_stop_deinit_m##n, \
     __local_standby_loop_m##n, \
     __local_ready_loop_m##n, \
-    __local_initial_loop_m##n, \
-    __local_holding_loop_m##n, \
+    __local_start_loop_m##n, \
+    __local_com_loop_m##n, \
     __local_above_loop_m##n, \
     __local_below_loop_m##n, \
     __local_overvoltage_loop_m##n, \
@@ -206,25 +214,49 @@ static uint8_t __local_read_hall2_m1(void){
 }
 
 // (ADC0采样值)
-static SguanQ __local_read_adc0_m1(void){ 
+static SguanQ __local_read_adc0_x_m1(void){ 
     // Write_your_driver_code
     return (SguanQ)0; 
 }
 
 // (ADC1采样值)
-static SguanQ __local_read_adc1_m1(void){ 
+static SguanQ __local_read_adc1_x_m1(void){ 
     // Write_your_driver_code
     return (SguanQ)0; 
 }
 
 // (ADC2采样值)
-static SguanQ __local_read_adc2_m1(void){ 
+static SguanQ __local_read_adc2_x_m1(void){ 
     // Write_your_driver_code
     return (SguanQ)0; 
 }
 
 // (ADC3采样值)
-static SguanQ __local_read_adc3_m1(void){ 
+static SguanQ __local_read_adc3_x_m1(void){ 
+    // Write_your_driver_code
+    return (SguanQ)0; 
+}
+
+// (ADC0采样值)
+static SguanQ __local_read_adc0_y_m1(void){ 
+    // Write_your_driver_code
+    return (SguanQ)0; 
+}
+
+// (ADC1采样值)
+static SguanQ __local_read_adc1_y_m1(void){ 
+    // Write_your_driver_code
+    return (SguanQ)0; 
+}
+
+// (ADC2采样值)
+static SguanQ __local_read_adc2_y_m1(void){ 
+    // Write_your_driver_code
+    return (SguanQ)0; 
+}
+
+// (ADC3采样值)
+static SguanQ __local_read_adc3_y_m1(void){ 
     // Write_your_driver_code
     return (SguanQ)0; 
 }
@@ -254,12 +286,12 @@ static SguanQ __local_read_temp_pcb_m1(void){
 }
 
 // (启动电机输出)
-static void __local_start_m1(void){ 
+static void __local_start_init_m1(void){ 
     // Write_your_driver_code
 }
 
 // (停止电机输出)
-static void __local_stop_m1(void){ 
+static void __local_stop_deinit_m1(void){ 
     // Write_your_driver_code
 }
 
@@ -274,12 +306,12 @@ static void __local_ready_loop_m1(void){
 }
 
 // (初始化状态循环)
-static void __local_initial_loop_m1(void){ 
+static void __local_start_loop_m1(void){ 
     // Write_your_driver_code
 }
 
 // (保持状态循环)
-static void __local_holding_loop_m1(void){ 
+static void __local_com_loop_m1(void){ 
     // Write_your_driver_code
 }
 
@@ -364,20 +396,24 @@ static void   __local_set_pwm_m2(const uint32_t duty[6]){ (void)duty; }
 static uint8_t __local_read_hall0_m2(void){ return 0; }
 static uint8_t __local_read_hall1_m2(void){ return 0; }
 static uint8_t __local_read_hall2_m2(void){ return 0; }
-static SguanQ __local_read_adc0_m2(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_m2(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_m2(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_m2(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc0_x_m2(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc1_x_m2(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc2_x_m2(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc3_x_m2(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc0_y_m2(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc1_y_m2(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc2_y_m2(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc3_y_m2(void){ return (SguanQ)0; }
 static SguanQ __local_read_vbus_m2(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_motor_m2(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_driver_m2(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_pcb_m2(void){ return (SguanQ)0; }
-static void   __local_start_m2(void){ }
-static void   __local_stop_m2(void){ }
+static void   __local_start_init_m2(void){ }
+static void   __local_stop_deinit_m2(void){ }
 static void   __local_standby_loop_m2(void){ }
 static void   __local_ready_loop_m2(void){ }
-static void   __local_initial_loop_m2(void){ }
-static void   __local_holding_loop_m2(void){ }
+static void   __local_start_loop_m2(void){ }
+static void   __local_com_loop_m2(void){ }
 static void   __local_above_loop_m2(void){ }
 static void   __local_below_loop_m2(void){ }
 static void   __local_overvoltage_loop_m2(void){ }
@@ -400,20 +436,24 @@ static void   __local_set_pwm_m3(const uint32_t duty[6]){ (void)duty; }
 static uint8_t __local_read_hall0_m3(void){ return 0; }
 static uint8_t __local_read_hall1_m3(void){ return 0; }
 static uint8_t __local_read_hall2_m3(void){ return 0; }
-static SguanQ __local_read_adc0_m3(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_m3(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_m3(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_m3(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc0_x_m3(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc1_x_m3(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc2_x_m3(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc3_x_m3(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc0_y_m3(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc1_y_m3(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc2_y_m3(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc3_y_m3(void){ return (SguanQ)0; }
 static SguanQ __local_read_vbus_m3(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_motor_m3(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_driver_m3(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_pcb_m3(void){ return (SguanQ)0; }
-static void   __local_start_m3(void){ }
-static void   __local_stop_m3(void){ }
+static void   __local_start_init_m3(void){ }
+static void   __local_stop_deinit_m3(void){ }
 static void   __local_standby_loop_m3(void){ }
 static void   __local_ready_loop_m3(void){ }
-static void   __local_initial_loop_m3(void){ }
-static void   __local_holding_loop_m3(void){ }
+static void   __local_start_loop_m3(void){ }
+static void   __local_com_loop_m3(void){ }
 static void   __local_above_loop_m3(void){ }
 static void   __local_below_loop_m3(void){ }
 static void   __local_overvoltage_loop_m3(void){ }
@@ -436,20 +476,24 @@ static void   __local_set_pwm_m4(const uint32_t duty[6]){ (void)duty; }
 static uint8_t __local_read_hall0_m4(void){ return 0; }
 static uint8_t __local_read_hall1_m4(void){ return 0; }
 static uint8_t __local_read_hall2_m4(void){ return 0; }
-static SguanQ __local_read_adc0_m4(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_m4(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_m4(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_m4(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc0_x_m4(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc1_x_m4(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc2_x_m4(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc3_x_m4(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc0_y_m4(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc1_y_m4(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc2_y_m4(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc3_y_m4(void){ return (SguanQ)0; }
 static SguanQ __local_read_vbus_m4(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_motor_m4(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_driver_m4(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_pcb_m4(void){ return (SguanQ)0; }
-static void   __local_start_m4(void){ }
-static void   __local_stop_m4(void){ }
+static void   __local_start_init_m4(void){ }
+static void   __local_stop_deinit_m4(void){ }
 static void   __local_standby_loop_m4(void){ }
 static void   __local_ready_loop_m4(void){ }
-static void   __local_initial_loop_m4(void){ }
-static void   __local_holding_loop_m4(void){ }
+static void   __local_start_loop_m4(void){ }
+static void   __local_com_loop_m4(void){ }
 static void   __local_above_loop_m4(void){ }
 static void   __local_below_loop_m4(void){ }
 static void   __local_overvoltage_loop_m4(void){ }
@@ -472,20 +516,24 @@ static void   __local_set_pwm_m5(const uint32_t duty[6]){ (void)duty; }
 static uint8_t __local_read_hall0_m5(void){ return 0; }
 static uint8_t __local_read_hall1_m5(void){ return 0; }
 static uint8_t __local_read_hall2_m5(void){ return 0; }
-static SguanQ __local_read_adc0_m5(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_m5(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_m5(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_m5(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc0_x_m5(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc1_x_m5(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc2_x_m5(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc3_x_m5(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc0_y_m5(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc1_y_m5(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc2_y_m5(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc3_y_m5(void){ return (SguanQ)0; }
 static SguanQ __local_read_vbus_m5(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_motor_m5(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_driver_m5(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_pcb_m5(void){ return (SguanQ)0; }
-static void   __local_start_m5(void){ }
-static void   __local_stop_m5(void){ }
+static void   __local_start_init_m5(void){ }
+static void   __local_stop_deinit_m5(void){ }
 static void   __local_standby_loop_m5(void){ }
 static void   __local_ready_loop_m5(void){ }
-static void   __local_initial_loop_m5(void){ }
-static void   __local_holding_loop_m5(void){ }
+static void   __local_start_loop_m5(void){ }
+static void   __local_com_loop_m5(void){ }
 static void   __local_above_loop_m5(void){ }
 static void   __local_below_loop_m5(void){ }
 static void   __local_overvoltage_loop_m5(void){ }
@@ -508,20 +556,24 @@ static void   __local_set_pwm_m6(const uint32_t duty[6]){ (void)duty; }
 static uint8_t __local_read_hall0_m6(void){ return 0; }
 static uint8_t __local_read_hall1_m6(void){ return 0; }
 static uint8_t __local_read_hall2_m6(void){ return 0; }
-static SguanQ __local_read_adc0_m6(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_m6(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_m6(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_m6(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc0_x_m6(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc1_x_m6(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc2_x_m6(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc3_x_m6(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc0_y_m6(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc1_y_m6(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc2_y_m6(void){ return (SguanQ)0; }
+static SguanQ __local_read_adc3_y_m6(void){ return (SguanQ)0; }
 static SguanQ __local_read_vbus_m6(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_motor_m6(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_driver_m6(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_pcb_m6(void){ return (SguanQ)0; }
-static void   __local_start_m6(void){ }
-static void   __local_stop_m6(void){ }
+static void   __local_start_init_m6(void){ }
+static void   __local_stop_deinit_m6(void){ }
 static void   __local_standby_loop_m6(void){ }
 static void   __local_ready_loop_m6(void){ }
-static void   __local_initial_loop_m6(void){ }
-static void   __local_holding_loop_m6(void){ }
+static void   __local_start_loop_m6(void){ }
+static void   __local_com_loop_m6(void){ }
 static void   __local_above_loop_m6(void){ }
 static void   __local_below_loop_m6(void){ }
 static void   __local_overvoltage_loop_m6(void){ }

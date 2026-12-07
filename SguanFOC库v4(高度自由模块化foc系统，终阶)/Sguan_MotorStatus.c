@@ -1,7 +1,7 @@
 /* ===================================================================
  * 文件:     Sguan_MotorStatus.c
  * 项目:     SguanFOC_v4 —— 开源 FOC 电机控制框架
- * 说明:     1.Sguan固件库_电机状态
+ * 说明:     1.Sguan固件库_电机状态（switch(status) 状态分发）
  * 链接:     https://github.com/Sguan-ZhouQing/SguanFOC_Library
  * 版权:     Copyright 2026 星必尘Sguan <3464647102@qq.com>
  * 许可证:   Apache License, Version 2.0
@@ -29,95 +29,54 @@
 #include "Zone_Driver.h"
 
 // ================================================================================
-// 1.内部宏定义和结构体设计
+// 1.内部宏定义与事件枚举
+// ================================================================================
 // (状态事件强转宏)
-#define STATUS(x) ((uint8_t)(x))                    // uint8_t强制类型转换
-#define EVENT(x)  ((uint8_t)(x))                    // uint8_t强制类型转换
-#define RUN(x)    ((uint8_t)(x))                    // uint8_t强制类型转换
+#define STATUS(x) ((uint8_t)(x))
+#define EVENT(x)  ((uint8_t)(x))
+#define RUN(x)    ((uint8_t)(x))
 
 // (触发事件的枚举量)
+//  注意：故障事件必须保持“过压…欠温 → fault0/1/2”的顺序，
+//        并与 __LocalStatus 的故障段一一对应，才能用线性映射。
 typedef enum{
-    event_ready = 0,                                // (手动)用户触发准备
-    event_initializing,                             // (手动)用户触发初始化
-    event_next,                                     // (手动)用户触发初始化
-    event_standby0,                                 // (手动)用户触发待机
-    event_standby1,                                 // (自动事件)待机事件
+    event_none = 0,                                 // (空)没有事件
 
-    event_value_holding,                            // (自动事件)数值保持事件
-    event_value_above,                              // (自动事件)数值高事件
-    event_value_below,                              // (自动事件)数值低事件
-    
-    event_overvoltage,                              // (自动事件)过压事件
-    event_undervoltage,                             // (自动事件)欠压事件
-    event_overcurrent_moment,                       // (自动事件)瞬态过流事件
-    event_overcurrent_stable,                       // (自动事件)稳态过流事件
-    event_overtemp_motor,                           // (自动事件)电机过温事件
-    event_undertemp_motor,                          // (自动事件)电机过冷事件
-    event_overtemp_driver,                          // (自动事件)功率器件过温事件
-    event_undertemp_driver,                         // (自动事件)功率器件过冷事件
-    event_overtemp_pcb,                             // (自动事件)驱动器过温事件
-    event_undertemp_pcb,                            // (自动事件)驱动器过冷事件
+    event_ready,                                    // (手动)用户触发准备
+    event_start,                                    // (手动)用户触发启动
+    event_next,                                     // (手动)用户触发下一步
+    event_standby0,                                 // (手动)用户触发待机
+    event_standby1,                                 // (自动)待机超时
+
+    event_com,                                      // (自动)数值回到区间
+    event_value_above,                              // (自动)数值高于区间
+    event_value_below,                              // (自动)数值低于区间
+
+    event_overvoltage,                              // (自动)过压
+    event_undervoltage,                             // (自动)欠压
+    event_overcurrent_moment,                       // (自动)瞬态过流
+    event_overcurrent_stable,                       // (自动)稳态过流
+    event_overtemp_motor,                           // (自动)电机过温
+    event_undertemp_motor,                          // (自动)电机欠温
+    event_overtemp_driver,                          // (自动)驱动过温
+    event_undertemp_driver,                         // (自动)驱动欠温
+    event_overtemp_pcb,                             // (自动)电路板过温
+    event_undertemp_pcb,                            // (自动)电路板欠温
     event_fault0,                                   // (手动)未知错误0
     event_fault1,                                   // (手动)未知错误1
     event_fault2                                    // (手动)未知错误2
 }__LocalEvent;
 
-// (状态转移表结构体)
-typedef struct{
-    uint8_t status_now;                             // (now)现在状态机
-    uint8_t event_now;                              // (now)当前状态机可触发的事件
-    uint8_t status_future;                          // (future)下一时刻状态机
-}__LocalTab;
-
-// (for循环跳出的枚举量)
-typedef enum {
-    __LOCAL_CONTINUE = 0,                           // (状态机，继续for循环)
-    __LOCAL_BREAK_LOOP                              // (状态机，跳出for循环)
-} __LocalLoopFlag;
-
-// (分割线)------------------------------------------|------------------------------
-// (空函数与前置声明)
-static void __local_null_loop(uint8_t id);
-static void __local_null_init(MotorStatus *motorstatus);
-static void __local_null_loop(uint8_t id){}
-static void __local_null_init(MotorStatus *motorstatus){}
-static __LocalStatus __local_next_init(const __LocalTab *tab);
-static void __local_event_manual0(
-    MotorStatus *motorstatus, 
-    uint8_t run_flag, 
-    const __LocalTab *tab);
-static void __local_event_manual1(
-    MotorStatus *motorstatus, 
-    uint8_t *fault_flag, 
-    const __LocalTab *tab);
-static void __local_standby_init(MotorStatus *motorstatus);
-static void __local_ready_init(MotorStatus *motorstatus);
-static void __local_prepare_init(MotorStatus *motorstatus);
-static void __local_initializing_init(MotorStatus *motorstatus);
-static void __local_start0_current_init(MotorStatus *motorstatus);
-static void __local_start1_angle_init(MotorStatus *motorstatus);
-static void __local_com_init(MotorStatus *motorstatus);
-static void __local_fault_init(MotorStatus *motorstatus);
-static __LocalLoopFlag __local_event_handler(
-    MotorStatus *motorstatus,
-    const __LocalTab *tab,
-    uint32_t standby1_temp,
-    SguanQ value_temp_max,
-    SguanQ value_temp_min,
-    uint32_t overcurrent_stable_temp);
-
-// (数组元素个数宏)
-#define __LOCAL_ARRAY_SIZE(a) (sizeof(a)/sizeof((a)[0]))
-
-// (状态动作封装宏)
+// ================================================================================
+// 2.状态动作封装（把 driver_ops 的成员包成 (uint8_t id) 形式）
+// ================================================================================
 #define __LOCAL_ACTION(name) \
     static void __local_##name(uint8_t id){ driver_ops[id].name(); }
 
-// (生成状态动作函数)
 __LOCAL_ACTION(standby_loop)
 __LOCAL_ACTION(ready_loop)
-__LOCAL_ACTION(initial_loop)
-__LOCAL_ACTION(holding_loop)
+__LOCAL_ACTION(start_loop)
+__LOCAL_ACTION(com_loop)
 __LOCAL_ACTION(above_loop)
 __LOCAL_ACTION(below_loop)
 __LOCAL_ACTION(overvoltage_loop)
@@ -134,487 +93,209 @@ __LOCAL_ACTION(fault0_loop)
 __LOCAL_ACTION(fault1_loop)
 __LOCAL_ACTION(fault2_loop)
 
-// ================================================================================
-// 2.状态转移表和函数表
-// (状态机转移总表)
-static const __LocalTab __local_motor_tab[] = {
-    // ①.当前的状态机                   ②.当前状态机可触发的事件          ③.如果触发此事件，下一时刻的状态机
-    {STATUS(status_standby),           EVENT(event_ready),             STATUS(status_ready)},
-
-    // (分割线)---------------------------------------------------------------------
-    {STATUS(status_ready),             EVENT(event_next),              STATUS(status_prepare)},
-    {STATUS(status_prepare),           EVENT(event_initializing),      STATUS(status_initializing)},
-    {STATUS(status_prepare),           EVENT(event_standby0),          STATUS(status_standby)},
-
-    // (分割线)---------------------------------------------------------------------
-    {STATUS(status_initializing),      EVENT(event_next),              STATUS(status_start0_current)},
-    {STATUS(status_start0_current),    EVENT(event_next),              STATUS(status_start1_angle)},
-    {STATUS(status_start1_angle),      EVENT(event_next),              STATUS(status_idle)},
-    
-    // (分割线)---------------------------------------------------------------------
-    {STATUS(status_idle),              EVENT(event_value_holding),     STATUS(status_value_holding)},
-    {STATUS(status_idle),              EVENT(event_value_above),       STATUS(status_value_above)},
-    {STATUS(status_idle),              EVENT(event_value_below),       STATUS(status_value_below)},
-    
-    {STATUS(status_idle),              EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_idle),              EVENT(event_ready),             STATUS(status_ready)},
-
-    {STATUS(status_idle),              EVENT(event_overvoltage),       STATUS(status_overvoltage)},
-    {STATUS(status_idle),              EVENT(event_undervoltage),      STATUS(status_undervoltage)},
-    {STATUS(status_idle),              EVENT(event_overcurrent_moment),STATUS(status_overcurrent_moment)},
-    {STATUS(status_idle),              EVENT(event_overcurrent_stable),STATUS(status_overcurrent_stable)},
-    {STATUS(status_idle),              EVENT(event_overtemp_motor),    STATUS(status_overtemp_motor)},
-    {STATUS(status_idle),              EVENT(event_undertemp_motor),   STATUS(status_undertemp_motor)},
-    {STATUS(status_idle),              EVENT(event_overtemp_driver),   STATUS(status_overtemp_driver)},
-    {STATUS(status_idle),              EVENT(event_undertemp_driver),  STATUS(status_undertemp_driver)},
-    {STATUS(status_idle),              EVENT(event_overtemp_pcb),      STATUS(status_overtemp_pcb)},
-    {STATUS(status_idle),              EVENT(event_undertemp_pcb),     STATUS(status_undertemp_pcb)},
-    {STATUS(status_idle),              EVENT(event_fault0),            STATUS(status_fault0)},
-    {STATUS(status_idle),              EVENT(event_fault1),            STATUS(status_fault1)},
-    {STATUS(status_idle),              EVENT(event_fault2),            STATUS(status_fault2)},
-    
-    // (分割线)---------------------------------------------------------------------
-    {STATUS(status_value_holding),     EVENT(event_value_above),       STATUS(status_value_above)},
-    {STATUS(status_value_holding),     EVENT(event_value_below),       STATUS(status_value_below)},
-
-    {STATUS(status_value_holding),     EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_value_holding),     EVENT(event_ready),             STATUS(status_ready)},
-    
-    {STATUS(status_value_holding),     EVENT(event_overvoltage),       STATUS(status_overvoltage)},
-    {STATUS(status_value_holding),     EVENT(event_undervoltage),      STATUS(status_undervoltage)},
-    {STATUS(status_value_holding),     EVENT(event_overcurrent_moment),STATUS(status_overcurrent_moment)},
-    {STATUS(status_value_holding),     EVENT(event_overcurrent_stable),STATUS(status_overcurrent_stable)},
-    {STATUS(status_value_holding),     EVENT(event_overtemp_motor),    STATUS(status_overtemp_motor)},
-    {STATUS(status_value_holding),     EVENT(event_undertemp_motor),   STATUS(status_undertemp_motor)},
-    {STATUS(status_value_holding),     EVENT(event_overtemp_driver),   STATUS(status_overtemp_driver)},
-    {STATUS(status_value_holding),     EVENT(event_undertemp_driver),  STATUS(status_undertemp_driver)},
-    {STATUS(status_value_holding),     EVENT(event_overtemp_pcb),      STATUS(status_overtemp_pcb)},
-    {STATUS(status_value_holding),     EVENT(event_undertemp_pcb),     STATUS(status_undertemp_pcb)},
-    {STATUS(status_value_holding),     EVENT(event_fault0),            STATUS(status_fault0)},
-    {STATUS(status_value_holding),     EVENT(event_fault1),            STATUS(status_fault1)},
-    {STATUS(status_value_holding),     EVENT(event_fault2),            STATUS(status_fault2)},
-
-    // (分割线)---------------------------------------------------------------------
-    {STATUS(status_value_above),       EVENT(event_value_holding),     STATUS(status_value_holding)},
-    {STATUS(status_value_above),       EVENT(event_value_below),       STATUS(status_value_below)},
-
-    {STATUS(status_value_above),       EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_value_above),       EVENT(event_ready),             STATUS(status_ready)},
-    
-    {STATUS(status_value_above),       EVENT(event_overvoltage),       STATUS(status_overvoltage)},
-    {STATUS(status_value_above),       EVENT(event_undervoltage),      STATUS(status_undervoltage)},
-    {STATUS(status_value_above),       EVENT(event_overcurrent_moment),STATUS(status_overcurrent_moment)},
-    {STATUS(status_value_above),       EVENT(event_overcurrent_stable),STATUS(status_overcurrent_stable)},
-    {STATUS(status_value_above),       EVENT(event_overtemp_motor),    STATUS(status_overtemp_motor)},
-    {STATUS(status_value_above),       EVENT(event_undertemp_motor),   STATUS(status_undertemp_motor)},
-    {STATUS(status_value_above),       EVENT(event_overtemp_driver),   STATUS(status_overtemp_driver)},
-    {STATUS(status_value_above),       EVENT(event_undertemp_driver),  STATUS(status_undertemp_driver)},
-    {STATUS(status_value_above),       EVENT(event_overtemp_pcb),      STATUS(status_overtemp_pcb)},
-    {STATUS(status_value_above),       EVENT(event_undertemp_pcb),     STATUS(status_undertemp_pcb)},
-    {STATUS(status_value_above),       EVENT(event_fault0),            STATUS(status_fault0)},
-    {STATUS(status_value_above),       EVENT(event_fault1),            STATUS(status_fault1)},
-    {STATUS(status_value_above),       EVENT(event_fault2),            STATUS(status_fault2)},
-
-    // (分割线)---------------------------------------------------------------------
-    {STATUS(status_value_below),       EVENT(event_value_holding),     STATUS(status_value_holding)},
-    {STATUS(status_value_below),       EVENT(event_value_above),       STATUS(status_value_above)},
-
-    {STATUS(status_value_below),       EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_value_below),       EVENT(event_ready),             STATUS(status_ready)},
-    
-    {STATUS(status_value_below),       EVENT(event_overvoltage),       STATUS(status_overvoltage)},
-    {STATUS(status_value_below),       EVENT(event_undervoltage),      STATUS(status_undervoltage)},
-    {STATUS(status_value_below),       EVENT(event_overcurrent_moment),STATUS(status_overcurrent_moment)},
-    {STATUS(status_value_below),       EVENT(event_overcurrent_stable),STATUS(status_overcurrent_stable)},
-    {STATUS(status_value_below),       EVENT(event_overtemp_motor),    STATUS(status_overtemp_motor)},
-    {STATUS(status_value_below),       EVENT(event_undertemp_motor),   STATUS(status_undertemp_motor)},
-    {STATUS(status_value_below),       EVENT(event_overtemp_driver),   STATUS(status_overtemp_driver)},
-    {STATUS(status_value_below),       EVENT(event_undertemp_driver),  STATUS(status_undertemp_driver)},
-    {STATUS(status_value_below),       EVENT(event_overtemp_pcb),      STATUS(status_overtemp_pcb)},
-    {STATUS(status_value_below),       EVENT(event_undertemp_pcb),     STATUS(status_undertemp_pcb)},
-    {STATUS(status_value_below),       EVENT(event_fault0),            STATUS(status_fault0)},
-    {STATUS(status_value_below),       EVENT(event_fault1),            STATUS(status_fault1)},
-    {STATUS(status_value_below),       EVENT(event_fault2),            STATUS(status_fault2)},
-
-    // (分割线)---------------------------------------------------------------------
-    {STATUS(status_overvoltage),       EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_overvoltage),       EVENT(event_standby1),          STATUS(status_standby)},
-
-    {STATUS(status_undervoltage),      EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_undervoltage),      EVENT(event_standby1),          STATUS(status_standby)},
-
-    {STATUS(status_overcurrent_moment),EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_overcurrent_moment),EVENT(event_standby1),          STATUS(status_standby)},
-
-    {STATUS(status_overcurrent_stable),EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_overcurrent_stable),EVENT(event_standby1),          STATUS(status_standby)},
-
-    {STATUS(status_overtemp_motor),    EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_overtemp_motor),    EVENT(event_standby1),          STATUS(status_standby)},
-
-    {STATUS(status_undertemp_motor),   EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_undertemp_motor),   EVENT(event_standby1),          STATUS(status_standby)},
-
-    {STATUS(status_overtemp_driver),   EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_overtemp_driver),   EVENT(event_standby1),          STATUS(status_standby)},
-
-    {STATUS(status_undertemp_driver),  EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_undertemp_driver),  EVENT(event_standby1),          STATUS(status_standby)},
-
-    {STATUS(status_overtemp_pcb),      EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_overtemp_pcb),      EVENT(event_standby1),          STATUS(status_standby)},
-
-    {STATUS(status_undertemp_pcb),     EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_undertemp_pcb),     EVENT(event_standby1),          STATUS(status_standby)},
-
-    {STATUS(status_fault0),            EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_fault0),            EVENT(event_standby1),          STATUS(status_standby)},
-
-    {STATUS(status_fault1),            EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_fault1),            EVENT(event_standby1),          STATUS(status_standby)},
-
-    {STATUS(status_fault2),            EVENT(event_standby0),          STATUS(status_standby)},
-    {STATUS(status_fault2),            EVENT(event_standby1),          STATUS(status_standby)}
-};
-
-// (状态初始化函数表)
-static void (*const __local_action_init[])(MotorStatus *) = {
-    __local_standby_init,
-
-    __local_ready_init,
-    __local_prepare_init,
-    __local_initializing_init,
-    __local_start0_current_init,
-    __local_start1_angle_init,
-    
-    __local_com_init,
-    __local_null_init,
-    __local_null_init,
-    __local_null_init,
-
-    __local_fault_init,
-    __local_fault_init,
-    __local_fault_init,
-    __local_fault_init,
-    __local_fault_init,
-    __local_fault_init,
-    __local_fault_init,
-    __local_fault_init,
-    __local_fault_init,
-    __local_fault_init,
-    __local_fault_init,
-    __local_fault_init,
-    __local_fault_init
-};
-
-// (状态循环函数表)
 static void (*const __local_action_loop[])(uint8_t id) = {
-    __local_standby_loop,
+    __local_standby_loop,               // status_standby
 
-    __local_ready_loop,
-    __local_ready_loop,
-    __local_initial_loop,
-    __local_initial_loop,
-    __local_initial_loop,
+    __local_ready_loop,                 // status_ready_temp
+    __local_ready_loop,                 // status_ready
+    __local_ready_loop,                 // status_idle
 
-    __local_null_loop,
-    __local_holding_loop,
-    __local_above_loop,
-    __local_below_loop,
+    __local_start_loop,                 // status_start_temp
+    __local_start_loop,                 // status_start0_idle
+    __local_start_loop,                 // status_start1_vector
+    __local_start_loop,                 // status_start2_current
+    __local_start_loop,                 // status_start3_angle
+    __local_com_loop,                   // status_com
 
-    __local_overvoltage_loop,
-    __local_undervoltage_loop,
-    __local_overcurrent_moment_loop,
-    __local_overcurrent_stable_loop,
-    __local_overtemp_motor_loop,
-    __local_undertemp_motor_loop,
-    __local_overtemp_driver_loop,
-    __local_undertemp_driver_loop,
-    __local_overtemp_pcb_loop,
-    __local_undertemp_pcb_loop,
-    __local_fault0_loop,
-    __local_fault1_loop,
-    __local_fault2_loop
+    __local_above_loop,                 // status_value_above
+    __local_below_loop,                 // status_value_below
+
+    __local_overvoltage_loop,           // status_overvoltage
+    __local_undervoltage_loop,          // status_undervoltage
+    __local_overcurrent_moment_loop,    // status_overcurrent_moment
+    __local_overcurrent_stable_loop,    // status_overcurrent_stable
+    __local_overtemp_motor_loop,        // status_overtemp_motor
+    __local_undertemp_motor_loop,       // status_undertemp_motor
+    __local_overtemp_driver_loop,       // status_overtemp_driver
+    __local_undertemp_driver_loop,      // status_undertemp_driver
+    __local_overtemp_pcb_loop,          // status_overtemp_pcb
+    __local_undertemp_pcb_loop,         // status_undertemp_pcb
+    __local_fault0_loop,                // status_fault0
+    __local_fault1_loop,                // status_fault1
+    __local_fault2_loop                 // status_fault2
 };
 
 // ================================================================================
-// 3.局部静态函数__local实现
-// (获取下一状态)
-static __LocalStatus __local_next_init(const __LocalTab *tab){
-    return (__LocalStatus)tab->status_future;
-}
+// 3.状态/错误码查询表
+// ================================================================================
+// (权益状态state查询表)
+static const __LocalState status_to_state[] = {
+    // ①.当前状态机(自变量)              ②.该状态机下对应的state权益状态
+    [status_standby] =                  state_null,
+    [status_ready_temp] =               state_null,
+    [status_ready] =                    state_null,
+    [status_idle] =                     state_permission0_idle,
 
-// (手动事件跳转)
-static void __local_event_manual0(
-    MotorStatus *motorstatus, 
-    uint8_t run_flag, 
-    const __LocalTab *tab){
-    if (motorstatus->data.system_run_flag == run_flag){
-        motorstatus->status = __local_next_init(tab);
-        motorstatus->data.system_run_flag = 0;
+    [status_start_temp] =               state_permission0_idle,
+    [status_start0_idle] =              state_permission0_idle,
+    [status_start1_vector] =            state_permission1_vector,
+    [status_start2_current] =           state_permission2_current,
+    [status_start3_angle] =             state_permission3_angle,
+    [status_com] =                      state_permission4_com,
+
+    [status_value_above] =              state_permission4_com,
+    [status_value_below] =              state_permission4_com,
+
+    [status_overvoltage] =              state_null,
+    [status_undervoltage] =             state_null,
+    [status_overcurrent_moment] =       state_null,
+    [status_overcurrent_stable] =       state_null,
+    [status_overtemp_motor] =           state_null,
+    [status_undertemp_motor] =          state_null,
+    [status_overtemp_driver] =          state_null,
+    [status_undertemp_driver] =         state_null,
+    [status_overtemp_pcb] =             state_null,
+    [status_undertemp_pcb] =            state_null,
+    [status_fault0] =                   state_null,
+    [status_fault1] =                   state_null,
+    [status_fault2] =                   state_null
+};
+
+// (故障状态→错误码查询表)
+//  未列出的状态默认 0（正常状态），故障状态依次 0x01~0x0D。
+static const uint8_t status_to_error[] = {
+    [status_overvoltage] =              MOTORSTATUS_ERROR_OVERVOLTAGE,
+    [status_undervoltage] =             MOTORSTATUS_ERROR_UNDERVOLTAGE,
+    [status_overcurrent_moment] =       MOTORSTATUS_ERROR_OVERCURRENT_MOMENT,
+    [status_overcurrent_stable] =       MOTORSTATUS_ERROR_OVERCURRENT_STABLE,
+    [status_overtemp_motor] =           MOTORSTATUS_ERROR_OVERTEMP_MOTOR,
+    [status_undertemp_motor] =          MOTORSTATUS_ERROR_UNDERTEMP_MOTOR,
+    [status_overtemp_driver] =          MOTORSTATUS_ERROR_OVERTEMP_DRIVER,
+    [status_undertemp_driver] =         MOTORSTATUS_ERROR_UNDERTEMP_DRIVER,
+    [status_overtemp_pcb] =             MOTORSTATUS_ERROR_OVERTEMP_PCB,
+    [status_undertemp_pcb] =            MOTORSTATUS_ERROR_UNDERTEMP_PCB,
+    [status_fault0] =                   MOTORSTATUS_ERROR_FAULT0,
+    [status_fault1] =                   MOTORSTATUS_ERROR_FAULT1,
+    [status_fault2] =                   MOTORSTATUS_ERROR_FAULT2
+};
+
+// (查表函数)
+static __LocalState __local_get_state(__LocalStatus status){
+    if ((uint32_t)status >= sizeof(status_to_state)){
+        return state_null;                          // 越界保护
     }
+    return status_to_state[status];
 }
 
-// (故障事件跳转)
-static void __local_event_manual1(
-    MotorStatus *motorstatus, 
-    uint8_t *fault_flag, 
-    const __LocalTab *tab){
-    if (*fault_flag){
-        motorstatus->status = __local_next_init(tab);
-        (*fault_flag) = 0;
+static uint8_t __local_get_error(__LocalStatus status){
+    if ((uint32_t)status >= sizeof(status_to_error)){
+        return MOTORSTATUS_ERROR_ZERO;              // 越界保护
     }
-}
-
-// (分割线)-------------------------------------------------------------------------
-// (待机状态初始化)
-static void __local_standby_init(MotorStatus *motorstatus){
-    driver_ops[motorstatus->params.motor_id].stop();
-    motorstatus->state = state_standby;
-}
-
-// (就绪状态初始化)
-static void __local_ready_init(MotorStatus *motorstatus){
-    motorstatus->state = state_ready;
-}
-
-// (就绪状态初始化)
-static void __local_prepare_init(MotorStatus *motorstatus){
-    driver_ops[motorstatus->params.motor_id].start();
-    motorstatus->state = state_prepare;
-}
-
-// (初始化状态入口)
-static void __local_initializing_init(MotorStatus *motorstatus){
-    motorstatus->state = state_initializing;
-}
-
-// (电流启动初始化)
-static void __local_start0_current_init(MotorStatus *motorstatus){
-    motorstatus->state = state_start0_current;
-}
-
-// (角度启动初始化)
-static void __local_start1_angle_init(MotorStatus *motorstatus){
-    motorstatus->state = state_start1_angle;
-}
-
-// (通讯状态初始化)
-static void __local_com_init(MotorStatus *motorstatus){
-    motorstatus->error_code = STATUS(MOTORSTATUS_ERROR_ZERO);
-    motorstatus->state = state_com;
-}
-
-// (故障状态初始化)
-static void __local_fault_init(MotorStatus *motorstatus){
-    driver_ops[motorstatus->params.motor_id].stop();
-    motorstatus->error_code = (STATUS(motorstatus->status) - 9);
-    motorstatus->state = state_fault;
-}
-
-// (分割线)-------------------------------------------------------------------------
-// (局部函数for循环跳出处理)
-static __LocalLoopFlag __local_event_handler(
-    MotorStatus *motorstatus,
-    const __LocalTab *tab,
-    uint32_t standby1_temp,
-    SguanQ value_temp_max,
-    SguanQ value_temp_min,
-    uint32_t overcurrent_stable_temp){
-    switch ((__LocalEvent)tab->event_now) {
-        case event_ready:
-            // 手动触发
-            __local_event_manual0(
-                motorstatus, 
-                RUN(MOTORSTATUS_RUN_READY), 
-                tab);
-            break;
-
-        case event_initializing:
-            // 手动触发
-            __local_event_manual0(
-                motorstatus, 
-                RUN(MOTORSTATUS_RUN_INITIALIZING), 
-                tab);
-            break;
-
-        case event_next:
-            // 手动触发
-            __local_event_manual0(
-                motorstatus, 
-                RUN(MOTORSTATUS_RUN_NEXT), 
-                tab);
-            break;
-
-        case event_standby0:
-            // 手动触发
-            __local_event_manual0(
-                motorstatus, 
-                RUN(MOTORSTATUS_RUN_STANDBY), 
-                tab);
-            break;
-
-        case event_standby1:
-            // 自动event的事件
-            if (standby1_temp >= 
-                motorstatus->params.fault_tick_count) {
-                motorstatus->status = __local_next_init(tab);
-            }
-            break;
-
-        case event_value_holding:
-            // 自动event的事件
-            if ((motorstatus->data.value_real < value_temp_max) &&
-                (motorstatus->data.value_real > value_temp_min)) {
-                motorstatus->status = __local_next_init(tab);
-            }
-            break;
-
-        case event_value_above:
-            // 自动event的事件
-            if (motorstatus->data.value_real >= value_temp_max) {
-                motorstatus->status = __local_next_init(tab);
-            }
-            break;
-
-        case event_value_below:
-            // 自动event的事件
-            if (motorstatus->data.value_real <= value_temp_min) {
-                motorstatus->status = __local_next_init(tab);
-            }
-            break;
-
-        case event_overvoltage:
-            // 自动event的事件
-            if (motorstatus->data.vbus_real >= 
-                motorstatus->params.vbus_max) {
-                motorstatus->status = __local_next_init(tab);
-            }
-            break;
-
-        case event_undervoltage:
-            // 自动event的事件
-            if (motorstatus->data.vbus_real <= 
-                motorstatus->params.vbus_min) {
-                motorstatus->status = __local_next_init(tab);
-            }
-            break;
-
-        case event_overcurrent_moment:
-            // 自动event的事件
-            if (motorstatus->data.is_real >= 
-                motorstatus->params.is_moment_max) {
-                motorstatus->status = __local_next_init(tab);
-            }
-            break;
-
-        case event_overcurrent_stable:
-            // 自动event的事件
-            if ((motorstatus->data.is_real >= 
-                motorstatus->params.is_stable_max) &&
-                // (俩条件，需要同时满足)
-                (overcurrent_stable_temp >= 
-                motorstatus->params.is_tick_count)) {
-                motorstatus->status = __local_next_init(tab);
-            }
-            break;
-
-        case event_overtemp_motor:
-            // 自动event的事件
-            if (motorstatus->data.temp_motor_real >= 
-                motorstatus->params.temp_motor_max) {
-                motorstatus->status = __local_next_init(tab);
-            }
-            break;
-
-        case event_undertemp_motor:
-            // 自动event的事件
-            if (motorstatus->data.temp_motor_real <= 
-                motorstatus->params.temp_motor_min) {
-                motorstatus->status = __local_next_init(tab);
-            }
-            break;
-
-        case event_overtemp_driver:
-            // 自动event的事件
-            if (motorstatus->data.temp_driver_real >= 
-                motorstatus->params.temp_driver_max) {
-                motorstatus->status = __local_next_init(tab);
-            }
-            break;
-
-        case event_undertemp_driver:
-            // 自动event的事件
-            if (motorstatus->data.temp_driver_real <= 
-                motorstatus->params.temp_driver_min) {
-                motorstatus->status = __local_next_init(tab);
-            }
-            break;
-
-        case event_overtemp_pcb:
-            // 自动event的事件
-            if (motorstatus->data.temp_pcb_real >= 
-                motorstatus->params.temp_pcb_max) {
-                motorstatus->status = __local_next_init(tab);
-            }
-            break;
-
-        case event_undertemp_pcb:
-            // 自动event的事件
-            if (motorstatus->data.temp_pcb_real <= 
-                motorstatus->params.temp_pcb_min) {
-                motorstatus->status = __local_next_init(tab);
-            }
-            break;
-
-        case event_fault0:
-            // 手动触发
-            __local_event_manual1(
-                motorstatus, 
-                &motorstatus->data.fault_flag0, 
-                tab);
-            break;
-
-        case event_fault1:
-            // 手动触发
-            __local_event_manual1(
-                motorstatus, 
-                &motorstatus->data.fault_flag1, 
-                tab);
-            break;
-
-        case event_fault2:
-            // 手动触发
-            __local_event_manual1(
-                motorstatus, 
-                &motorstatus->data.fault_flag2, 
-                tab);
-            break;
-
-        default:
-            break;
-    }
-
-    if (motorstatus->last != motorstatus->status){
-        // 仅在状态机变化开始，初始化一次init函数并更新last状态机
-        __local_action_init[motorstatus->status](motorstatus);
-        motorstatus->last = motorstatus->status;
-        // 并跳出整个for循环
-        return __LOCAL_BREAK_LOOP;
-    }
-    return __LOCAL_CONTINUE;
+    return status_to_error[status];
 }
 
 // ================================================================================
-// 4.全局函数motorstatus实现
+// 4.局部辅助函数
+// ================================================================================
+// (取手动标志：匹配则清零并返回 1)
+static uint8_t __local_take_flag(MotorStatus *motorstatus, uint8_t run_flag){
+    if (motorstatus->data.system_run_flag == run_flag){
+        motorstatus->data.system_run_flag = 0;
+        return 1;
+    }
+    return 0;
+}
+
+// (待机事件：手动 standby0 或 standby1 超时)
+static uint8_t __local_standby(MotorStatus *motorstatus, uint32_t standby1_temp){
+    if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_STANDBY))){
+        return 1;
+    }
+    if (standby1_temp >= motorstatus->params.fault_tick_count){
+        return 1;
+    }
+    return 0;
+}
+
+// (故障扫描A：硬件/温度故障，status_idle ~ status_value_below 可触发)
+//  顺序即优先级，越靠前越优先。
+static __LocalEvent __local_fault0_scan(MotorStatus *motorstatus,
+                                        uint32_t overcurrent_stable_temp){
+    if (motorstatus->data.vbus_real >= motorstatus->params.vbus_max){
+        return event_overvoltage;
+    }
+    if (motorstatus->data.vbus_real <= motorstatus->params.vbus_min){
+        return event_undervoltage;
+    }
+    if (motorstatus->data.is_real >= motorstatus->params.is_moment_max){
+        return event_overcurrent_moment;
+    }
+    if ((motorstatus->data.is_real >= motorstatus->params.is_stable_max) &&
+        (overcurrent_stable_temp >= motorstatus->params.is_tick_count)){
+        return event_overcurrent_stable;
+    }
+    if (motorstatus->data.temp_motor_real >= motorstatus->params.temp_motor_max){
+        return event_overtemp_motor;
+    }
+    if (motorstatus->data.temp_motor_real <= motorstatus->params.temp_motor_min){
+        return event_undertemp_motor;
+    }
+    if (motorstatus->data.temp_driver_real >= motorstatus->params.temp_driver_max){
+        return event_overtemp_driver;
+    }
+    if (motorstatus->data.temp_driver_real <= motorstatus->params.temp_driver_min){
+        return event_undertemp_driver;
+    }
+    if (motorstatus->data.temp_pcb_real >= motorstatus->params.temp_pcb_max){
+        return event_overtemp_pcb;
+    }
+    if (motorstatus->data.temp_pcb_real <= motorstatus->params.temp_pcb_min){
+        return event_undertemp_pcb;
+    }
+    return event_none;
+}
+
+// (故障扫描B：手动 fault0/1/2，仅 status_com ~ status_value_below 可触发)
+static __LocalEvent __local_fault1_scan(MotorStatus *motorstatus){
+    if (motorstatus->data.fault_flag0){
+        return event_fault0;
+    }
+    if (motorstatus->data.fault_flag1){
+        return event_fault1;
+    }
+    if (motorstatus->data.fault_flag2){
+        return event_fault2;
+    }
+    return event_none;
+}
+
+// (故障事件 → 故障状态：利用两段枚举顺序一致做线性映射)
+#define __LOCAL_FAULT0_STATUS(e) \
+    ((__LocalStatus)(status_overvoltage + ((e) - event_overvoltage)))
+#define __LOCAL_FAULT1_STATUS(e) \
+    ((__LocalStatus)(status_fault0 + ((e) - event_fault0)))
+
+// (进入故障状态：切换、错误码、state、动作)
+static void __local_fault_enter(MotorStatus *motorstatus, __LocalStatus status){
+    motorstatus->status = status;
+    motorstatus->error_code = __local_get_error(status);
+    motorstatus->state = __local_get_state(status);
+
+    motorstatus->last = status;
+    __local_action_loop[status](motorstatus->params.motor_id);
+}
+
+// ================================================================================
+// 5.全局函数motorstatus实现
+// ================================================================================
 // (就绪标志置位)
 void motorstatus_ready_init(MotorStatus *motorstatus){
     motorstatus->data.system_run_flag = RUN(MOTORSTATUS_RUN_READY);
 }
 
-// (初始化标志置位)
-void motorstatus_initializing_init(MotorStatus *motorstatus){
-    motorstatus->data.system_run_flag = RUN(MOTORSTATUS_RUN_INITIALIZING);
+// (启动标志置位)
+void motorstatus_start_init(MotorStatus *motorstatus){
+    motorstatus->data.system_run_flag = RUN(MOTORSTATUS_RUN_START);
 }
 
 // (下一步标志置位)
@@ -629,41 +310,181 @@ void motorstatus_standby_init(MotorStatus *motorstatus){
 
 // (状态机主循环)
 void motorstatus_loop(MotorStatus *motorstatus){
-    if (motorstatus->status < event_overvoltage){
+    uint32_t standby1_temp;
+    uint32_t overcurrent_stable_temp;
+    SguanQ value_temp_max;
+    SguanQ value_temp_min;
+    __LocalEvent fault;
+
+    // 1.通用量（每循环算一次，各状态共用）
+    if (motorstatus->status < status_overvoltage){
         motorstatus->data.fault_tick_now = motorstatus->data.system_tick_now;
     }
     if (motorstatus->data.is_real < motorstatus->params.is_stable_max){
         motorstatus->data.is_tick_now = motorstatus->data.system_tick_now;
     }
 
-    uint32_t standby1_temp = motorstatus->data.system_tick_now - 
-        motorstatus->data.fault_tick_now;
+    standby1_temp = motorstatus->data.system_tick_now -
+                    motorstatus->data.fault_tick_now;
 
-    SguanQ value_temp_max = math_add(
-        motorstatus->data.value_target, 
-        motorstatus->params.value_interval);
-    SguanQ value_temp_min = math_sub(
-        motorstatus->data.value_target, 
-        motorstatus->params.value_interval);
+    value_temp_max = math_add(motorstatus->data.value_target,
+                              motorstatus->params.value_interval);
+    value_temp_min = math_sub(motorstatus->data.value_target,
+                              motorstatus->params.value_interval);
 
-    uint32_t overcurrent_stable_temp = motorstatus->data.system_tick_now - 
-        motorstatus->data.is_tick_now;
+    overcurrent_stable_temp = motorstatus->data.system_tick_now -
+                              motorstatus->data.is_tick_now;
 
-    // (分割线)---------------------------------------------------------------------
-    for (uint16_t i = 0; i < __LOCAL_ARRAY_SIZE(__local_motor_tab); i++){
-        if (__local_motor_tab[i].status_now == motorstatus->status){
-            if (__local_event_handler(
-                    motorstatus,
-                    &__local_motor_tab[i],
-                    standby1_temp,
-                    value_temp_max,
-                    value_temp_min,
-                    overcurrent_stable_temp) == __LOCAL_BREAK_LOOP){
-                break;
-            }
+    // 2.故障优先（分两类）
+    //   A.status_idle ~ status_value_below：10 个硬件/温度故障
+    if ((motorstatus->status >= status_idle) &&
+        (motorstatus->status <= status_value_below)){
+        fault = __local_fault0_scan(motorstatus, overcurrent_stable_temp);
+        if (fault != event_none){
+            __local_fault_enter(motorstatus, __LOCAL_FAULT0_STATUS(fault));
+            return;
         }
     }
 
-    // (分割线)---------------------------------------------------------------------
+    //   B.status_com ~ status_value_below：手动 fault0/1/2
+    if ((motorstatus->status >= status_com) &&
+        (motorstatus->status <= status_value_below)){
+        fault = __local_fault1_scan(motorstatus);
+        if (fault != event_none){
+            // 手动故障标志用完清零，避免回到待机后再次触发
+            if (fault == event_fault0){
+                motorstatus->data.fault_flag0 = 0;
+            } else if (fault == event_fault1){
+                motorstatus->data.fault_flag1 = 0;
+            } else if (fault == event_fault2){
+                motorstatus->data.fault_flag2 = 0;
+            }
+
+            __local_fault_enter(motorstatus, __LOCAL_FAULT1_STATUS(fault));
+            return;
+        }
+    }
+
+    // 3.正常流程：switch(status) 状态分发
+    //    每个 case 只检查该状态允许的事件，顺序即事件优先级。
+    switch (motorstatus->status){
+
+        case status_standby:
+            // 待机：只等“准备”
+            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_READY))){
+                motorstatus->status = status_ready_temp;
+            }
+            break;
+
+        case status_ready_temp:
+            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_NEXT))){
+                motorstatus->status = status_ready;
+            }
+            break;
+
+        case status_ready:
+            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_NEXT))){
+                motorstatus->status = status_idle;
+            }
+            break;
+
+        case status_idle:
+            // 顺序：start → standby0 → ready
+            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_START))){
+                motorstatus->status = status_start_temp;
+            } else if (__local_standby(motorstatus, standby1_temp)){
+                motorstatus->status = status_standby;
+            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_READY))){
+                motorstatus->status = status_ready;
+            }
+            break;
+
+        case status_start_temp:
+            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_NEXT))){
+                motorstatus->status = status_start0_idle;
+            }
+            break;
+
+        case status_start0_idle:
+            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_NEXT))){
+                motorstatus->status = status_start1_vector;
+            }
+            break;
+
+        case status_start1_vector:
+            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_NEXT))){
+                motorstatus->status = status_start2_current;
+            }
+            break;
+
+        case status_start2_current:
+            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_NEXT))){
+                motorstatus->status = status_start3_angle;
+            }
+            break;
+
+        case status_start3_angle:
+            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_NEXT))){
+                motorstatus->status = status_com;
+            }
+            break;
+
+        case status_com:
+            // 顺序：value_above → value_below → standby0 → ready
+            if (motorstatus->data.value_real >= value_temp_max){
+                motorstatus->status = status_value_above;
+            } else if (motorstatus->data.value_real <= value_temp_min){
+                motorstatus->status = status_value_below;
+            } else if (__local_standby(motorstatus, standby1_temp)){
+                motorstatus->status = status_standby;
+            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_READY))){
+                motorstatus->status = status_ready;
+            }
+            break;
+
+        case status_value_above:
+            // 顺序：com → value_below → standby0 → ready
+            if ((motorstatus->data.value_real < value_temp_max) &&
+                (motorstatus->data.value_real > value_temp_min)){
+                motorstatus->status = status_com;
+            } else if (motorstatus->data.value_real <= value_temp_min){
+                motorstatus->status = status_value_below;
+            } else if (__local_standby(motorstatus, standby1_temp)){
+                motorstatus->status = status_standby;
+            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_READY))){
+                motorstatus->status = status_ready;
+            }
+            break;
+
+        case status_value_below:
+            // 顺序：com → value_above → standby0 → ready
+            if ((motorstatus->data.value_real < value_temp_max) &&
+                (motorstatus->data.value_real > value_temp_min)){
+                motorstatus->status = status_com;
+            } else if (motorstatus->data.value_real >= value_temp_max){
+                motorstatus->status = status_value_above;
+            } else if (__local_standby(motorstatus, standby1_temp)){
+                motorstatus->status = status_standby;
+            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_READY))){
+                motorstatus->status = status_ready;
+            }
+            break;
+
+        default:
+            // status_overvoltage … status_fault2：故障状态只等“回待机”
+            if (__local_standby(motorstatus, standby1_temp)){
+                motorstatus->status = status_standby;
+            }
+            break;
+    }
+
+    // 4.重新初始化到 status_ready 时，错误码清零
+    if (motorstatus->status == status_ready){
+        motorstatus->error_code = MOTORSTATUS_ERROR_ZERO;
+    }
+
+    // 5.state 同步、记录并执行当前状态的动作
+    motorstatus->state = __local_get_state(motorstatus->status);
+    motorstatus->last = motorstatus->status;
     __local_action_loop[motorstatus->status](motorstatus->params.motor_id);
 }

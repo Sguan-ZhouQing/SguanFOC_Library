@@ -27,7 +27,20 @@
 
 /* SguanFOC配置文件声明 */
 #include "UnitLib_Main.h"
+#include "UserMotor_Parameter.h"
 #include "Zone_Driver.h"
+
+// (Sguan清零宏，整体清零实例)
+#define __LOCAL_ZERO_SGUAN(obj) \
+    do{ \
+        math_memset(&(obj)->method,          0, sizeof((obj)->method)); \
+        math_memset(&(obj)->modbus,          0, sizeof((obj)->modbus)); \
+        math_memset(&(obj)->motorstatus.data,0, sizeof((obj)->motorstatus.data)); \
+        math_memset(&(obj)->printf,          0, sizeof((obj)->printf)); \
+        math_memset(&(obj)->foc,             0, sizeof((obj)->foc)); \
+        math_memset(&(obj)->encoder,         0, sizeof((obj)->encoder)); \
+        math_memset(&(obj)->current,         0, sizeof((obj)->current)); \
+    }while(0)
 
 // 1.先定义基础宏
 #define __LOCAL_CONCAT(a, b) a##b
@@ -51,12 +64,35 @@
     \
     static void __local_high_loop_m##n(void){ \
         SguanFoc *p = &sguanfoc[(n) -1]; \
-        main_high_loop_m##n(p); \
+        if (p->motorstatus.state >= state_permission0_idle){ \
+            main_high_idle_m##n(p); \
+        } \
+        if (p->motorstatus.state >= state_permission1_vector){ \
+            main_high_vector_m##n(p); \
+        } \
+        if (p->motorstatus.state >= state_permission2_current){ \
+            main_high_current_m##n(p); \
+        } \
+        if (p->motorstatus.state >= state_permission3_angle){ \
+            main_high_angle_m##n(p); \
+        } \
+        if (p->motorstatus.state >= state_permission4_com){ \
+            main_high_com_m##n(p); \
+        } \
+        if (((p->motorstatus.status == status_standby) || \
+            (p->motorstatus.status >= status_overvoltage)) && \
+            (p->motorstatus.counter == 1)){ \
+            driver_ops[p->motorstatus.params.motor_id].stop_deinit(); \
+            p->motorstatus.counter = 0; \
+        } \
+        if (((p->motorstatus.status > status_standby) && \
+            (p->motorstatus.status < status_overvoltage)) && \
+            (p->motorstatus.counter != 1)){ \
+            p->motorstatus.counter = 1; \
+        } \
     } \
     static void __local_low_loop_m##n(void){ \
         SguanFoc *p = &sguanfoc[(n) -1]; \
-        p->motorstatus.data.value_real = p->encoder.real_speed; \
-        p->motorstatus.data.value_target = p->foc.speed_in; \
         p->motorstatus.data.vbus_real = p->foc.real_vbus; \
         p->motorstatus.data.is_real = p->foc.real_is; \
         p->motorstatus.data.temp_motor_real = p->foc.real_temp_motor; \
@@ -64,11 +100,33 @@
         p->motorstatus.data.temp_pcb_real = p->foc.real_temp_pcb; \
         p->motorstatus.data.system_tick_now = driver_read_tick(); \
         p->motorstatus.data.system_run_flag = p->run; \
+        main_low_value_m##n(p); \
         motorstatus_loop(&p->motorstatus); \
+        p->run = p->motorstatus.data.system_run_flag; \
     } \
     static void __local_master_loop_m##n(void){ \
         SguanFoc *p = &sguanfoc[(n) -1]; \
-        main_master_loop_m##n(p); \
+        if (p->motorstatus.status == status_ready_temp){ \
+            motorstatus_next_init(&p->motorstatus); \
+            __LOCAL_ZERO_SGUAN(p); \
+            transfer_init_begin(&p->transfer, p->motorstatus.params.motor_id); \
+            parameter_control_settings_m##n(p); \
+            transfer_init_end(&p->transfer); \
+            main_master_ready_m##n(p); \
+            driver_ops[p->motorstatus.params.motor_id].start_init(); \
+            motorstatus_next_init(&p->motorstatus); \
+        } \
+        if (p->motorstatus.status == status_start_temp){ \
+            motorstatus_next_init(&p->motorstatus); \
+            main_master_idle_m##n(p); \
+            motorstatus_next_init(&p->motorstatus); \
+            main_master_vector_m##n(p); \
+            motorstatus_next_init(&p->motorstatus); \
+            main_master_current_m##n(p); \
+            motorstatus_next_init(&p->motorstatus); \
+            main_master_angle_m##n(p); \
+            motorstatus_next_init(&p->motorstatus); \
+        } \
     }
 
 // 4.生成所有电机函数
@@ -79,7 +137,7 @@ __LOCAL_MOTOR_LIST
 // 5.结构体数组初始化
 SguanFoc sguanfoc[CONFIG_MOTOR] = {
     #define X(n) { \
-        .id = (n) - 1, \
+        .motorstatus.params.motor_id = (n) - 1,\
         .func_high_loop = __local_high_loop_m##n, \
         .func_low_loop = __local_low_loop_m##n, \
         .func_master_loop = __local_master_loop_m##n \
@@ -88,14 +146,24 @@ SguanFoc sguanfoc[CONFIG_MOTOR] = {
     #undef X
 };
 
-void sguanfoc_master_loop(void){
 
+void sguanfoc_master_loop(void){
+    static uint8_t count = 0;
+    if (!count){
+        driver_initial();
+        count = 1;
+    }
+
+    // tx_uart
+
+    // tx_can
 }
 
 void sguanfoc_printf_loop(uint8_t *data, uint16_t length){
-
+    // rx_uart
 }
 
 void sguanfoc_modbus_loop(uint8_t *data, uint16_t length){
-
+    // rx_can
+    // rx_uart
 }
