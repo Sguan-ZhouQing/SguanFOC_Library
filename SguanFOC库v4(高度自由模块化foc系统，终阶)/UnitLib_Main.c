@@ -56,7 +56,8 @@ void main_high_com_m1(SguanFoc *sguan){
 
 // (分割线)-------------------------------------------------------------------------
 void main_low_value_m1(SguanFoc *sguan){
-
+    sguan->motorstatus.data.value_real = sguan->encoder.real_speed;
+    sguan->motorstatus.data.value_target = sguan->foc.speed_in;
 }
 
 // (分割线)-------------------------------------------------------------------------

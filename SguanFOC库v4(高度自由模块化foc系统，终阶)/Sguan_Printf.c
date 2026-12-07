@@ -32,18 +32,20 @@
 // ================================================================================
 // 1.内部私有量与函数
 uint8_t sguan_printfbuff[64];
-#define __LOCAL_DICT_COUNT (sizeof(cmd_dict) / sizeof(__LocalMap))
-static uint32_t __local_hash_compute(const char *str, uint8_t len);
+
+/* 指令字典由 UnitLib_UserControl.c 提供用户自定义内容 */
+#define __LOCAL_DICT_COUNT usercontrol_dict_count
+static uint32_t __local_hash_compute(const char *printf, uint8_t len);
 static float __local_get_data(uint8_t start_idx);
 static void __local_adjust(void);
 
 // ================================================================================
 // 2.局部函数__local基础
 // (轻量级字符串哈希DJB2)
-static uint32_t __local_hash_compute(const char *str, uint8_t len){
+static uint32_t __local_hash_compute(const char *printf, uint8_t len){
     uint32_t hash = 5381;
     for (uint8_t i = 0; i < len; i++){
-        hash = ((hash << 5) + hash) + str[i]; 
+        hash = ((hash << 5) + hash) + printf[i]; 
     }
     return hash;
 }
@@ -93,11 +95,11 @@ static void __local_adjust(void){
     uint32_t rx_hash = __local_hash_compute((const char*)sguan_printfbuff, eq_pos);
 
     for (uint8_t i = 0; i < __LOCAL_DICT_COUNT; i++){
-        if (cmd_dict[i].hash_val == rx_hash){
+        if (usercontrol_dict[i].hash_val == rx_hash){
             // 严谨起见：发生哈希碰撞时，二次确认字符串内容
-            if (strncmp((char*)sguan_printfbuff, cmd_dict[i].name, eq_pos) == 0){
-                if (cmd_dict[i].callback != NULL){
-                    cmd_dict[i].callback(data_val);
+            if (strncmp((char*)sguan_printfbuff, usercontrol_dict[i].name, eq_pos) == 0){
+                if (usercontrol_dict[i].callback != NULL){
+                    usercontrol_dict[i].callback(data_val);
                 }
                 break;
             }
@@ -110,24 +112,24 @@ static void __local_adjust(void){
 // ================================================================================
 // 3.全局函数printf基础
 // (printf发送初始化)
-void printf_tx_init(Printf *str){
-    str->tail[0] = 0x00;
-    str->tail[1] = 0x00;
-    str->tail[2] = 0x80;
-    str->tail[3] = 0x7f;
+void printf_tx_init(Printf *printf){
+    printf->tail[0] = 0x00;
+    printf->tail[1] = 0x00;
+    printf->tail[2] = 0x80;
+    printf->tail[3] = 0x7f;
 }
 
 // (printf发送运行)
-void printf_tx_loop(Printf *str){
-    // User_UserTX();
-    // User_CorrespondSet((uint8_t *)str, sizeof(Printf));
+void printf_tx_loop(Printf *printf){
+    usercontrol_send_data(printf);
+    driver_send_uart((uint8_t *)printf, sizeof(Printf));
 }
 
 // (printf接收初始化)
 void printf_rx_init(void){
     for (uint8_t i = 0; i < __LOCAL_DICT_COUNT; i++){
-        uint8_t len = strlen(cmd_dict[i].name);
-        cmd_dict[i].hash_val = __local_hash_compute(cmd_dict[i].name, len);
+        uint8_t len = strlen(usercontrol_dict[i].name);
+        usercontrol_dict[i].hash_val = __local_hash_compute(usercontrol_dict[i].name, len);
     }
 }
 

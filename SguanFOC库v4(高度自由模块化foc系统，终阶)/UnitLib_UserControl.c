@@ -28,37 +28,68 @@
 /* SguanFOC配置文件声明 */
 #include "SguanFOC.h"
 
-// 指令处理回调函数库->MOTOR
-void usercontrol_motor(float value){
+// ================================================================================
+static void __local_motor(float value);
+static void __local_speed(float value);
+static void __local_position(float value);
+static void __local_id(float value);
+static void __local_iq(float value);
+static void __local_ud(float value);
+static void __local_uq(float value);
+
+// ================================================================================
+// 1.串口指令字典（用户可在这里增删/修改指令名和回调）
+//    hash_val 由 Sguan_Printf.c 启动时自动计算，填 0 即可
+__LocalMap usercontrol_dict[] = {
+    {"MOTOR",       0, __local_motor},
+    {"Speed",       0, __local_speed},
+    {"Position",    0, __local_position},
+    {"Id",          0, __local_id},
+    {"Iq",          0, __local_iq},
+    {"Ud",          0, __local_ud},
+    {"Uq",          0, __local_uq}
+};
+
+// ()
+const uint8_t usercontrol_dict_count = 
+    (uint8_t)(sizeof(usercontrol_dict) / sizeof(usercontrol_dict[0]));
+
+// (指令处理回调函数->MOTOR)
+static void __local_motor(float value){
 
 }
 
-// 指令处理回调函数库->Speed
-void usercontrol_speed(float value){
+// (指令处理回调函数->Speed)
+static void __local_speed(float value){
 
 }
 
-// 指令处理回调函数库->Position
-void usercontrol_position(float value){
+// (指令处理回调函数->Position)
+static void __local_position(float value){
 
 }
 
-// 指令处理回调函数库->Id
-void usercontrol_id(float value){
+// (指令处理回调函数->Id)
+static void __local_id(float value){
 
 }
 
-// 指令处理回调函数库->Iq
-void usercontrol_iq(float value){
+// (指令处理回调函数->Iq)
+static void __local_iq(float value){
 
 }
 
-// 指令处理回调函数库->Ud
-void usercontrol_ud(float value){
+// (指令处理回调函数->Ud)
+static void __local_ud(float value){
 
 }
 
-// 指令处理回调函数库->Uq
-void usercontrol_uq(float value){
+// (指令处理回调函数->Uq)
+static void __local_uq(float value){
 
+}
+
+void usercontrol_send_data(Printf *usercontrol){
+
+    
 }

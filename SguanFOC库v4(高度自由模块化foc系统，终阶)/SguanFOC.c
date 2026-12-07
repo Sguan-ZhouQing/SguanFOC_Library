@@ -30,13 +30,17 @@
 #include "UserMotor_Parameter.h"
 #include "Zone_Driver.h"
 
+#define __LOCAL_DEBUG_NULL              0x00    // 调试功能码定义
+#define __LOCAL_DEBUG_CAN               0x01    // 调试功能码定义
+#define __LOCAL_DEBUG_UART              0x02    // 调试功能码定义
+#define __LOCAL_DEBUG_ALL               0x03    // 调试功能码定义
+
+
 // (Sguan清零宏，整体清零实例)
 #define __LOCAL_ZERO_SGUAN(obj) \
     do{ \
         math_memset(&(obj)->method,          0, sizeof((obj)->method)); \
-        math_memset(&(obj)->modbus,          0, sizeof((obj)->modbus)); \
         math_memset(&(obj)->motorstatus.data,0, sizeof((obj)->motorstatus.data)); \
-        math_memset(&(obj)->printf,          0, sizeof((obj)->printf)); \
         math_memset(&(obj)->foc,             0, sizeof((obj)->foc)); \
         math_memset(&(obj)->encoder,         0, sizeof((obj)->encoder)); \
         math_memset(&(obj)->current,         0, sizeof((obj)->current)); \
@@ -99,10 +103,10 @@
         p->motorstatus.data.temp_driver_real = p->foc.real_temp_driver; \
         p->motorstatus.data.temp_pcb_real = p->foc.real_temp_pcb; \
         p->motorstatus.data.system_tick_now = driver_read_tick(); \
-        p->motorstatus.data.system_run_flag = p->run; \
+        p->motorstatus.data.system_run_flag = (uint8_t)p->run; \
         main_low_value_m##n(p); \
         motorstatus_loop(&p->motorstatus); \
-        p->run = p->motorstatus.data.system_run_flag; \
+        p->run = (uint32_t)p->motorstatus.data.system_run_flag; \
     } \
     static void __local_master_loop_m##n(void){ \
         SguanFoc *p = &sguanfoc[(n) -1]; \
@@ -146,24 +150,38 @@ SguanFoc sguanfoc[CONFIG_MOTOR] = {
     #undef X
 };
 
+SguanDebug sguandebug;
 
 void sguanfoc_master_loop(void){
     static uint8_t count = 0;
     if (!count){
         driver_initial();
+        printf_tx_init(&sguandebug.printf);
+        printf_rx_init();
         count = 1;
     }
 
-    // tx_uart
-
-    // tx_can
+    // tx_can通信打印调试
+    if ((sguandebug.flag == __LOCAL_DEBUG_CAN) || 
+        (sguandebug.flag == __LOCAL_DEBUG_ALL)){
+        modbus_slave_tx_loop(&sguandebug.modbus);
+    }
+    
+    // tx_uart通信打印调试
+    if ((sguandebug.flag == __LOCAL_DEBUG_UART) || 
+        (sguandebug.flag == __LOCAL_DEBUG_ALL)){
+        printf_tx_loop(&sguandebug.printf);
+    }
 }
+
+void sguanfoc_modbus_loop(uint8_t data[8]){
+    // rx_can
+    // rx_uart
+    // modbus_master_rx_loop()
+}
+
 
 void sguanfoc_printf_loop(uint8_t *data, uint16_t length){
     // rx_uart
-}
-
-void sguanfoc_modbus_loop(uint8_t *data, uint16_t length){
-    // rx_can
-    // rx_uart
+    printf_rx_loop(data,length);
 }

@@ -324,8 +324,16 @@
 #endif // DEFINE0_MOTOR_MODE
 
 // ================================================================================
-// 5.控制系统离散周期的宏定义
-#define PMSM_RUN_T          math_from_float((SguanF)DEFINE3_TIM_T,VALUE_BASE_TIME)
+// 5.电机参数
+#define CONFIG_
+
+// ================================================================================
+// 6.硬件参数
+
+
+// ================================================================================
+// 7.控制系统离散周期的宏定义
+#define PMSM_RUN_T          math_from_float((SguanF)DEFINE2_TIM_T,VALUE_BASE_TIME)
 
 
 #endif // SGUAN_CONFIG_H

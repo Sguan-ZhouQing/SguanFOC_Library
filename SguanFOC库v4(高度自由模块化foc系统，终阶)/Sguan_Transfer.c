@@ -125,113 +125,113 @@ static void __local_delay3_init(__LocalDelay3 *delay);
 // 2.实例获取静态池(声明)
 // (实例静态池获取声明)
 #if CONFIG_TRANSFER1
-__LocalTransfer1 *__local_transfer1_get(uint8_t motor, int ch);
+static __LocalTransfer1 *__local_transfer1_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_TRANSFER2
-__LocalTransfer2 *__local_transfer2_get(uint8_t motor, int ch);
+static __LocalTransfer2 *__local_transfer2_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_TRANSFER3
-__LocalTransfer3 *__local_transfer3_get(uint8_t motor, int ch);
+static __LocalTransfer3 *__local_transfer3_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_TRANSFER4
-__LocalTransfer4 *__local_transfer4_get(uint8_t motor, int ch);
+static __LocalTransfer4 *__local_transfer4_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_TRANSFER5
-__LocalTransfer5 *__local_transfer5_get(uint8_t motor, int ch);
+static __LocalTransfer5 *__local_transfer5_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_INTEGRATOR
-__LocalIntegrator *__local_integrator_get(uint8_t motor, int ch);
+static __LocalIntegrator *__local_integrator_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_DERIVATIVE
-__LocalDerivative *__local_derivative_get(uint8_t motor, int ch);
+static __LocalDerivative *__local_derivative_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_HALL
-__LocalHall *__local_hall_get(uint8_t motor, int ch);
+static __LocalHall *__local_hall_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_LADRC1
-__LocalLadrc1 *__local_ladrc1_get(uint8_t motor, int ch);
+static __LocalLadrc1 *__local_ladrc1_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_LADRC2
-__LocalLadrc2 *__local_ladrc2_get(uint8_t motor, int ch);
+static __LocalLadrc2 *__local_ladrc2_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_SMC
-__LocalSmc *__local_smc_get(uint8_t motor, int ch);
+static __LocalSmc *__local_smc_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_DPCC
-__LocalDpcc *__local_dpcc_get(uint8_t motor, int ch);
+static __LocalDpcc *__local_dpcc_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_PIR
-__LocalPir *__local_pir_get(uint8_t motor, int ch);
+static __LocalPir *__local_pir_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_PID
-__LocalPid *__local_pid_get(uint8_t motor, int ch);
+static __LocalPid *__local_pid_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_PLL
-__LocalPll *__local_pll_get(uint8_t motor, int ch);
+static __LocalPll *__local_pll_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_LPF1
-__LocalLpf1 *__local_lpf1_get(uint8_t motor, int ch);
+static __LocalLpf1 *__local_lpf1_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_LPF2
-__LocalLpf2 *__local_lpf2_get(uint8_t motor, int ch);
+static __LocalLpf2 *__local_lpf2_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_HPF1
-__LocalHpf1 *__local_hpf1_get(uint8_t motor, int ch);
+static __LocalHpf1 *__local_hpf1_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_HPF2
-__LocalHpf2 *__local_hpf2_get(uint8_t motor, int ch);
+static __LocalHpf2 *__local_hpf2_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_BPF1
-__LocalBpf1 *__local_bpf1_get(uint8_t motor, int ch);
+static __LocalBpf1 *__local_bpf1_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_BPF2
-__LocalBpf2 *__local_bpf2_get(uint8_t motor, int ch);
+static __LocalBpf2 *__local_bpf2_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_SOGI
-__LocalSogi *__local_sogi_get(uint8_t motor, int ch);
+static __LocalSogi *__local_sogi_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_NF
-__LocalNf *__local_nf_get(uint8_t motor, int ch);
+static __LocalNf *__local_nf_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_TPNF
-__LocalTpnf *__local_tpnf_get(uint8_t motor, int ch);
+static __LocalTpnf *__local_tpnf_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_DOB
-__LocalDob *__local_dob_get(uint8_t motor, int ch);
+static __LocalDob *__local_dob_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_RLS
-__LocalRls *__local_rls_get(uint8_t motor, int ch);
+static __LocalRls *__local_rls_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_SMO
-__LocalSmo *__local_smo_get(uint8_t motor, int ch);
+static __LocalSmo *__local_smo_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_NFO
-__LocalNfo *__local_nfo_get(uint8_t motor, int ch);
+static __LocalNfo *__local_nfo_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_AFO
-__LocalAfo *__local_afo_get(uint8_t motor, int ch);
+static __LocalAfo *__local_afo_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_HFI
-__LocalHfi *__local_hfi_get(uint8_t motor, int ch);
+static __LocalHfi *__local_hfi_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_ROLO
-__LocalRolo *__local_rolo_get(uint8_t motor, int ch);
+static __LocalRolo *__local_rolo_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_MRAS
-__LocalMras *__local_mras_get(uint8_t motor, int ch);
+static __LocalMras *__local_mras_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_EKF
-__LocalEkf *__local_ekf_get(uint8_t motor, int ch);
+static __LocalEkf *__local_ekf_get(uint8_t motor, int ch);
 #endif
 // (分割线)-------------------------------------------------------------------------
 #if CONFIG_DELAY1
-__LocalDelay1 *__local_delay1_get(uint8_t motor, int ch);
+static __LocalDelay1 *__local_delay1_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_DELAY2
-__LocalDelay2 *__local_delay2_get(uint8_t motor, int ch);
+static __LocalDelay2 *__local_delay2_get(uint8_t motor, int ch);
 #endif
 #if CONFIG_DELAY3
-__LocalDelay3 *__local_delay3_get(uint8_t motor, int ch);
+static __LocalDelay3 *__local_delay3_get(uint8_t motor, int ch);
 #endif
 
 // (数学函数实例(正弦/余弦/正切/反正切)获取声明)
@@ -897,7 +897,7 @@ void transfer_hall_loop(__LocalHall *hall){
 
     // 2.创建函数局部变量
     static uint8_t v[6] = {5, 3, 4, 1, 0, 2};
-    uint8_t signal_a,signal_b,signal_c,sector;
+    uint8_t signal_a=0, signal_b=0, signal_c=0 ,sector=0;
 
     // 3.低通滤波及信号边界判断(防抖动)
     hall->data->hall_a = hall->data->gain*((SguanF)hall->in.gpio_a) + 
@@ -2779,7 +2779,6 @@ struct __LocalEkfData{
     SguanQ x[4];                                    // (状态)状态估计 [iα;iβ;we;theta]
     SguanQ p[4][4];                                 // (状态)协方差矩阵 P
 
-    SguanQ ls;                                      // (系数)αβ 等效电感
     SguanQ inv_ls;                                  // (系数)1/ls
 };
 
@@ -2793,8 +2792,8 @@ static void __local_ekf_init(__LocalEkf *ekf){
     #else // VALUE_MODE_MATH
     // 2.载入用户初值
     uint8_t i, j;
-    ekf->data->ls = VALUE_F_HALF*(ekf->params.ld + ekf->params.lq);
-    ekf->data->inv_ls = VALUE_F_ONE/ekf->data->ls;
+    ekf->data->inv_ls = 
+        VALUE_F_ONE/(VALUE_F_HALF*(ekf->params.ld + ekf->params.lq));
     for (i = 0; i < 4; i++){
         ekf->data->x[i] = ekf->params.x0[i];
         for (j = 0; j < 4; j++){
@@ -2816,13 +2815,12 @@ void transfer_ekf_loop(__LocalEkf *ekf){
     SguanQ pp[4][4];
     SguanQ k[4];
     SguanQ den, innov;
-    SguanQ rs, ls, inv_ls, flux, ts;
+    SguanQ rs, inv_ls, flux, ts;
     SguanQ w, th, s, c;
     uint8_t i, j, m;
 
     // 1.重新初始化，不影响本拍输入
     rs = ekf->params.rs;
-    ls = ekf->data->ls;
     inv_ls = ekf->data->inv_ls;
     flux = ekf->params.flux;
     ts = ekf->params.t;
@@ -3018,7 +3016,7 @@ void transfer_atan_loop(__LocalAtan *atan){
 #if CONFIG_TRANSFER1
 static __LocalTransfer1 transfer1_pool[CONFIG_MOTOR][CONFIG_TRANSFER1];
 static __LocalTransfer1Data transfer1_data_pool[CONFIG_MOTOR][CONFIG_TRANSFER1];
-__LocalTransfer1 *__local_transfer1_get(uint8_t motor, int ch){
+static __LocalTransfer1 *__local_transfer1_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_TRANSFER1) return 0;
     __LocalTransfer1 *self = &transfer1_pool[motor][ch];
     self->data = &transfer1_data_pool[motor][ch];
@@ -3028,7 +3026,7 @@ __LocalTransfer1 *__local_transfer1_get(uint8_t motor, int ch){
 #if CONFIG_TRANSFER2
 static __LocalTransfer2 transfer2_pool[CONFIG_MOTOR][CONFIG_TRANSFER2];
 static __LocalTransfer2Data transfer2_data_pool[CONFIG_MOTOR][CONFIG_TRANSFER2];
-__LocalTransfer2 *__local_transfer2_get(uint8_t motor, int ch){
+static __LocalTransfer2 *__local_transfer2_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_TRANSFER2) return 0;
     __LocalTransfer2 *self = &transfer2_pool[motor][ch];
     self->data = &transfer2_data_pool[motor][ch];
@@ -3038,7 +3036,7 @@ __LocalTransfer2 *__local_transfer2_get(uint8_t motor, int ch){
 #if CONFIG_TRANSFER3
 static __LocalTransfer3 transfer3_pool[CONFIG_MOTOR][CONFIG_TRANSFER3];
 static __LocalTransfer3Data transfer3_data_pool[CONFIG_MOTOR][CONFIG_TRANSFER3];
-__LocalTransfer3 *__local_transfer3_get(uint8_t motor, int ch){
+static __LocalTransfer3 *__local_transfer3_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_TRANSFER3) return 0;
     __LocalTransfer3 *self = &transfer3_pool[motor][ch];
     self->data = &transfer3_data_pool[motor][ch];
@@ -3048,7 +3046,7 @@ __LocalTransfer3 *__local_transfer3_get(uint8_t motor, int ch){
 #if CONFIG_TRANSFER4
 static __LocalTransfer4 transfer4_pool[CONFIG_MOTOR][CONFIG_TRANSFER4];
 static __LocalTransfer4Data transfer4_data_pool[CONFIG_MOTOR][CONFIG_TRANSFER4];
-__LocalTransfer4 *__local_transfer4_get(uint8_t motor, int ch){
+static __LocalTransfer4 *__local_transfer4_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_TRANSFER4) return 0;
     __LocalTransfer4 *self = &transfer4_pool[motor][ch];
     self->data = &transfer4_data_pool[motor][ch];
@@ -3058,7 +3056,7 @@ __LocalTransfer4 *__local_transfer4_get(uint8_t motor, int ch){
 #if CONFIG_TRANSFER5
 static __LocalTransfer5 transfer5_pool[CONFIG_MOTOR][CONFIG_TRANSFER5];
 static __LocalTransfer5Data transfer5_data_pool[CONFIG_MOTOR][CONFIG_TRANSFER5];
-__LocalTransfer5 *__local_transfer5_get(uint8_t motor, int ch){
+static __LocalTransfer5 *__local_transfer5_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_TRANSFER5) return 0;
     __LocalTransfer5 *self = &transfer5_pool[motor][ch];
     self->data = &transfer5_data_pool[motor][ch];
@@ -3068,7 +3066,7 @@ __LocalTransfer5 *__local_transfer5_get(uint8_t motor, int ch){
 #if CONFIG_INTEGRATOR
 static __LocalIntegrator integrator_pool[CONFIG_MOTOR][CONFIG_INTEGRATOR];
 static __LocalIntegratorData integrator_data_pool[CONFIG_MOTOR][CONFIG_INTEGRATOR];
-__LocalIntegrator *__local_integrator_get(uint8_t motor, int ch){
+static __LocalIntegrator *__local_integrator_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_INTEGRATOR) return 0;
     __LocalIntegrator *self = &integrator_pool[motor][ch];
     self->data = &integrator_data_pool[motor][ch];
@@ -3078,7 +3076,7 @@ __LocalIntegrator *__local_integrator_get(uint8_t motor, int ch){
 #if CONFIG_DERIVATIVE
 static __LocalDerivative derivative_pool[CONFIG_MOTOR][CONFIG_DERIVATIVE];
 static __LocalDerivativeData derivative_data_pool[CONFIG_MOTOR][CONFIG_DERIVATIVE];
-__LocalDerivative *__local_derivative_get(uint8_t motor, int ch){
+static __LocalDerivative *__local_derivative_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_DERIVATIVE) return 0;
     __LocalDerivative *self = &derivative_pool[motor][ch];
     self->data = &derivative_data_pool[motor][ch];
@@ -3088,7 +3086,7 @@ __LocalDerivative *__local_derivative_get(uint8_t motor, int ch){
 #if CONFIG_HALL
 static __LocalHall hall_pool[CONFIG_MOTOR][CONFIG_HALL];
 static __LocalHallData hall_data_pool[CONFIG_MOTOR][CONFIG_HALL];
-__LocalHall *__local_hall_get(uint8_t motor, int ch){
+static __LocalHall *__local_hall_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_HALL) return 0;
     __LocalHall *self = &hall_pool[motor][ch];
     self->data = &hall_data_pool[motor][ch];
@@ -3098,7 +3096,7 @@ __LocalHall *__local_hall_get(uint8_t motor, int ch){
 #if CONFIG_LADRC1
 static __LocalLadrc1 ladrc1_pool[CONFIG_MOTOR][CONFIG_LADRC1];
 static __LocalLadrc1Data ladrc1_data_pool[CONFIG_MOTOR][CONFIG_LADRC1];
-__LocalLadrc1 *__local_ladrc1_get(uint8_t motor, int ch){
+static __LocalLadrc1 *__local_ladrc1_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_LADRC1) return 0;
     __LocalLadrc1 *self = &ladrc1_pool[motor][ch];
     self->data = &ladrc1_data_pool[motor][ch];
@@ -3108,7 +3106,7 @@ __LocalLadrc1 *__local_ladrc1_get(uint8_t motor, int ch){
 #if CONFIG_LADRC2
 static __LocalLadrc2 ladrc2_pool[CONFIG_MOTOR][CONFIG_LADRC2];
 static __LocalLadrc2Data ladrc2_data_pool[CONFIG_MOTOR][CONFIG_LADRC2];
-__LocalLadrc2 *__local_ladrc2_get(uint8_t motor, int ch){
+static __LocalLadrc2 *__local_ladrc2_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_LADRC2) return 0;
     __LocalLadrc2 *self = &ladrc2_pool[motor][ch];
     self->data = &ladrc2_data_pool[motor][ch];
@@ -3118,7 +3116,7 @@ __LocalLadrc2 *__local_ladrc2_get(uint8_t motor, int ch){
 #if CONFIG_SMC
 static __LocalSmc smc_pool[CONFIG_MOTOR][CONFIG_SMC];
 static __LocalSmcData smc_data_pool[CONFIG_MOTOR][CONFIG_SMC];
-__LocalSmc *__local_smc_get(uint8_t motor, int ch){
+static __LocalSmc *__local_smc_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_SMC) return 0;
     __LocalSmc *self = &smc_pool[motor][ch];
     self->data = &smc_data_pool[motor][ch];
@@ -3128,7 +3126,7 @@ __LocalSmc *__local_smc_get(uint8_t motor, int ch){
 #if CONFIG_DPCC
 static __LocalDpcc dpcc_pool[CONFIG_MOTOR][CONFIG_DPCC];
 static __LocalDpccData dpcc_data_pool[CONFIG_MOTOR][CONFIG_DPCC];
-__LocalDpcc *__local_dpcc_get(uint8_t motor, int ch){
+static __LocalDpcc *__local_dpcc_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_DPCC) return 0;
     __LocalDpcc *self = &dpcc_pool[motor][ch];
     self->data = &dpcc_data_pool[motor][ch];
@@ -3138,7 +3136,7 @@ __LocalDpcc *__local_dpcc_get(uint8_t motor, int ch){
 #if CONFIG_PIR
 static __LocalPir pir_pool[CONFIG_MOTOR][CONFIG_PIR];
 static __LocalPirData pir_data_pool[CONFIG_MOTOR][CONFIG_PIR];
-__LocalPir *__local_pir_get(uint8_t motor, int ch){
+static __LocalPir *__local_pir_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_PIR) return 0;
     __LocalPir *self = &pir_pool[motor][ch];
     self->data = &pir_data_pool[motor][ch];
@@ -3148,7 +3146,7 @@ __LocalPir *__local_pir_get(uint8_t motor, int ch){
 #if CONFIG_PID
 static __LocalPid pid_pool[CONFIG_MOTOR][CONFIG_PID];
 static __LocalPidData pid_data_pool[CONFIG_MOTOR][CONFIG_PID];
-__LocalPid *__local_pid_get(uint8_t motor, int ch){
+static __LocalPid *__local_pid_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_PID) return 0;
     __LocalPid *self = &pid_pool[motor][ch];
     self->data = &pid_data_pool[motor][ch];
@@ -3158,7 +3156,7 @@ __LocalPid *__local_pid_get(uint8_t motor, int ch){
 #if CONFIG_PLL
 static __LocalPll pll_pool[CONFIG_MOTOR][CONFIG_PLL];
 static __LocalPllData pll_data_pool[CONFIG_MOTOR][CONFIG_PLL];
-__LocalPll *__local_pll_get(uint8_t motor, int ch){
+static __LocalPll *__local_pll_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_PLL) return 0;
     __LocalPll *self = &pll_pool[motor][ch];
     self->data = &pll_data_pool[motor][ch];
@@ -3168,7 +3166,7 @@ __LocalPll *__local_pll_get(uint8_t motor, int ch){
 #if CONFIG_LPF1
 static __LocalLpf1 lpf1_pool[CONFIG_MOTOR][CONFIG_LPF1];
 static __LocalLpf1Data lpf1_data_pool[CONFIG_MOTOR][CONFIG_LPF1];
-__LocalLpf1 *__local_lpf1_get(uint8_t motor, int ch){
+static __LocalLpf1 *__local_lpf1_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_LPF1) return 0;
     __LocalLpf1 *self = &lpf1_pool[motor][ch];
     self->data = &lpf1_data_pool[motor][ch];
@@ -3178,7 +3176,7 @@ __LocalLpf1 *__local_lpf1_get(uint8_t motor, int ch){
 #if CONFIG_LPF2
 static __LocalLpf2 lpf2_pool[CONFIG_MOTOR][CONFIG_LPF2];
 static __LocalLpf2Data lpf2_data_pool[CONFIG_MOTOR][CONFIG_LPF2];
-__LocalLpf2 *__local_lpf2_get(uint8_t motor, int ch){
+static __LocalLpf2 *__local_lpf2_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_LPF2) return 0;
     __LocalLpf2 *self = &lpf2_pool[motor][ch];
     self->data = &lpf2_data_pool[motor][ch];
@@ -3188,7 +3186,7 @@ __LocalLpf2 *__local_lpf2_get(uint8_t motor, int ch){
 #if CONFIG_HPF1
 static __LocalHpf1 hpf1_pool[CONFIG_MOTOR][CONFIG_HPF1];
 static __LocalHpf1Data hpf1_data_pool[CONFIG_MOTOR][CONFIG_HPF1];
-__LocalHpf1 *__local_hpf1_get(uint8_t motor, int ch){
+static __LocalHpf1 *__local_hpf1_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_HPF1) return 0;
     __LocalHpf1 *self = &hpf1_pool[motor][ch];
     self->data = &hpf1_data_pool[motor][ch];
@@ -3198,7 +3196,7 @@ __LocalHpf1 *__local_hpf1_get(uint8_t motor, int ch){
 #if CONFIG_HPF2
 static __LocalHpf2 hpf2_pool[CONFIG_MOTOR][CONFIG_HPF2];
 static __LocalHpf2Data hpf2_data_pool[CONFIG_MOTOR][CONFIG_HPF2];
-__LocalHpf2 *__local_hpf2_get(uint8_t motor, int ch){
+static __LocalHpf2 *__local_hpf2_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_HPF2) return 0;
     __LocalHpf2 *self = &hpf2_pool[motor][ch];
     self->data = &hpf2_data_pool[motor][ch];
@@ -3208,7 +3206,7 @@ __LocalHpf2 *__local_hpf2_get(uint8_t motor, int ch){
 #if CONFIG_BPF1
 static __LocalBpf1 bpf1_pool[CONFIG_MOTOR][CONFIG_BPF1];
 static __LocalBpf1Data bpf1_data_pool[CONFIG_MOTOR][CONFIG_BPF1];
-__LocalBpf1 *__local_bpf1_get(uint8_t motor, int ch){
+static __LocalBpf1 *__local_bpf1_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_BPF1) return 0;
     __LocalBpf1 *self = &bpf1_pool[motor][ch];
     self->data = &bpf1_data_pool[motor][ch];
@@ -3218,7 +3216,7 @@ __LocalBpf1 *__local_bpf1_get(uint8_t motor, int ch){
 #if CONFIG_BPF2
 static __LocalBpf2 bpf2_pool[CONFIG_MOTOR][CONFIG_BPF2];
 static __LocalBpf2Data bpf2_data_pool[CONFIG_MOTOR][CONFIG_BPF2];
-__LocalBpf2 *__local_bpf2_get(uint8_t motor, int ch){
+static __LocalBpf2 *__local_bpf2_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_BPF2) return 0;
     __LocalBpf2 *self = &bpf2_pool[motor][ch];
     self->data = &bpf2_data_pool[motor][ch];
@@ -3228,7 +3226,7 @@ __LocalBpf2 *__local_bpf2_get(uint8_t motor, int ch){
 #if CONFIG_SOGI
 static __LocalSogi sogi_pool[CONFIG_MOTOR][CONFIG_SOGI];
 static __LocalSogiData sogi_data_pool[CONFIG_MOTOR][CONFIG_SOGI];
-__LocalSogi *__local_sogi_get(uint8_t motor, int ch){
+static __LocalSogi *__local_sogi_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_SOGI) return 0;
     __LocalSogi *self = &sogi_pool[motor][ch];
     self->data = &sogi_data_pool[motor][ch];
@@ -3238,7 +3236,7 @@ __LocalSogi *__local_sogi_get(uint8_t motor, int ch){
 #if CONFIG_NF
 static __LocalNf nf_pool[CONFIG_MOTOR][CONFIG_NF];
 static __LocalNfData nf_data_pool[CONFIG_MOTOR][CONFIG_NF];
-__LocalNf *__local_nf_get(uint8_t motor, int ch){
+static __LocalNf *__local_nf_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_NF) return 0;
     __LocalNf *self = &nf_pool[motor][ch];
     self->data = &nf_data_pool[motor][ch];
@@ -3248,7 +3246,7 @@ __LocalNf *__local_nf_get(uint8_t motor, int ch){
 #if CONFIG_TPNF
 static __LocalTpnf tpnf_pool[CONFIG_MOTOR][CONFIG_TPNF];
 static __LocalTpnfData tpnf_data_pool[CONFIG_MOTOR][CONFIG_TPNF];
-__LocalTpnf *__local_tpnf_get(uint8_t motor, int ch){
+static __LocalTpnf *__local_tpnf_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_TPNF) return 0;
     __LocalTpnf *self = &tpnf_pool[motor][ch];
     self->data = &tpnf_data_pool[motor][ch];
@@ -3258,7 +3256,7 @@ __LocalTpnf *__local_tpnf_get(uint8_t motor, int ch){
 #if CONFIG_DOB
 static __LocalDob dob_pool[CONFIG_MOTOR][CONFIG_DOB];
 static __LocalDobData dob_data_pool[CONFIG_MOTOR][CONFIG_DOB];
-__LocalDob *__local_dob_get(uint8_t motor, int ch){
+static __LocalDob *__local_dob_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_DOB) return 0;
     __LocalDob *self = &dob_pool[motor][ch];
     self->data = &dob_data_pool[motor][ch];
@@ -3268,7 +3266,7 @@ __LocalDob *__local_dob_get(uint8_t motor, int ch){
 #if CONFIG_RLS
 static __LocalRls rls_pool[CONFIG_MOTOR][CONFIG_RLS];
 static __LocalRlsData rls_data_pool[CONFIG_MOTOR][CONFIG_RLS];
-__LocalRls *__local_rls_get(uint8_t motor, int ch){
+static __LocalRls *__local_rls_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_RLS) return 0;
     __LocalRls *self = &rls_pool[motor][ch];
     self->data = &rls_data_pool[motor][ch];
@@ -3278,7 +3276,7 @@ __LocalRls *__local_rls_get(uint8_t motor, int ch){
 #if CONFIG_SMO
 static __LocalSmo smo_pool[CONFIG_MOTOR][CONFIG_SMO];
 static __LocalSmoData smo_data_pool[CONFIG_MOTOR][CONFIG_SMO];
-__LocalSmo *__local_smo_get(uint8_t motor, int ch){
+static __LocalSmo *__local_smo_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_SMO) return 0;
     __LocalSmo *self = &smo_pool[motor][ch];
     self->data = &smo_data_pool[motor][ch];
@@ -3288,7 +3286,7 @@ __LocalSmo *__local_smo_get(uint8_t motor, int ch){
 #if CONFIG_NFO
 static __LocalNfo nfo_pool[CONFIG_MOTOR][CONFIG_NFO];
 static __LocalNfoData nfo_data_pool[CONFIG_MOTOR][CONFIG_NFO];
-__LocalNfo *__local_nfo_get(uint8_t motor, int ch){
+static __LocalNfo *__local_nfo_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_NFO) return 0;
     __LocalNfo *self = &nfo_pool[motor][ch];
     self->data = &nfo_data_pool[motor][ch];
@@ -3298,7 +3296,7 @@ __LocalNfo *__local_nfo_get(uint8_t motor, int ch){
 #if CONFIG_AFO
 static __LocalAfo afo_pool[CONFIG_MOTOR][CONFIG_AFO];
 static __LocalAfoData afo_data_pool[CONFIG_MOTOR][CONFIG_AFO];
-__LocalAfo *__local_afo_get(uint8_t motor, int ch){
+static __LocalAfo *__local_afo_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_AFO) return 0;
     __LocalAfo *self = &afo_pool[motor][ch];
     self->data = &afo_data_pool[motor][ch];
@@ -3308,7 +3306,7 @@ __LocalAfo *__local_afo_get(uint8_t motor, int ch){
 #if CONFIG_HFI
 static __LocalHfi hfi_pool[CONFIG_MOTOR][CONFIG_HFI];
 static __LocalHfiData hfi_data_pool[CONFIG_MOTOR][CONFIG_HFI];
-__LocalHfi *__local_hfi_get(uint8_t motor, int ch){
+static __LocalHfi *__local_hfi_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_HFI) return 0;
     __LocalHfi *self = &hfi_pool[motor][ch];
     self->data = &hfi_data_pool[motor][ch];
@@ -3318,7 +3316,7 @@ __LocalHfi *__local_hfi_get(uint8_t motor, int ch){
 #if CONFIG_ROLO
 static __LocalRolo rolo_pool[CONFIG_MOTOR][CONFIG_ROLO];
 static __LocalRoloData rolo_data_pool[CONFIG_MOTOR][CONFIG_ROLO];
-__LocalRolo *__local_rolo_get(uint8_t motor, int ch){
+static __LocalRolo *__local_rolo_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_ROLO) return 0;
     __LocalRolo *self = &rolo_pool[motor][ch];
     self->data = &rolo_data_pool[motor][ch];
@@ -3328,7 +3326,7 @@ __LocalRolo *__local_rolo_get(uint8_t motor, int ch){
 #if CONFIG_MRAS
 static __LocalMras mras_pool[CONFIG_MOTOR][CONFIG_MRAS];
 static __LocalMrasData mras_data_pool[CONFIG_MOTOR][CONFIG_MRAS];
-__LocalMras *__local_mras_get(uint8_t motor, int ch){
+static __LocalMras *__local_mras_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_MRAS) return 0;
     __LocalMras *self = &mras_pool[motor][ch];
     self->data = &mras_data_pool[motor][ch];
@@ -3338,7 +3336,7 @@ __LocalMras *__local_mras_get(uint8_t motor, int ch){
 #if CONFIG_EKF
 static __LocalEkf ekf_pool[CONFIG_MOTOR][CONFIG_EKF];
 static __LocalEkfData ekf_data_pool[CONFIG_MOTOR][CONFIG_EKF];
-__LocalEkf *__local_ekf_get(uint8_t motor, int ch){
+static __LocalEkf *__local_ekf_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_EKF) return 0;
     __LocalEkf *self = &ekf_pool[motor][ch];
     self->data = &ekf_data_pool[motor][ch];
@@ -3349,7 +3347,7 @@ __LocalEkf *__local_ekf_get(uint8_t motor, int ch){
 #if CONFIG_DELAY1
 static __LocalDelay1 delay1_pool[CONFIG_MOTOR][CONFIG_DELAY1];
 static __LocalDelay1Data delay1_data_pool[CONFIG_MOTOR][CONFIG_DELAY1];
-__LocalDelay1 *__local_delay1_get(uint8_t motor, int ch){
+static __LocalDelay1 *__local_delay1_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_DELAY1) return 0;
     __LocalDelay1 *self = &delay1_pool[motor][ch];
     self->data = &delay1_data_pool[motor][ch];
@@ -3359,7 +3357,7 @@ __LocalDelay1 *__local_delay1_get(uint8_t motor, int ch){
 #if CONFIG_DELAY2
 static __LocalDelay2 delay2_pool[CONFIG_MOTOR][CONFIG_DELAY2];
 static __LocalDelay2Data delay2_data_pool[CONFIG_MOTOR][CONFIG_DELAY2];
-__LocalDelay2 *__local_delay2_get(uint8_t motor, int ch){
+static __LocalDelay2 *__local_delay2_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_DELAY2) return 0;
     __LocalDelay2 *self = &delay2_pool[motor][ch];
     self->data = &delay2_data_pool[motor][ch];
@@ -3369,7 +3367,7 @@ __LocalDelay2 *__local_delay2_get(uint8_t motor, int ch){
 #if CONFIG_DELAY3
 static __LocalDelay3 delay3_pool[CONFIG_MOTOR][CONFIG_DELAY3];
 static __LocalDelay3Data delay3_data_pool[CONFIG_MOTOR][CONFIG_DELAY3];
-__LocalDelay3 *__local_delay3_get(uint8_t motor, int ch){
+static __LocalDelay3 *__local_delay3_get(uint8_t motor, int ch){
     if (motor >= CONFIG_MOTOR || ch >= CONFIG_DELAY3) return 0;
     __LocalDelay3 *self = &delay3_pool[motor][ch];
     self->data = &delay3_data_pool[motor][ch];
@@ -3639,7 +3637,42 @@ void transfer_init_begin(Transfer *transfer, uint8_t id){
 // (初始化函数，功能模块初始化)
 void transfer_init_end(Transfer *transfer){
     int ch;
-
+    (void)__local_transfer1_init;
+    (void)__local_transfer2_init;
+    (void)__local_transfer3_init;
+    (void)__local_transfer4_init;
+    (void)__local_transfer5_init;
+    (void)__local_integrator_init;
+    (void)__local_derivative_init;
+    (void)__local_hall_init;
+    (void)__local_ladrc1_init;
+    (void)__local_ladrc2_init;
+    (void)__local_smc_init;
+    (void)__local_dpcc_init;
+    (void)__local_pir_init;
+    (void)__local_pid_init;
+    (void)__local_pll_init;
+    (void)__local_lpf1_init;
+    (void)__local_lpf2_init;
+    (void)__local_hpf1_init;
+    (void)__local_hpf2_init;
+    (void)__local_bpf1_init;
+    (void)__local_bpf2_init;
+    (void)__local_sogi_init;
+    (void)__local_nf_init;
+    (void)__local_tpnf_init;
+    (void)__local_dob_init;
+    (void)__local_rls_init;
+    (void)__local_smo_init;
+    (void)__local_nfo_init;
+    (void)__local_afo_init;
+    (void)__local_hfi_init;
+    (void)__local_rolo_init;
+    (void)__local_mras_init;
+    (void)__local_ekf_init;
+    (void)__local_delay1_init;
+    (void)__local_delay2_init;
+    (void)__local_delay3_init;
     if (transfer == 0){
         return;
     }

@@ -53,15 +53,15 @@
 #define DEFINE0_NUM0_SOGI       1                   // (uint8_t)广义积分器"典型二阶系统改型"
 #define DEFINE0_NUM0_NF         1                   // (uint8_t)陷波滤波器"典型二阶系统改型"
 #define DEFINE0_NUM0_TPNF       1                   // (uint8_t)陷波滤波器"三参数陷波滤波器"
-#define DEFINE0_NUM0_DOB        1                   // (uint8_t)超螺旋滑模扰动观测器
-#define DEFINE0_NUM0_RLS        1                   // (uint8_t)电机参数在线辨识观测器
-#define DEFINE0_NUM0_SMO        1                   // (uint8_t)"无感"滑模观测器
-#define DEFINE0_NUM0_NFO        1                   // (uint8_t)"无感"非线性磁链观测器
-#define DEFINE0_NUM0_AFO        1                   // (uint8_t)"无感"有效磁链观测器
-#define DEFINE0_NUM0_HFI        1                   // (uint8_t)"无感"高频正弦波注入
-#define DEFINE0_NUM0_ROLO       1                   // (uint8_t)"无感"降阶龙伯格观测器
-#define DEFINE0_NUM0_MRAS       1                   // (uint8_t)"无感"模型参考自适应观测器
-#define DEFINE0_NUM0_EKF        1                   // (uint8_t)"无感"扩展卡尔曼滤波
+#define DEFINE0_NUM0_DOB        0                   // (uint8_t)超螺旋滑模扰动观测器
+#define DEFINE0_NUM0_RLS        0                   // (uint8_t)电机参数在线辨识观测器
+#define DEFINE0_NUM0_SMO        0                   // (uint8_t)"无感"滑模观测器
+#define DEFINE0_NUM0_NFO        0                   // (uint8_t)"无感"非线性磁链观测器
+#define DEFINE0_NUM0_AFO        0                   // (uint8_t)"无感"有效磁链观测器
+#define DEFINE0_NUM0_HFI        0                   // (uint8_t)"无感"高频正弦波注入
+#define DEFINE0_NUM0_ROLO       0                   // (uint8_t)"无感"降阶龙伯格观测器
+#define DEFINE0_NUM0_MRAS       0                   // (uint8_t)"无感"模型参考自适应观测器
+#define DEFINE0_NUM0_EKF        0                   // (uint8_t)"无感"扩展卡尔曼滤波
 
 #define DEFINE0_NUM0_USER       1                   // (uint8_t)用户自己的观测器
 
@@ -77,7 +77,7 @@
 // 1-6
 // 0-n
 // 宏定义(0指float，1指double，2指Q15，3指Q31)
-#define DEFINE0_MOTOR_COUNT     1                   // (uint8_t)
+#define DEFINE0_MOTOR_COUNT     0                   // (uint8_t)
 #define DEFINE0_MOTOR_MODE      0                   // (uint8_t)
 #define DEFINE0_MOTOR_MATH      0                   // (uint8_t)
 

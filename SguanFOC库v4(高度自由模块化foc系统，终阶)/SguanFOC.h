@@ -114,13 +114,10 @@ typedef struct{
 // =================================================|==============================
 // 3.全局结构体及函数(声明)
 typedef struct{
-    uint8_t run;                                    // [标志位]运行设置函数
-    uint8_t id;                                     // [标志位]电机当前号码
+    uint32_t run;                                   // [标志位]运行设置函数
 
     Method method;                                  // [外部结构]方式方法
-    Modbus modbus;                                  // [外部结构]通信协议
     MotorStatus motorstatus;                        // [外部结构]电机状态
-    Printf printf;                                  // [外部结构]串口调试
     Transfer transfer;                              // [外部结构]传函模块
 
     Foc foc;                                        // [内嵌结构]foc控制核心
@@ -132,11 +129,19 @@ typedef struct{
     void (*func_master_loop)(void);                 // [函数]主循环持续任务
 }SguanFoc;
 
+typedef struct{
+    uint32_t flag;                                  // [标志位]运行打印函数
+
+    Modbus modbus;                                  // [外部结构]通信协议
+    Printf printf;                                  // [外部结构]串口调试
+}SguanDebug;
+
 extern SguanFoc sguanfoc[CONFIG_MOTOR];
+extern SguanDebug sguandebug;
 
 void sguanfoc_master_loop(void);
+void sguanfoc_modbus_loop(uint8_t data[8]);
 void sguanfoc_printf_loop(uint8_t *data, uint16_t length);
-void sguanfoc_modbus_loop(uint8_t *data, uint16_t length);
 
 
 #endif // SGUANFOC_H

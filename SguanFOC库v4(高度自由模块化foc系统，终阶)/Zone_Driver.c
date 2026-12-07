@@ -170,17 +170,17 @@ void driver_delay_ms(uint32_t ms){
     (void)ms;
 }
 
+// (CAN帧发送...也可以发送串口)
+void driver_send_can(const uint8_t data[8]){
+    // Write_your_driver_code
+    (void)data;
+}
+
 // (串口发送数据)
 void driver_send_uart(uint8_t *ch, uint16_t size){
     // Write_your_driver_code
     (void)ch;
     (void)size;
-}
-
-// (Modbus帧发送)
-void driver_send_modbus(uint8_t data[8]){
-    // Write_your_driver_code
-    (void)data;
 }
 
 // (驱动层初始化)

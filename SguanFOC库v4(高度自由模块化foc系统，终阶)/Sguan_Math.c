@@ -1670,18 +1670,22 @@ __LOCAL_WEAK SguanF math_pow(SguanF base, int n){
 // (自然对数ln(x))
 __LOCAL_WEAK SguanF math_ln(SguanF x){
     #if VALUE_MODE_MATH==VALUE_MODE_DOUBLE
-    return (SguanF)__local_ln_d((double)x);
+    (void)__local_ln_f;
+    return (SguanF)__local_ln_d(x);
     #else // VALUE_MODE_MATH->VALUE_MODE_FLOAT
-    return (SguanF)__local_ln_f((float)x);
+    (void)__local_ln_d;
+    return (SguanF)__local_ln_f(x);
     #endif // VALUE_MODE_MATH
 }
 
 // (底2对数log2(x))
 __LOCAL_WEAK SguanF math_log2(SguanF x){
     #if VALUE_MODE_MATH==VALUE_MODE_DOUBLE
-    return (SguanF)__local_log2_d((double)x);
+    (void)__local_log2_f;
+    return (SguanF)__local_log2_d(x);
     #else // VALUE_MODE_MATH->VALUE_MODE_FLOAT
-    return (SguanF)__local_log2_f((float)x);
+    (void)__local_log2_d;
+    return (SguanF)__local_log2_f(x);
     #endif // VALUE_MODE_MATH
 }
 

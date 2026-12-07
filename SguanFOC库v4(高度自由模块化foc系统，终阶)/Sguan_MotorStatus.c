@@ -179,17 +179,18 @@ static const uint8_t status_to_error[] = {
     [status_fault2] =                   MOTORSTATUS_ERROR_FAULT2
 };
 
-// (查表函数)
+// (查表函数state)
 static __LocalState __local_get_state(__LocalStatus status){
     if ((uint32_t)status >= sizeof(status_to_state)){
-        return state_null;                          // 越界保护
+        return state_null; // 越界保护
     }
     return status_to_state[status];
 }
 
+// (查表函数error)
 static uint8_t __local_get_error(__LocalStatus status){
     if ((uint32_t)status >= sizeof(status_to_error)){
-        return MOTORSTATUS_ERROR_ZERO;              // 越界保护
+        return MOTORSTATUS_ERROR_ZERO; // 越界保护
     }
     return status_to_error[status];
 }
