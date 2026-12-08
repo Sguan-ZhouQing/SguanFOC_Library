@@ -36,14 +36,15 @@ typedef struct{
     uint8_t (*read_hall0)(void);                    // (输入)Hall的A相
     uint8_t (*read_hall1)(void);                    // (输入)Hall的B相
     uint8_t (*read_hall2)(void);                    // (输入)Hall的C相
-    SguanQ (*read_adc0_x)(void);                    // (输入)ADC0采样值
-    SguanQ (*read_adc1_x)(void);                    // (输入)ADC1采样值
-    SguanQ (*read_adc2_x)(void);                    // (输入)ADC2采样值
-    SguanQ (*read_adc3_x)(void);                    // (输入)ADC3采样值
-    SguanQ (*read_adc0_y)(void);                    // (输入)ADC0采样值
-    SguanQ (*read_adc1_y)(void);                    // (输入)ADC1采样值
-    SguanQ (*read_adc2_y)(void);                    // (输入)ADC2采样值
-    SguanQ (*read_adc3_y)(void);                    // (输入)ADC3采样值
+    int32_t (*read_adc0_raw_x)(void);               // (输入)ADC0采样原始数值
+    int32_t (*read_adc1_raw_x)(void);               // (输入)ADC1采样原始数值
+    int32_t (*read_adc2_raw_x)(void);               // (输入)ADC2采样原始数值
+    int32_t (*read_adc3_raw_x)(void);               // (输入)ADC3采样原始数值
+    int32_t (*read_adc0_raw_y)(void);               // (输入)ADC0采样原始数值
+    int32_t (*read_adc1_raw_y)(void);               // (输入)ADC1采样原始数值
+    int32_t (*read_adc2_raw_y)(void);               // (输入)ADC2采样原始数值
+    int32_t (*read_adc3_raw_y)(void);               // (输入)ADC3采样原始数值
+    SguanQ (*read_encoder)(void);                   // (输入)encoder编码器数值读取
     SguanQ (*read_vbus)(void);                      // (输入)母线电压采样值
     SguanQ (*read_temp_motor)(void);                // (输入)电机温度采样值
     SguanQ (*read_temp_driver)(void);               // (输入)驱动器件温度采样值

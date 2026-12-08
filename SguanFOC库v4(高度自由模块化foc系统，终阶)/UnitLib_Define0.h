@@ -26,33 +26,33 @@
 #ifndef __UNITLIB_DEFINE0_H
 #define __UNITLIB_DEFINE0_H
 
-#define DEFINE0_NUM0_TRANSFER1  5                   // (uint8_t)典型一阶传递函数
-#define DEFINE0_NUM0_TRANSFER2  2                   // (uint8_t)典型二阶传递函数
-#define DEFINE0_NUM0_TRANSFER3  1                   // (uint8_t)典型三阶传递函数
-#define DEFINE0_NUM0_TRANSFER4  1                   // (uint8_t)典型四阶传递函数
-#define DEFINE0_NUM0_TRANSFER5  1                   // (uint8_t)典型五阶传递函数
-#define DEFINE0_NUM0_INTEGRATOR 1                   // (uint8_t)积分器
-#define DEFINE0_NUM0_DERIVATIVE 1                   // (uint8_t)微分器
-#define DEFINE0_NUM0_DELAY1     1                   // (uint8_t)延时函数"延时一拍"
-#define DEFINE0_NUM0_DELAY2     1                   // (uint8_t)延时函数"延时二拍"
-#define DEFINE0_NUM0_DELAY3     1                   // (uint8_t)延时函数"延时三拍"
-#define DEFINE0_NUM0_HALL       1                   // (uint8_t)霍尔编码器
-#define DEFINE0_NUM0_LADRC1     1                   // (uint8_t)一阶线性自适应抗干扰控制
-#define DEFINE0_NUM0_LADRC2     1                   // (uint8_t)二阶线性自适应抗干扰控制
-#define DEFINE0_NUM0_SMC        1                   // (uint8_t)传统指数型趋近率的滑模控制
-#define DEFINE0_NUM0_DPCC       1                   // (uint8_t)增量式电流预测控制
-#define DEFINE0_NUM0_PIR        1                   // (uint8_t)比例积分谐振调节器
-#define DEFINE0_NUM0_PID        1                   // (uint8_t)传统闭环控制器
-#define DEFINE0_NUM0_PLL        1                   // (uint8_t)开环锁相环
-#define DEFINE0_NUM0_LPF1       1                   // (uint8_t)一阶低通滤波器
-#define DEFINE0_NUM0_LPF2       1                   // (uint8_t)二阶低通滤波器
-#define DEFINE0_NUM0_HPF1       1                   // (uint8_t)一阶高通滤波器
-#define DEFINE0_NUM0_HPF2       1                   // (uint8_t)二阶高通滤波器
-#define DEFINE0_NUM0_BPF1       1                   // (uint8_t)带通滤波器"一阶低通和高通串联"
-#define DEFINE0_NUM0_BPF2       1                   // (uint8_t)带通滤波器"典型二阶系统改型"
-#define DEFINE0_NUM0_SOGI       1                   // (uint8_t)广义积分器"典型二阶系统改型"
-#define DEFINE0_NUM0_NF         1                   // (uint8_t)陷波滤波器"典型二阶系统改型"
-#define DEFINE0_NUM0_TPNF       1                   // (uint8_t)陷波滤波器"三参数陷波滤波器"
+#define DEFINE0_NUM0_TRANSFER1  0                   // (uint8_t)典型一阶传递函数
+#define DEFINE0_NUM0_TRANSFER2  0                   // (uint8_t)典型二阶传递函数
+#define DEFINE0_NUM0_TRANSFER3  0                   // (uint8_t)典型三阶传递函数
+#define DEFINE0_NUM0_TRANSFER4  0                   // (uint8_t)典型四阶传递函数
+#define DEFINE0_NUM0_TRANSFER5  0                   // (uint8_t)典型五阶传递函数
+#define DEFINE0_NUM0_INTEGRATOR 0                   // (uint8_t)积分器
+#define DEFINE0_NUM0_DERIVATIVE 0                   // (uint8_t)微分器
+#define DEFINE0_NUM0_DELAY1     0                   // (uint8_t)延时函数"延时一拍"
+#define DEFINE0_NUM0_DELAY2     0                   // (uint8_t)延时函数"延时二拍"
+#define DEFINE0_NUM0_DELAY3     0                   // (uint8_t)延时函数"延时三拍"
+#define DEFINE0_NUM0_HALL       0                   // (uint8_t)霍尔编码器
+#define DEFINE0_NUM0_LADRC1     0                   // (uint8_t)一阶线性自适应抗干扰控制
+#define DEFINE0_NUM0_LADRC2     0                   // (uint8_t)二阶线性自适应抗干扰控制
+#define DEFINE0_NUM0_SMC        0                   // (uint8_t)传统指数型趋近率的滑模控制
+#define DEFINE0_NUM0_DPCC       0                   // (uint8_t)增量式电流预测控制
+#define DEFINE0_NUM0_PIR        2                   // (uint8_t)比例积分谐振调节器
+#define DEFINE0_NUM0_PID        2                   // (uint8_t)传统闭环控制器
+#define DEFINE0_NUM0_PLL        0                   // (uint8_t)开环锁相环
+#define DEFINE0_NUM0_LPF1       4                   // (uint8_t)一阶低通滤波器
+#define DEFINE0_NUM0_LPF2       0                   // (uint8_t)二阶低通滤波器
+#define DEFINE0_NUM0_HPF1       0                   // (uint8_t)一阶高通滤波器
+#define DEFINE0_NUM0_HPF2       0                   // (uint8_t)二阶高通滤波器
+#define DEFINE0_NUM0_BPF1       0                   // (uint8_t)带通滤波器"一阶低通和高通串联"
+#define DEFINE0_NUM0_BPF2       0                   // (uint8_t)带通滤波器"典型二阶系统改型"
+#define DEFINE0_NUM0_SOGI       0                   // (uint8_t)广义积分器"典型二阶系统改型"
+#define DEFINE0_NUM0_NF         0                   // (uint8_t)陷波滤波器"典型二阶系统改型"
+#define DEFINE0_NUM0_TPNF       0                   // (uint8_t)陷波滤波器"三参数陷波滤波器"
 #define DEFINE0_NUM0_DOB        0                   // (uint8_t)超螺旋滑模扰动观测器
 #define DEFINE0_NUM0_RLS        0                   // (uint8_t)电机参数在线辨识观测器
 #define DEFINE0_NUM0_SMO        0                   // (uint8_t)"无感"滑模观测器
@@ -63,23 +63,24 @@
 #define DEFINE0_NUM0_MRAS       0                   // (uint8_t)"无感"模型参考自适应观测器
 #define DEFINE0_NUM0_EKF        0                   // (uint8_t)"无感"扩展卡尔曼滤波
 
-#define DEFINE0_NUM0_USER       1                   // (uint8_t)用户自己的观测器
+#define DEFINE0_NUM0_USER       0                   // (uint8_t)用户自己的观测器
 
-#define DEFINE0_NUM1_SGUANQ     1                   // (uint8_t)扩展SguanQ浮点数
-#define DEFINE0_NUM1_INT8       1                   // (uint8_t)扩展8位有符号数
-#define DEFINE0_NUM1_UINT8      1                   // (uint8_t)扩展8位无符号数
-#define DEFINE0_NUM1_INT16      1                   // (uint8_t)扩展16位有符号数
-#define DEFINE0_NUM1_UINT16     1                   // (uint8_t)扩展16位无符号数
-#define DEFINE0_NUM1_INT32      1                   // (uint8_t)扩展32位有符号数
-#define DEFINE0_NUM1_UINT32     1                   // (uint8_t)扩展32位无符号数
+#define DEFINE0_NUM1_SGUANQ     0                   // (uint8_t)扩展SguanQ浮点数
+#define DEFINE0_NUM1_INT8       0                   // (uint8_t)扩展8位有符号数
+#define DEFINE0_NUM1_UINT8      0                   // (uint8_t)扩展8位无符号数
+#define DEFINE0_NUM1_INT16      0                   // (uint8_t)扩展16位有符号数
+#define DEFINE0_NUM1_UINT16     0                   // (uint8_t)扩展16位无符号数
+#define DEFINE0_NUM1_INT32      0                   // (uint8_t)扩展32位有符号数
+#define DEFINE0_NUM1_UINT32     0                   // (uint8_t)扩展32位无符号数
 
 // (分割线)-----------------------------------------|-------------------------------
 // 1-6
 // 0-n
 // 宏定义(0指float，1指double，2指Q15，3指Q31)
-#define DEFINE0_MOTOR_COUNT     0                   // (uint8_t)
+#define DEFINE0_MOTOR_COUNT     1                   // (uint8_t)
 #define DEFINE0_MOTOR_MODE      0                   // (uint8_t)
 #define DEFINE0_MOTOR_MATH      0                   // (uint8_t)
+#define DEFINE0_MOTOR_PRINTF    10                  // (uint8_t)
 
 // (分割线)-----------------------------------------|-------------------------------
 #define DEFINE0_BASE_TIME       0.001953125         // (double)

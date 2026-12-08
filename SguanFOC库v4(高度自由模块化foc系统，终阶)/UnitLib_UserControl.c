@@ -56,40 +56,48 @@ const uint8_t usercontrol_dict_count =
 
 // (指令处理回调函数->MOTOR)
 static void __local_motor(float value){
-
+    // Write_your_usercontrol_code
 }
 
 // (指令处理回调函数->Speed)
 static void __local_speed(float value){
-
+    // Write_your_usercontrol_code
 }
 
 // (指令处理回调函数->Position)
 static void __local_position(float value){
-
+    // Write_your_usercontrol_code
 }
 
 // (指令处理回调函数->Id)
 static void __local_id(float value){
-
+    // Write_your_usercontrol_code
 }
 
 // (指令处理回调函数->Iq)
 static void __local_iq(float value){
-
+    // Write_your_usercontrol_code
 }
 
 // (指令处理回调函数->Ud)
 static void __local_ud(float value){
-
+    // Write_your_usercontrol_code
 }
 
 // (指令处理回调函数->Uq)
 static void __local_uq(float value){
-
+    // Write_your_usercontrol_code
 }
 
 void usercontrol_send_data(Printf *usercontrol){
-
-    
+    usercontrol->fdata[0] = 0;
+    usercontrol->fdata[1] = 0;
+    usercontrol->fdata[2] = 0;
+    usercontrol->fdata[3] = 0;
+    usercontrol->fdata[4] = 0;
+    usercontrol->fdata[5] = 0;
+    usercontrol->fdata[6] = 0;
+    usercontrol->fdata[7] = 0;
+    usercontrol->fdata[8] = 0;
+    usercontrol->fdata[9] = 0;
 }

@@ -135,12 +135,8 @@ typedef struct{
     SguanQ temp_pcb_min;                            // (参数)硬件电路板温度下限
 
     // (分割线)-------------------------------------|-------------------------------
-    uint32_t is_tick_count;                         // (参数)稳态最大维持时间
-    uint32_t fault_tick_count;                      // (参数)稳态最大维持时间
-
-    // (分割线)-------------------------------------|-------------------------------
-    uint8_t motor_id;                               // (参数)电机当前排序0-n
-    uint8_t mode_flag;                              // (参数)电机运行模式0-2
+    uint32_t is_tick_count;                         // (被动参数)稳态最大维持时间
+    uint32_t fault_tick_count;                      // (被动参数)稳态最大维持时间
 }__LocalParams;
 
 // =================================================|==============================
@@ -153,7 +149,8 @@ typedef struct{
     uint8_t counter;                                // (counter)计数状态...仅用于判断触发“stop_deinit”
     __LocalStatus last;                             // (status)过于状态...用于跳出余下for循环
     __LocalState state;                             // (state)状况标志位...用于sguanfoc电机判断当前状态
-
+    
+    uint8_t motor_id;                               // (motor_id)电机当前排序0-n
     uint8_t error_code;                             // (error_code)错误码记录
 }MotorStatus;
 

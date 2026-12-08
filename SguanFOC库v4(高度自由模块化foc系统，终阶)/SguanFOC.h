@@ -114,34 +114,34 @@ typedef struct{
 // =================================================|==============================
 // 3.全局结构体及函数(声明)
 typedef struct{
-    uint32_t run;                                   // [标志位]运行设置函数
-
-    Method method;                                  // [外部结构]方式方法
-    MotorStatus motorstatus;                        // [外部结构]电机状态
-    Transfer transfer;                              // [外部结构]传函模块
-
-    Foc foc;                                        // [内嵌结构]foc控制核心
-    Encoder encoder;                                // [内嵌结构]角度相关
-    Current current;                                // [内嵌结构]电流相关
-
-    void (*func_high_loop)(void);                   // [函数]高频电控核心任务
-    void (*func_low_loop)(void);                    // [函数]低频状态调度任务
-    void (*func_master_loop)(void);                 // [函数]主循环持续任务
-}SguanFoc;
-
-typedef struct{
     uint32_t flag;                                  // [标志位]运行打印函数
 
     Modbus modbus;                                  // [外部结构]通信协议
     Printf printf;                                  // [外部结构]串口调试
 }SguanDebug;
 
-extern SguanFoc sguanfoc[CONFIG_MOTOR];
+typedef struct{
+    uint32_t run;                                   // [标志位]运行设置函数
+
+    Method method;                                  // [外部结构]方式方法
+    MotorStatus motorstatus;                        // [外部结构]电机状态
+    Transfer transfer;                              // [外部结构]传函模块
+
+    Foc foc;                                        // [内嵌结构]控制核心
+    Encoder encoder;                                // [内嵌结构]角度相关
+    Current current;                                // [内嵌结构]电流相关
+
+    void (*func_high_loop)(void);                   // [函数]高频电控核心任务
+    void (*func_low_loop)(void);                    // [函数]低频状态调度任务
+    void (*func_master_loop)(void);                 // [函数]主循环初始化任务
+}SguanFoc;
+
 extern SguanDebug sguandebug;
+extern SguanFoc sguanfoc[CONFIG_MOTOR];
 
 void sguanfoc_master_loop(void);
-void sguanfoc_modbus_loop(uint8_t data[8]);
-void sguanfoc_printf_loop(uint8_t *data, uint16_t length);
+void sguanfoc_modbus_loop(const uint8_t data[8]);
+void sguanfoc_printf_loop(const uint8_t *data, uint16_t length);
 
 
 #endif // SGUANFOC_H

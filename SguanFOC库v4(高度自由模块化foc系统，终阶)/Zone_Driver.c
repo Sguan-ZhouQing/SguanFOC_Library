@@ -28,6 +28,15 @@
 // (分割线)-------------------------------------------------------------------------
 // 用户驱动文件包含，如有则include驱动
 // 代码包含在此处：
+#include "main.h"
+#include "gpio.h"
+#include "tim.h"
+#include "adc.h"
+#include "usart.h"
+#include "fdcan.h"
+#include "Bsp_Can.h"
+#include "Bsp_Vce2755.h"
+#include "Func_It.h"
 // (分割线)-------------------------------------------------------------------------
 
 // ================================================================================
@@ -71,14 +80,15 @@
     static uint8_t __local_read_hall0_m##n(void); \
     static uint8_t __local_read_hall1_m##n(void); \
     static uint8_t __local_read_hall2_m##n(void); \
-    static SguanQ __local_read_adc0_x_m##n(void); \
-    static SguanQ __local_read_adc1_x_m##n(void); \
-    static SguanQ __local_read_adc2_x_m##n(void); \
-    static SguanQ __local_read_adc3_x_m##n(void); \
-    static SguanQ __local_read_adc0_y_m##n(void); \
-    static SguanQ __local_read_adc1_y_m##n(void); \
-    static SguanQ __local_read_adc2_y_m##n(void); \
-    static SguanQ __local_read_adc3_y_m##n(void); \
+    static int32_t __local_read_adc0_raw_x_m##n(void); \
+    static int32_t __local_read_adc1_raw_x_m##n(void); \
+    static int32_t __local_read_adc2_raw_x_m##n(void); \
+    static int32_t __local_read_adc3_raw_x_m##n(void); \
+    static int32_t __local_read_adc0_raw_y_m##n(void); \
+    static int32_t __local_read_adc1_raw_y_m##n(void); \
+    static int32_t __local_read_adc2_raw_y_m##n(void); \
+    static int32_t __local_read_adc3_raw_y_m##n(void); \
+    static SguanQ __local_read_encoder_m##n(void); \
     static SguanQ __local_read_vbus_m##n(void); \
     static SguanQ __local_read_temp_motor_m##n(void); \
     static SguanQ __local_read_temp_driver_m##n(void); \
@@ -116,14 +126,15 @@ __LOCAL_MOTOR_FOREACH(__LOCAL_DECLARE)
     __local_read_hall0_m##n, \
     __local_read_hall1_m##n, \
     __local_read_hall2_m##n, \
-    __local_read_adc0_x_m##n, \
-    __local_read_adc1_x_m##n, \
-    __local_read_adc2_x_m##n, \
-    __local_read_adc3_x_m##n, \
-    __local_read_adc0_y_m##n, \
-    __local_read_adc1_y_m##n, \
-    __local_read_adc2_y_m##n, \
-    __local_read_adc3_y_m##n, \
+    __local_read_adc0_raw_x_m##n, \
+    __local_read_adc1_raw_x_m##n, \
+    __local_read_adc2_raw_x_m##n, \
+    __local_read_adc3_raw_x_m##n, \
+    __local_read_adc0_raw_y_m##n, \
+    __local_read_adc1_raw_y_m##n, \
+    __local_read_adc2_raw_y_m##n, \
+    __local_read_adc3_raw_y_m##n, \
+    __local_read_encoder_m##n, \
     __local_read_vbus_m##n, \
     __local_read_temp_motor_m##n, \
     __local_read_temp_driver_m##n, \
@@ -161,38 +172,56 @@ const __LocalOps driver_ops[] = {
 // (读取运行节拍)
 uint32_t driver_read_tick(void){
     // Write_your_driver_code
-    return 0;
+    // return 0;
+    return HAL_GetTick();
 }
 
 // (毫秒延时函数)
-void driver_delay_ms(uint32_t ms){
+void driver_delay(uint32_t ms){
     // Write_your_driver_code
-    (void)ms;
+    // (void)ms;
+    HAL_Delay(ms);
 }
 
 // (CAN帧发送...也可以发送串口)
 void driver_send_can(const uint8_t data[8]){
     // Write_your_driver_code
-    (void)data;
+    // (void)data;
+    can.tx_data[0] = data[0];
+    can.tx_data[1] = data[1];
+    can.tx_data[2] = data[2];
+    can.tx_data[3] = data[3];
+    can.tx_data[4] = data[4];
+    can.tx_data[5] = data[5];
+    can.tx_data[6] = data[6];
+    can.tx_data[7] = data[7];
+    Can_Send();
 }
 
 // (串口发送数据)
 void driver_send_uart(uint8_t *ch, uint16_t size){
     // Write_your_driver_code
-    (void)ch;
-    (void)size;
+    // (void)ch;
+    // (void)size;
+    HAL_UART_Transmit(&huart1, ch, size, 0xFFFF);
 }
 
 // (驱动层初始化)
 void driver_initial(void){
     // Write_your_driver_code
+    HAL_TIM_Base_Start_IT(&htim8);
+    HAL_UARTEx_ReceiveToIdle_DMA(&huart1, sguan_printfbuff, sizeof(sguan_printfbuff));
+    __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
 }
 
 // (分割线)-------------------------------------------------------------------------
 // (下发三相PWM)
 static void __local_set_pwm_m1(const uint32_t duty[6]){ 
     // Write_your_driver_code
-    (void)duty; 
+    // (void)duty; 
+    __HAL_TIM_SET_COMPARE(&htim8,TIM_CHANNEL_1,duty[0]);
+    __HAL_TIM_SET_COMPARE(&htim8,TIM_CHANNEL_2,duty[1]);
+    __HAL_TIM_SET_COMPARE(&htim8,TIM_CHANNEL_3,duty[2]);
 }
 
 // (Hall的A相)
@@ -214,49 +243,58 @@ static uint8_t __local_read_hall2_m1(void){
 }
 
 // (ADC0采样值)
-static SguanQ __local_read_adc0_x_m1(void){ 
+static int32_t __local_read_adc0_raw_x_m1(void){ 
     // Write_your_driver_code
-    return (SguanQ)0; 
+    // return (int32_t)0; 
+    return (int32_t)g_adc_raw[0];
 }
 
 // (ADC1采样值)
-static SguanQ __local_read_adc1_x_m1(void){ 
+static int32_t __local_read_adc1_raw_x_m1(void){ 
     // Write_your_driver_code
-    return (SguanQ)0; 
+    // return (int32_t)0; 
+    return (int32_t)g_adc_raw[1];
 }
 
 // (ADC2采样值)
-static SguanQ __local_read_adc2_x_m1(void){ 
+static int32_t __local_read_adc2_raw_x_m1(void){ 
     // Write_your_driver_code
-    return (SguanQ)0; 
+    // return (int32_t)0; 
+    return (int32_t)g_adc_raw[2];
 }
 
 // (ADC3采样值)
-static SguanQ __local_read_adc3_x_m1(void){ 
+static int32_t __local_read_adc3_raw_x_m1(void){ 
     // Write_your_driver_code
-    return (SguanQ)0; 
+    return (int32_t)0; 
 }
 
 // (ADC0采样值)
-static SguanQ __local_read_adc0_y_m1(void){ 
+static int32_t __local_read_adc0_raw_y_m1(void){ 
     // Write_your_driver_code
-    return (SguanQ)0; 
+    return (int32_t)0; 
 }
 
 // (ADC1采样值)
-static SguanQ __local_read_adc1_y_m1(void){ 
+static int32_t __local_read_adc1_raw_y_m1(void){ 
     // Write_your_driver_code
-    return (SguanQ)0; 
+    return (int32_t)0; 
 }
 
 // (ADC2采样值)
-static SguanQ __local_read_adc2_y_m1(void){ 
+static int32_t __local_read_adc2_raw_y_m1(void){ 
     // Write_your_driver_code
-    return (SguanQ)0; 
+    return (int32_t)0; 
 }
 
 // (ADC3采样值)
-static SguanQ __local_read_adc3_y_m1(void){ 
+static int32_t __local_read_adc3_raw_y_m1(void){ 
+    // Write_your_driver_code
+    return (int32_t)0; 
+}
+
+// (encoder编码器读取)
+static SguanQ __local_read_encoder_m1(void){ 
     // Write_your_driver_code
     return (SguanQ)0; 
 }
@@ -264,7 +302,8 @@ static SguanQ __local_read_adc3_y_m1(void){
 // (母线电压采样)
 static SguanQ __local_read_vbus_m1(void){ 
     // Write_your_driver_code
-    return (SguanQ)0; 
+    // return (SguanQ)0; 
+    return (SguanQ)g_adc_raw[3]*0.018f;
 }
 
 // (电机温度采样)
@@ -288,11 +327,29 @@ static SguanQ __local_read_temp_pcb_m1(void){
 // (启动电机输出)
 static void __local_start_init_m1(void){ 
     // Write_your_driver_code
+    HAL_GPIO_WritePin(SD_CLR_GPIO_Port,SD_CLR_Pin,GPIO_PIN_RESET);
+    HAL_Delay(10);
+    HAL_GPIO_WritePin(SD_CLR_GPIO_Port,SD_CLR_Pin,GPIO_PIN_SET);
+    HAL_TIM_PWM_Start(&htim8,TIM_CHANNEL_1);
+    HAL_TIM_PWM_Start(&htim8,TIM_CHANNEL_2);
+    HAL_TIM_PWM_Start(&htim8,TIM_CHANNEL_3);
+    __HAL_TIM_SET_COMPARE(&htim8,TIM_CHANNEL_1,(DRIVER_DUTY/2));
+    __HAL_TIM_SET_COMPARE(&htim8,TIM_CHANNEL_2,(DRIVER_DUTY/2));
+    __HAL_TIM_SET_COMPARE(&htim8,TIM_CHANNEL_3,(DRIVER_DUTY/2));
 }
 
 // (停止电机输出)
 static void __local_stop_deinit_m1(void){ 
     // Write_your_driver_code
+    HAL_GPIO_WritePin(SD_PRE_GPIO_Port,SD_PRE_Pin,GPIO_PIN_SET);
+    HAL_Delay(10);
+    HAL_GPIO_WritePin(SD_PRE_GPIO_Port,SD_PRE_Pin,GPIO_PIN_RESET);
+    HAL_TIM_PWM_Stop(&htim8,TIM_CHANNEL_1);
+    HAL_TIM_PWM_Stop(&htim8,TIM_CHANNEL_2);
+    HAL_TIM_PWM_Stop(&htim8,TIM_CHANNEL_3);
+    __HAL_TIM_SET_COMPARE(&htim8,TIM_CHANNEL_1,(DRIVER_DUTY/2));
+    __HAL_TIM_SET_COMPARE(&htim8,TIM_CHANNEL_2,(DRIVER_DUTY/2));
+    __HAL_TIM_SET_COMPARE(&htim8,TIM_CHANNEL_3,(DRIVER_DUTY/2));
 }
 
 // (待机状态循环)
@@ -396,14 +453,15 @@ static void   __local_set_pwm_m2(const uint32_t duty[6]){ (void)duty; }
 static uint8_t __local_read_hall0_m2(void){ return 0; }
 static uint8_t __local_read_hall1_m2(void){ return 0; }
 static uint8_t __local_read_hall2_m2(void){ return 0; }
-static SguanQ __local_read_adc0_x_m2(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_x_m2(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_x_m2(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_x_m2(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc0_y_m2(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_y_m2(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_y_m2(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_y_m2(void){ return (SguanQ)0; }
+static int32_t __local_read_adc0_raw_x_m2(void){ return (int32_t)0; }
+static int32_t __local_read_adc1_raw_x_m2(void){ return (int32_t)0; }
+static int32_t __local_read_adc2_raw_x_m2(void){ return (int32_t)0; }
+static int32_t __local_read_adc3_raw_x_m2(void){ return (int32_t)0; }
+static int32_t __local_read_adc0_raw_y_m2(void){ return (int32_t)0; }
+static int32_t __local_read_adc1_raw_y_m2(void){ return (int32_t)0; }
+static int32_t __local_read_adc2_raw_y_m2(void){ return (int32_t)0; }
+static int32_t __local_read_adc3_raw_y_m2(void){ return (int32_t)0; }
+static SguanQ __local_read_encoder_m2(void){ return (SguanQ)0; }
 static SguanQ __local_read_vbus_m2(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_motor_m2(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_driver_m2(void){ return (SguanQ)0; }
@@ -436,14 +494,15 @@ static void   __local_set_pwm_m3(const uint32_t duty[6]){ (void)duty; }
 static uint8_t __local_read_hall0_m3(void){ return 0; }
 static uint8_t __local_read_hall1_m3(void){ return 0; }
 static uint8_t __local_read_hall2_m3(void){ return 0; }
-static SguanQ __local_read_adc0_x_m3(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_x_m3(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_x_m3(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_x_m3(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc0_y_m3(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_y_m3(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_y_m3(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_y_m3(void){ return (SguanQ)0; }
+static int32_t __local_read_adc0_raw_x_m3(void){ return (int32_t)0; }
+static int32_t __local_read_adc1_raw_x_m3(void){ return (int32_t)0; }
+static int32_t __local_read_adc2_raw_x_m3(void){ return (int32_t)0; }
+static int32_t __local_read_adc3_raw_x_m3(void){ return (int32_t)0; }
+static int32_t __local_read_adc0_raw_y_m3(void){ return (int32_t)0; }
+static int32_t __local_read_adc1_raw_y_m3(void){ return (int32_t)0; }
+static int32_t __local_read_adc2_raw_y_m3(void){ return (int32_t)0; }
+static int32_t __local_read_adc3_raw_y_m3(void){ return (int32_t)0; }
+static SguanQ __local_read_encoder_m3(void){ return (SguanQ)0; }
 static SguanQ __local_read_vbus_m3(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_motor_m3(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_driver_m3(void){ return (SguanQ)0; }
@@ -476,14 +535,15 @@ static void   __local_set_pwm_m4(const uint32_t duty[6]){ (void)duty; }
 static uint8_t __local_read_hall0_m4(void){ return 0; }
 static uint8_t __local_read_hall1_m4(void){ return 0; }
 static uint8_t __local_read_hall2_m4(void){ return 0; }
-static SguanQ __local_read_adc0_x_m4(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_x_m4(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_x_m4(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_x_m4(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc0_y_m4(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_y_m4(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_y_m4(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_y_m4(void){ return (SguanQ)0; }
+static int32_t __local_read_adc0_raw_x_m4(void){ return (int32_t)0; }
+static int32_t __local_read_adc1_raw_x_m4(void){ return (int32_t)0; }
+static int32_t __local_read_adc2_raw_x_m4(void){ return (int32_t)0; }
+static int32_t __local_read_adc3_raw_x_m4(void){ return (int32_t)0; }
+static int32_t __local_read_adc0_raw_y_m4(void){ return (int32_t)0; }
+static int32_t __local_read_adc1_raw_y_m4(void){ return (int32_t)0; }
+static int32_t __local_read_adc2_raw_y_m4(void){ return (int32_t)0; }
+static int32_t __local_read_adc3_raw_y_m4(void){ return (int32_t)0; }
+static SguanQ __local_read_encoder_m4(void){ return (SguanQ)0; }
 static SguanQ __local_read_vbus_m4(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_motor_m4(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_driver_m4(void){ return (SguanQ)0; }
@@ -516,14 +576,15 @@ static void   __local_set_pwm_m5(const uint32_t duty[6]){ (void)duty; }
 static uint8_t __local_read_hall0_m5(void){ return 0; }
 static uint8_t __local_read_hall1_m5(void){ return 0; }
 static uint8_t __local_read_hall2_m5(void){ return 0; }
-static SguanQ __local_read_adc0_x_m5(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_x_m5(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_x_m5(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_x_m5(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc0_y_m5(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_y_m5(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_y_m5(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_y_m5(void){ return (SguanQ)0; }
+static int32_t __local_read_adc0_raw_x_m5(void){ return (int32_t)0; }
+static int32_t __local_read_adc1_raw_x_m5(void){ return (int32_t)0; }
+static int32_t __local_read_adc2_raw_x_m5(void){ return (int32_t)0; }
+static int32_t __local_read_adc3_raw_x_m5(void){ return (int32_t)0; }
+static int32_t __local_read_adc0_raw_y_m5(void){ return (int32_t)0; }
+static int32_t __local_read_adc1_raw_y_m5(void){ return (int32_t)0; }
+static int32_t __local_read_adc2_raw_y_m5(void){ return (int32_t)0; }
+static int32_t __local_read_adc3_raw_y_m5(void){ return (int32_t)0; }
+static SguanQ __local_read_encoder_m5(void){ return (SguanQ)0; }
 static SguanQ __local_read_vbus_m5(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_motor_m5(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_driver_m5(void){ return (SguanQ)0; }
@@ -556,14 +617,15 @@ static void   __local_set_pwm_m6(const uint32_t duty[6]){ (void)duty; }
 static uint8_t __local_read_hall0_m6(void){ return 0; }
 static uint8_t __local_read_hall1_m6(void){ return 0; }
 static uint8_t __local_read_hall2_m6(void){ return 0; }
-static SguanQ __local_read_adc0_x_m6(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_x_m6(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_x_m6(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_x_m6(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc0_y_m6(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc1_y_m6(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc2_y_m6(void){ return (SguanQ)0; }
-static SguanQ __local_read_adc3_y_m6(void){ return (SguanQ)0; }
+static int32_t __local_read_adc0_raw_x_m6(void){ return (int32_t)0; }
+static int32_t __local_read_adc1_raw_x_m6(void){ return (int32_t)0; }
+static int32_t __local_read_adc2_raw_x_m6(void){ return (int32_t)0; }
+static int32_t __local_read_adc3_raw_x_m6(void){ return (int32_t)0; }
+static int32_t __local_read_adc0_raw_y_m6(void){ return (int32_t)0; }
+static int32_t __local_read_adc1_raw_y_m6(void){ return (int32_t)0; }
+static int32_t __local_read_adc2_raw_y_m6(void){ return (int32_t)0; }
+static int32_t __local_read_adc3_raw_y_m6(void){ return (int32_t)0; }
+static SguanQ __local_read_encoder_m6(void){ return (SguanQ)0; }
 static SguanQ __local_read_vbus_m6(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_motor_m6(void){ return (SguanQ)0; }
 static SguanQ __local_read_temp_driver_m6(void){ return (SguanQ)0; }

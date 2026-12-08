@@ -67,9 +67,9 @@ typedef struct{
 // (主站send 延时 read)
 // (从站read 延时 send)
 void modbus_master_tx_loop(Modbus *modbus);
-void modbus_master_rx_loop(Modbus *modbus);
+void modbus_master_rx_loop(const uint8_t data[8]);
 void modbus_slave_tx_loop(Modbus *modbus);
-void modbus_slave_rx_loop(Modbus *modbus);
+void modbus_slave_rx_loop(const uint8_t data[8]);
 
 
 #endif // SGUAN_MODBUS_H

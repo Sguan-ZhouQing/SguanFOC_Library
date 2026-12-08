@@ -1560,20 +1560,20 @@ void transfer_pll_loop(__LocalPll *pll){
 
 // (一阶低通滤波器，计数16)---------------------------|------------------------------
 struct __LocalLpf1Data{
-    SguanQ i;                                       // (状态)历史输入
-    SguanQ o;                                       // (状态)历史输出
+    SguanQ lpf_out;                                 // (状态)低通输出
 
-    SguanQ data_num;                                // (系数)分子系数
-    SguanQ data_den[2];                             // (系数)分母系数表
+    SguanQ gain;                                    // (系数)滤波增益
+    SguanQ complement_gain;                         // (系数)互补增益
 };
 
 // (一阶低通滤波器，计数16)
 static void __local_lpf1_initial(__LocalLpf1 *lpf){
-    SguanQ temp = lpf->params.t*lpf->params.wc;
+    lpf->data->gain = lpf->params.t*lpf->params.wc;
+    if (lpf->data->gain >= VALUE_F_HALF){
+        lpf->data->gain = VALUE_F_HALF;
+    }
 
-    lpf->data->data_num = temp;
-    lpf->data->data_den[0] = VALUE_F_TWO + temp;
-    lpf->data->data_den[1] = -VALUE_F_TWO + temp;
+    lpf->data->complement_gain = VALUE_F_ONE - lpf->data->gain;
 }
 
 // (一阶低通滤波器，计数16)
@@ -1599,14 +1599,13 @@ void transfer_lpf1_loop(__LocalLpf1 *lpf){
         __local_lpf1_initial(lpf);
     }
 
-    // 2.运算传递函数
-    lpf->out.output = 
-        ((lpf->in.input+lpf->data->i)*lpf->data->data_num - 
-        lpf->data->o*lpf->data->data_den[1])/lpf->data->data_den[0];
+    // 2.运算传递函数（后向欧拉，同 SOGI 低通）
+    lpf->data->lpf_out = 
+        lpf->data->gain*lpf->in.input + 
+        lpf->data->complement_gain*lpf->data->lpf_out;
 
-    // 3.更新历史数值
-    lpf->data->i = lpf->in.input;
-    lpf->data->o = lpf->out.output;
+    // 3.输出
+    lpf->out.output = lpf->data->lpf_out;
     #endif // VALUE_MODE_MATH
 }
 
@@ -1676,22 +1675,20 @@ void transfer_lpf2_loop(__LocalLpf2 *lpf){
 
 // (一阶高通滤波器，计数18)---------------------------|------------------------------
 struct __LocalHpf1Data{
-    SguanQ i;                                       // (状态)历史输入
-    SguanQ o;                                       // (状态)历史输出
+    SguanQ lpf_out;                                 // (状态)内部低通输出
 
-    SguanQ data_num[2];                             // (系数)分子系数表
-    SguanQ data_den[2];                             // (系数)分母系数表
+    SguanQ gain;                                    // (系数)滤波增益
+    SguanQ complement_gain;                         // (系数)互补增益
 };
 
 // (一阶高通滤波器，计数18)
 static void __local_hpf1_initial(__LocalHpf1 *hpf){
-    SguanQ twc = hpf->params.t*hpf->params.wc;
+    hpf->data->gain = hpf->params.t*hpf->params.wc;
+    if (hpf->data->gain >= VALUE_F_HALF){
+        hpf->data->gain = VALUE_F_HALF;
+    }
 
-    hpf->data->data_num[0] = VALUE_F_TWO;
-    hpf->data->data_num[1] = -VALUE_F_TWO;
-
-    hpf->data->data_den[0] = VALUE_F_TWO + twc;
-    hpf->data->data_den[1] = -VALUE_F_TWO + twc;
+    hpf->data->complement_gain = VALUE_F_ONE - hpf->data->gain;
 }
 
 // (一阶高通滤波器，计数18)
@@ -1717,15 +1714,13 @@ void transfer_hpf1_loop(__LocalHpf1 *hpf){
         __local_hpf1_initial(hpf);
     }
 
-    // 2.运算传递函数
-    hpf->out.output = 
-        (hpf->in.input*hpf->data->data_num[0] + 
-        hpf->data->i*hpf->data->data_num[1] - 
-        hpf->data->o*hpf->data->data_den[1])/hpf->data->data_den[0];
+    // 2.运算传递函数（Lpf1 的互补：x - lpf）
+    hpf->data->lpf_out = 
+        hpf->data->gain*hpf->in.input + 
+        hpf->data->complement_gain*hpf->data->lpf_out;
 
-    // 3.更新历史数值
-    hpf->data->i = hpf->in.input;
-    hpf->data->o = hpf->out.output;
+    // 3.输出
+    hpf->out.output = hpf->in.input - hpf->data->lpf_out;
     #endif // VALUE_MODE_MATH
 }
 
@@ -2483,6 +2478,8 @@ void transfer_nfo_loop(__LocalNfo *nfo){
 struct __LocalAfoData{
     SguanQ alpha_out;                               // (状态)alpha轴磁链估计
     SguanQ beta_out;                                // (状态)beta轴磁链估计
+    SguanQ alpha_lpf;                               // (状态)alpha轴内部低通
+    SguanQ beta_lpf;                                // (状态)beta轴内部低通
 
     SguanQ flux_inv;                                // (系数)磁链倒数
 
@@ -2528,12 +2525,15 @@ void transfer_afo_loop(__LocalAfo *afo){
     // 2.运算有效磁链观测器
     SguanQ alpha_in = afo->in.ualpha - afo->in.ialpha*afo->params.rs;
     SguanQ beta_in = afo->in.ubeta - afo->in.ibeta*afo->params.rs;
-    afo->data->alpha_out = 
-        afo->data->complement_gain*alpha_in + 
-        afo->data->gain*afo->data->alpha_out;
-    afo->data->beta_out = 
-        afo->data->complement_gain*beta_in + 
-        afo->data->gain*afo->data->beta_out;
+    afo->data->alpha_lpf = 
+        afo->data->gain*alpha_in + 
+        afo->data->complement_gain*afo->data->alpha_lpf;
+    afo->data->beta_lpf = 
+        afo->data->gain*beta_in + 
+        afo->data->complement_gain*afo->data->beta_lpf;
+
+    afo->data->alpha_out = alpha_in - afo->data->alpha_lpf;
+    afo->data->beta_out = beta_in - afo->data->beta_lpf;
 
     SguanQ alpha = afo->data->alpha_out - afo->in.ialpha*afo->params.lq;
     SguanQ beta = afo->data->beta_out - afo->in.ibeta*afo->params.lq;
@@ -3941,6 +3941,12 @@ void transfer_init_end(Transfer *transfer){
     }
     #endif
 
+    #if CONFIG_USER
+        for (ch = 0; ch < CONFIG_USER; ch++){
+            userobservator_init(&transfer->user_ch[ch]);
+        }
+    #endif
+
     #if CONFIG_DELAY1
     for (ch = 0; ch < CONFIG_DELAY1; ch++){
         if (transfer->delay1_ch[ch] != 0){
@@ -3964,5 +3970,4 @@ void transfer_init_end(Transfer *transfer){
         }
     }
     #endif
-
 }

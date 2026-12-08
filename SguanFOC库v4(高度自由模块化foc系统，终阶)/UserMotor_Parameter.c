@@ -28,7 +28,41 @@
 // ================================================================================
 // 1.电机1号的内部处理逻辑
 void parameter_control_settings_m1(SguanFoc *zone){
+    // ①.method方式方法
+    zone->method.response = 5;
 
+    // ②.motorstatus电机状态
+    zone->motorstatus.params.value_interval = 10.0f; 
+    zone->motorstatus.params.vbus_max = 28.0f;
+    zone->motorstatus.params.vbus_min = 20.0f;
+    zone->motorstatus.params.is_moment_max = 20.0f;
+    zone->motorstatus.params.is_stable_max = 15.0f;
+    zone->motorstatus.params.temp_motor_max = 28.0f;
+    zone->motorstatus.params.temp_motor_min = 28.0f;
+    zone->motorstatus.params.temp_driver_max = 28.0f;
+    zone->motorstatus.params.temp_driver_min = 28.0f;
+    zone->motorstatus.params.temp_pcb_max = 28.0f;
+    zone->motorstatus.params.temp_pcb_min = 28.0f;
+
+    // ③.transfer传函模块
+
+    // ④.foc控制核心
+    zone->foc.target_speed = 0.0f;
+    zone->foc.target_pos = 0.0f;
+    zone->foc.target_id = 0.0f;
+    zone->foc.target_iq = 0.0f;
+    zone->foc.target_ud = 0.0f;
+    zone->foc.target_uq = 0.0f;
+
+    // ⑤.encoder角度相关
+    zone->encoder.real_offset = 0.0f;
+    zone->encoder.other_offset = 0.0f;
+
+    // ⑥.current电流相关
+    zone->current.final_gain = 0.1f;
+    zone->current.current_offset0 = 2024;
+    zone->current.current_offset1 = 2024;
+    zone->current.current_offset2 = 2024;
 }
 
 // ================================================================================

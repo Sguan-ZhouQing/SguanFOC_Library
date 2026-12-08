@@ -283,7 +283,7 @@ static void __local_fault_enter(MotorStatus *motorstatus, __LocalStatus status){
     motorstatus->state = __local_get_state(status);
 
     motorstatus->last = status;
-    __local_action_loop[status](motorstatus->params.motor_id);
+    __local_action_loop[status](motorstatus->motor_id);
 }
 
 // ================================================================================
@@ -487,5 +487,5 @@ void motorstatus_loop(MotorStatus *motorstatus){
     // 5.state 同步、记录并执行当前状态的动作
     motorstatus->state = __local_get_state(motorstatus->status);
     motorstatus->last = motorstatus->status;
-    __local_action_loop[motorstatus->status](motorstatus->params.motor_id);
+    __local_action_loop[motorstatus->status](motorstatus->motor_id);
 }

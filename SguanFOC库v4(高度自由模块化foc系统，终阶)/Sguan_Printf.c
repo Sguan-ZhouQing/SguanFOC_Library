@@ -134,7 +134,7 @@ void printf_rx_init(void){
 }
 
 // (printf接收运行)
-void printf_rx_loop(uint8_t *data, uint16_t length){
+void printf_rx_loop(const uint8_t *data, uint16_t length){
     static uint16_t buff_ptr = 0;
     for (uint16_t i = 0; i < length; i++){
         uint8_t ch = data[i];

@@ -71,9 +71,6 @@
         if (p->motorstatus.state >= state_permission0_idle){ \
             main_high_idle_m##n(p); \
         } \
-        if (p->motorstatus.state >= state_permission1_vector){ \
-            main_high_vector_m##n(p); \
-        } \
         if (p->motorstatus.state >= state_permission2_current){ \
             main_high_current_m##n(p); \
         } \
@@ -83,10 +80,13 @@
         if (p->motorstatus.state >= state_permission4_com){ \
             main_high_com_m##n(p); \
         } \
+        if (p->motorstatus.state >= state_permission1_vector){ \
+            main_high_vector_m##n(p); \
+        } \
         if (((p->motorstatus.status == status_standby) || \
             (p->motorstatus.status >= status_overvoltage)) && \
             (p->motorstatus.counter == 1)){ \
-            driver_ops[p->motorstatus.params.motor_id].stop_deinit(); \
+            driver_ops[p->motorstatus.motor_id].stop_deinit(); \
             p->motorstatus.counter = 0; \
         } \
         if (((p->motorstatus.status > status_standby) && \
@@ -113,11 +113,11 @@
         if (p->motorstatus.status == status_ready_temp){ \
             motorstatus_next_init(&p->motorstatus); \
             __LOCAL_ZERO_SGUAN(p); \
-            transfer_init_begin(&p->transfer, p->motorstatus.params.motor_id); \
+            transfer_init_begin(&p->transfer, p->motorstatus.motor_id); \
             parameter_control_settings_m##n(p); \
             transfer_init_end(&p->transfer); \
             main_master_ready_m##n(p); \
-            driver_ops[p->motorstatus.params.motor_id].start_init(); \
+            driver_ops[p->motorstatus.motor_id].start_init(); \
             motorstatus_next_init(&p->motorstatus); \
         } \
         if (p->motorstatus.status == status_start_temp){ \
@@ -139,9 +139,10 @@ __LOCAL_MOTOR_LIST
 #undef X
 
 // 5.结构体数组初始化
+SguanDebug sguandebug;
 SguanFoc sguanfoc[CONFIG_MOTOR] = {
     #define X(n) { \
-        .motorstatus.params.motor_id = (n) - 1,\
+        .motorstatus.motor_id = (n) - 1,\
         .func_high_loop = __local_high_loop_m##n, \
         .func_low_loop = __local_low_loop_m##n, \
         .func_master_loop = __local_master_loop_m##n \
@@ -150,8 +151,7 @@ SguanFoc sguanfoc[CONFIG_MOTOR] = {
     #undef X
 };
 
-SguanDebug sguandebug;
-
+// ()
 void sguanfoc_master_loop(void){
     static uint8_t count = 0;
     if (!count){
@@ -174,14 +174,14 @@ void sguanfoc_master_loop(void){
     }
 }
 
-void sguanfoc_modbus_loop(uint8_t data[8]){
-    // rx_can
-    // rx_uart
-    // modbus_master_rx_loop()
+// ()
+void sguanfoc_modbus_loop(const uint8_t data[8]){
+    // rx_can通信接收
+    modbus_slave_rx_loop(data);
 }
 
-
-void sguanfoc_printf_loop(uint8_t *data, uint16_t length){
-    // rx_uart
+// ()
+void sguanfoc_printf_loop(const uint8_t *data, uint16_t length){
+    // rx_uart通信接收
     printf_rx_loop(data,length);
 }

@@ -31,17 +31,17 @@
 
 // =================================================|==============================
 // 1.全局结构体相关定义
-#define LOCAL_CH_COUNT      10                      // JustFloat通道数
-typedef void (*CmdCallback)(float value);
+#define __LOCAL_CH_COUNT    CONFIG_PRINTF           // JustFloat通道数
+typedef void (*__LocalCmdCallback)(float value);
 
 typedef struct{
     const char* name;                               // 指令名称
     uint32_t hash_val;                              // 哈希值 (运行时计算并缓存)
-    CmdCallback callback;                          // 对应的处理函数
+    __LocalCmdCallback callback;                    // 对应的处理函数
 }__LocalMap;
 
 typedef struct{
-    float fdata[LOCAL_CH_COUNT];                    // 数据通道
+    float fdata[__LOCAL_CH_COUNT];                  // 数据通道
     uint8_t tail[4];                                // 数据尾帧
 }Printf;
 
@@ -53,7 +53,7 @@ extern uint8_t sguan_printfbuff[64];                // 接收数据缓存区
 void printf_tx_init(Printf *printf);
 void printf_tx_loop(Printf *printf);
 void printf_rx_init(void);
-void printf_rx_loop(uint8_t *data, uint16_t length);
+void printf_rx_loop(const uint8_t *data, uint16_t length);
 CPLUSPLUS_C_END // C和C++配置文件声明_END
 
 

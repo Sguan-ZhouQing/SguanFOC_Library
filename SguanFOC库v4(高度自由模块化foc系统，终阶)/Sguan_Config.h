@@ -31,7 +31,7 @@
 /* SguanFOC配置文件声明 */
 #include "Sguan_Math.h"
 
-// ================================================================================
+// =================================================|==============================
 // 1.Transfer模块使用的宏定义
 #ifdef DEFINE0_NUM0_TRANSFER1
 #define CONFIG_TRANSFER1    DEFINE0_NUM0_TRANSFER1
@@ -255,7 +255,7 @@
 #define CONFIG_USER         0
 #endif // DEFINE0_NUM0_USER
 
-// ================================================================================
+// =================================================|==============================
 // 2.Method模块使用的宏定义
 #ifdef DEFINE0_NUM1_SGUANQ
 #define CONFIG_SGUANQ       DEFINE0_NUM1_SGUANQ
@@ -299,8 +299,8 @@
 #define CONFIG_UINT32       0
 #endif // DEFINE0_NUM1_UINT32
 
-// ================================================================================
-// 3.MOTOR电机使用数量的宏定义
+// =================================================|==============================
+// 3.MOTOR电机控制数量的宏定义
 #ifndef DEFINE0_MOTOR_COUNT
 #define DEFINE0_MOTOR_COUNT 1
 #endif
@@ -308,10 +308,10 @@
 #if !(DEFINE0_MOTOR_COUNT >= 1 && DEFINE0_MOTOR_COUNT <= 6)
 #define CONFIG_MOTOR        1
 #else // DEFINE0_MOTOR_COUNT
-#define CONFIG_MOTOR        DEFINE0_MOTOR_COUNT
+#define CONFIG_MOTOR        DEFINE0_MOTOR_COUNT     // (MOTOR)电机控制数量
 #endif // DEFINE0_MOTOR_COUNT
 
-// ================================================================================
+// =================================================|==============================
 // 4.MOTOR电机运行模式的宏定义
 #ifndef DEFINE0_MOTOR_MODE
 #define DEFINE0_MOTOR_MODE  0
@@ -320,19 +320,48 @@
 #if !(DEFINE0_MOTOR_MODE >= 0)
 #define CONFIG_MODE         0
 #else // DEFINE0_MOTOR_MODE
-#define CONFIG_MODE         DEFINE0_MOTOR_MODE
+#define CONFIG_MODE         DEFINE0_MOTOR_MODE      // (MODE)电机运行模式
 #endif // DEFINE0_MOTOR_MODE
 
-// ================================================================================
-// 5.电机参数
-#define CONFIG_
 
-// ================================================================================
-// 6.硬件参数
+// =================================================|==============================
+// 5.MOTOR电机运行模式的宏定义
+#ifndef DEFINE0_MOTOR_PRINTF
+#define DEFINE0_MOTOR_PRINTF  10
+#endif
 
+#if !(DEFINE0_MOTOR_PRINTF >= 0)
+#define CONFIG_PRINTF         10
+#else // DEFINE0_MOTOR_PRINTF
+#define CONFIG_PRINTF       DEFINE0_MOTOR_PRINTF    // (MODE)电机运行模式
+#endif // DEFINE0_MOTOR_PRINTF
 
-// ================================================================================
-// 7.控制系统离散周期的宏定义
+// =================================================|==============================
+// 6.电机参数
+#define MOTOR_RS            (SguanF)DEFINE1_MC_RS
+#define MOTOR_LD            (SguanF)DEFINE1_MC_LD
+#define MOTOR_LQ            (SguanF)DEFINE1_MC_LQ
+#define MOTOR_FLUX          (SguanF)DEFINE1_MC_FLUX
+#define MOTOR_POLES         (SguanF)DEFINE1_MC_POLES
+#define MOTOR_DIR           (SguanF)DEFINE1_DIR_MOTOR
+
+// =================================================|==============================
+// 7.硬件参数
+#define DRIVER_VBUS         (SguanF)DEFINE2_MC_VBUS
+#define DRIVER_ETA          (SguanF)DEFINE2_MC_ETA
+#define DRIVER_DUTY         (SguanF)DEFINE2_DUTY_MAX
+#define DRIVER_DIR_ENCODER  (SguanF)DEFINE2_DIR_ENCODER
+#define DRIVER_DIR_PWM      (SguanF)DEFINE2_DIR_PWM
+#define DRIVER_DIR_CURRENT0 (SguanF)DEFINE2_DIR_CURRENT0
+#define DRIVER_DIR_CURRENT1 (SguanF)DEFINE2_DIR_CURRENT1
+#define DRIVER_DIR_CURRENT2 (SguanF)DEFINE2_DIR_CURRENT2
+#define DRIVER_PRECISION    (SguanF)DEFINE2_ADC_PRECISION
+#define DRIVER_AMPLIFIER    (SguanF)DEFINE2_ADC_AMPLIFIER
+#define DRIVER_VOLTAGE      (SguanF)DEFINE2_ADC_VOLTAGE
+#define DRIVER_SAMPLING_RS  (SguanF)DEFINE2_ADC_SAMPLING_RS
+
+// =================================================|==============================
+// 8.控制系统离散周期的宏定义
 #define PMSM_RUN_T          math_from_float((SguanF)DEFINE2_TIM_T,VALUE_BASE_TIME)
 
 

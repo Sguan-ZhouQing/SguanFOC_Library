@@ -70,7 +70,7 @@ void modbus_master_tx_loop(Modbus *modbus){
     (void)__local_crc16_read;
 }
 
-void modbus_master_rx_loop(Modbus *modbus){
+void modbus_master_rx_loop(const uint8_t data[8]){
 
 }
 
@@ -78,6 +78,6 @@ void modbus_slave_tx_loop(Modbus *modbus){
 
 }
 
-void modbus_slave_rx_loop(Modbus *modbus){
+void modbus_slave_rx_loop(const uint8_t data[8]){
 
 }
