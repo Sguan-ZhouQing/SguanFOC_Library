@@ -27,6 +27,37 @@
 #define __UNITLIB_DESIGN_H
 
 
+// =================================================|==============================
+#define MAIN                                0x00    // (MOTOR)
+
+#define MODE_NULL                           0x00    // (MODE)
+#define MODE_CUR                            0x01    // (MODE)
+#define MODE_VEL                            0x02    // (MODE)
+#define MODE_POS                            0x03    // (MODE)
+#define MODE_MIT                            0x04    // (MODE)
+
+#define LPF_D                               0x00    // (LPF)
+#define LPF_Q                               0x01    // (LPF)
+#define LPF_VBUS                            0x02    // (LPF)
+#define LPF_VEL                             0x03    // (LPF)
+
+#define PIR_D                               0x00    // (PIR)
+#define PIR_Q                               0x01    // (PIR)
+
+#define PID_VEL                             0x00    // (PID)
+#define PID_POS                             0x01    // (PID)
+#define PID_MIT                             0x02    // (PID)
+#define PID_FLUX                            0x03    // (PID)
+
+#define PLL_OWN                             0x00    // (PLL)
+#define RLS_OWN                             0x00    // (RLS)
+#define AFO_OWN                             0x00    // (AFO)
+
+#define SGUANQ_POS                          0x00    // (SGUANQ)
+#define SGUANQ_RS                           0x01    // (SGUANQ)
+#define SGUANQ_LD                           0x02    // (SGUANQ)
+#define SGUANQ_LQ                           0x03    // (SGUANQ)
+#define SGUANQ_FLUX                         0x04    // (SGUANQ)
 
 
 #endif // UNITLIB_DESIGN_H

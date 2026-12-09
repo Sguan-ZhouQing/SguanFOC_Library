@@ -248,12 +248,24 @@
 #else // DEFINE0_NUM0_EKF
 #define CONFIG_EKF          0
 #endif // DEFINE0_NUM0_EKF
+// (分割线)-----------------------------------------|------------------------------
+#ifdef DEFINE0_NUM0_USER0
+#define CONFIG_USER0        DEFINE0_NUM0_USER0
+#else // DEFINE0_NUM0_USER0
+#define CONFIG_USER0        0
+#endif // DEFINE0_NUM0_USER0
 
-#ifdef DEFINE0_NUM0_USER
-#define CONFIG_USER         DEFINE0_NUM0_USER
-#else // DEFINE0_NUM0_USER
-#define CONFIG_USER         0
-#endif // DEFINE0_NUM0_USER
+#ifdef DEFINE0_NUM0_USER1
+#define CONFIG_USER1        DEFINE0_NUM0_USER1
+#else // DEFINE0_NUM0_USER1
+#define CONFIG_USER1        0
+#endif // DEFINE0_NUM0_USER1
+
+#ifdef DEFINE0_NUM0_USER2
+#define CONFIG_USER2        DEFINE0_NUM0_USER2
+#else // DEFINE0_NUM0_USER2
+#define CONFIG_USER2        0
+#endif // DEFINE0_NUM0_USER2
 
 // =================================================|==============================
 // 2.Method模块使用的宏定义
@@ -350,7 +362,6 @@
 #define DRIVER_VBUS         (SguanF)DEFINE2_MC_VBUS
 #define DRIVER_ETA          (SguanF)DEFINE2_MC_ETA
 #define DRIVER_DUTY         (SguanF)DEFINE2_DUTY_MAX
-#define DRIVER_DIR_ENCODER  (SguanF)DEFINE2_DIR_ENCODER
 #define DRIVER_DIR_PWM      (SguanF)DEFINE2_DIR_PWM
 #define DRIVER_DIR_CURRENT0 (SguanF)DEFINE2_DIR_CURRENT0
 #define DRIVER_DIR_CURRENT1 (SguanF)DEFINE2_DIR_CURRENT1

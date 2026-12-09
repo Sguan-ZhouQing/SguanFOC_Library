@@ -56,7 +56,7 @@ SguanQ math_sign(SguanQ value, SguanF base_value);
 SguanQ math_sqrt(SguanQ x);
 SguanQ math_max(SguanQ a, SguanQ b);
 SguanQ math_min(SguanQ a, SguanQ b);
-SguanQ math_ads(SguanQ x);
+SguanQ math_abs(SguanQ x);
 SguanF math_pow(SguanF base, int n);
 SguanF math_ln(SguanF x);
 SguanF math_log2(SguanF x);

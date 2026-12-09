@@ -78,7 +78,7 @@ CPLUSPLUS_C_BEGIN // C和C++配置文件声明_BEGIN
 extern const __LocalOps driver_ops[CONFIG_MOTOR];
 
 uint32_t driver_read_tick(void);
-void driver_delay_ms(uint32_t ms);
+void driver_delay(uint32_t ms);
 void driver_send_can(const uint8_t data[8]);
 void driver_send_uart(uint8_t *ch, uint16_t size);
 void driver_initial(void);

@@ -1560,8 +1560,6 @@ void transfer_pll_loop(__LocalPll *pll){
 
 // (一阶低通滤波器，计数16)---------------------------|------------------------------
 struct __LocalLpf1Data{
-    SguanQ lpf_out;                                 // (状态)低通输出
-
     SguanQ gain;                                    // (系数)滤波增益
     SguanQ complement_gain;                         // (系数)互补增益
 };
@@ -1599,13 +1597,10 @@ void transfer_lpf1_loop(__LocalLpf1 *lpf){
         __local_lpf1_initial(lpf);
     }
 
-    // 2.运算传递函数（后向欧拉，同 SOGI 低通）
-    lpf->data->lpf_out = 
+    // 2.运算传递函数
+    lpf->out.output = 
         lpf->data->gain*lpf->in.input + 
-        lpf->data->complement_gain*lpf->data->lpf_out;
-
-    // 3.输出
-    lpf->out.output = lpf->data->lpf_out;
+        lpf->data->complement_gain*lpf->out.output;
     #endif // VALUE_MODE_MATH
 }
 
@@ -2163,7 +2158,7 @@ void transfer_dob_loop(__LocalDob *dob){
     part1 = dob->out.fd*dob->data->gain1;
     
     // 4.计算不连续量(part3)
-    part2 = math_sqrt(math_ads(error_wm))*sign*dob->params.k1;
+    part2 = math_sqrt(math_abs(error_wm))*sign*dob->params.k1;
 
     // 5.总积分项运算
     part_main = part0 - part1 - part2;
@@ -2913,8 +2908,19 @@ void transfer_ekf_loop(__LocalEkf *ekf){
 
 // ================================================================================
 // 4.全局函数transfer用户模块
-void transfer_user_loop(UserObservator *user){
-    userobservator_loop(user);
+// (用户观测器其一)
+void transfer_user0_loop(UserObservator0 *user){
+    userobservator_user0_loop(user);
+}
+
+// (用户观测器其二)
+void transfer_user1_loop(UserObservator1 *user){
+    userobservator_user1_loop(user);
+}
+
+// (用户观测器其三)
+void transfer_user2_loop(UserObservator2 *user){
+    userobservator_user2_loop(user);
 }
 
 // ================================================================================
@@ -3941,9 +3947,21 @@ void transfer_init_end(Transfer *transfer){
     }
     #endif
 
-    #if CONFIG_USER
-        for (ch = 0; ch < CONFIG_USER; ch++){
-            userobservator_init(&transfer->user_ch[ch]);
+    #if CONFIG_USER0
+        for (ch = 0; ch < CONFIG_USER0; ch++){
+            userobservator_user0_init(&transfer->user0_ch[ch]);
+        }
+    #endif
+
+    #if CONFIG_USER1
+        for (ch = 0; ch < CONFIG_USER1; ch++){
+            userobservator_user1_init(&transfer->user1_ch[ch]);
+        }
+    #endif
+
+    #if CONFIG_USER2
+        for (ch = 0; ch < CONFIG_USER2; ch++){
+            userobservator_user2_init(&transfer->user2_ch[ch]);
         }
     #endif
 

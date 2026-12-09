@@ -1642,7 +1642,7 @@ __LOCAL_WEAK SguanQ math_min(SguanQ a, SguanQ b){
 }
 
 // (快速求解绝对值)
-__LOCAL_WEAK SguanQ math_ads(SguanQ x){
+__LOCAL_WEAK SguanQ math_abs(SguanQ x){
     return (x < 0) ? -x : x;
 }
 
@@ -2102,8 +2102,8 @@ __LOCAL_WEAK uint8_t math_swpwm(int8_t *sector, uint32_t *num_count,
         break;
     }
     
-    SguanQ abs_ubus = math_ads(ubus);
-    SguanQ abs_we = math_ads(we);
+    SguanQ abs_ubus = math_abs(ubus);
+    SguanQ abs_we = math_abs(we);
     if ((abs_we <= const_we) && (abs_ubus >= const_ubus)){
         (*num_count)++; // (如果电机卡住，count多少次刷新一下位置)
         if ((*num_count) >= const_count){

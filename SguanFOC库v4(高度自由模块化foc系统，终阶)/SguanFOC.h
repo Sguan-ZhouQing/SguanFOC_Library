@@ -32,6 +32,7 @@
 #include "Sguan_MotorStatus.h"                      // (电机状态)
 #include "Sguan_Printf.h"                           // (串口调试)
 #include "Sguan_Transfer.h"                         // (传函模块)
+#include "UnitLib_Design.h"                         // (用户宏定义)
 
 // =================================================|==============================
 // 1.全局宏定义设计
@@ -121,8 +122,6 @@ typedef struct{
 }SguanDebug;
 
 typedef struct{
-    uint32_t run;                                   // [标志位]运行设置函数
-
     Method method;                                  // [外部结构]方式方法
     MotorStatus motorstatus;                        // [外部结构]电机状态
     Transfer transfer;                              // [外部结构]传函模块

@@ -69,12 +69,12 @@ typedef struct{
 CPLUSPLUS_C_BEGIN // C和C++配置文件声明_BEGIN
 SguanQ method_current_d(
     SguanQ we,
-    SguanQ lq,
-    SguanQ iq);
+    SguanQ iq,
+    SguanQ lq);
 SguanQ method_current_q(
     SguanQ we,
-    SguanQ ld,
     SguanQ id,
+    SguanQ ld,
     SguanQ flux);
 SguanQ method_velocity(
     SguanQ speed,

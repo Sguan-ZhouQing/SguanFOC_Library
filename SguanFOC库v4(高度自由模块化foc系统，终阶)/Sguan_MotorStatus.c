@@ -31,26 +31,12 @@
 // ================================================================================
 // 1.内部宏定义与事件枚举
 // ================================================================================
-// (状态事件强转宏)
-#define STATUS(x) ((uint8_t)(x))
-#define EVENT(x)  ((uint8_t)(x))
+// (手动运行标志强转宏)
 #define RUN(x)    ((uint8_t)(x))
 
-// (触发事件的枚举量)
-//  注意：故障事件必须保持“过压…欠温 → fault0/1/2”的顺序，
-//        并与 __LocalStatus 的故障段一一对应，才能用线性映射。
+// (故障事件：顺序必须与 __LocalStatus 的故障段一一对应)
 typedef enum{
     event_none = 0,                                 // (空)没有事件
-
-    event_ready,                                    // (手动)用户触发准备
-    event_start,                                    // (手动)用户触发启动
-    event_next,                                     // (手动)用户触发下一步
-    event_standby0,                                 // (手动)用户触发待机
-    event_standby1,                                 // (自动)待机超时
-
-    event_com,                                      // (自动)数值回到区间
-    event_value_above,                              // (自动)数值高于区间
-    event_value_below,                              // (自动)数值低于区间
 
     event_overvoltage,                              // (自动)过压
     event_undervoltage,                             // (自动)欠压
@@ -181,7 +167,7 @@ static const uint8_t status_to_error[] = {
 
 // (查表函数state)
 static __LocalState __local_get_state(__LocalStatus status){
-    if ((uint32_t)status >= sizeof(status_to_state)){
+    if ((uint32_t)status >= (sizeof(status_to_state)/sizeof(status_to_state[0]))){
         return state_null; // 越界保护
     }
     return status_to_state[status];
@@ -189,7 +175,7 @@ static __LocalState __local_get_state(__LocalStatus status){
 
 // (查表函数error)
 static uint8_t __local_get_error(__LocalStatus status){
-    if ((uint32_t)status >= sizeof(status_to_error)){
+    if ((uint32_t)status >= (sizeof(status_to_error)/sizeof(status_to_error[0]))){
         return MOTORSTATUS_ERROR_ZERO; // 越界保护
     }
     return status_to_error[status];
@@ -199,9 +185,9 @@ static uint8_t __local_get_error(__LocalStatus status){
 // 4.局部辅助函数
 // ================================================================================
 // (取手动标志：匹配则清零并返回 1)
-static uint8_t __local_take_flag(MotorStatus *motorstatus, uint8_t run_flag){
-    if (motorstatus->data.system_run_flag == run_flag){
-        motorstatus->data.system_run_flag = 0;
+static uint8_t __local_take_flag(MotorStatus *motorstatus, uint8_t flag){
+    if (motorstatus->run_flag == flag){
+        motorstatus->run_flag = 0;
         return 1;
     }
     return 0;
@@ -216,6 +202,21 @@ static uint8_t __local_standby(MotorStatus *motorstatus, uint32_t standby1_temp)
         return 1;
     }
     return 0;
+}
+
+// (切到 idle 时输出零电压：三相 50% 占空比，避免 PWM 停在最后一拍)
+static void __local_idle_coast(MotorStatus *motorstatus){
+    uint32_t duty[6];
+    uint32_t half = (uint32_t)(DRIVER_DUTY/2);
+
+    duty[0] = half;
+    duty[1] = half;
+    duty[2] = half;
+    duty[3] = half;
+    duty[4] = half;
+    duty[5] = half;
+
+    driver_ops[motorstatus->motor_id].set_pwm(duty);
 }
 
 // (故障扫描A：硬件/温度故障，status_idle ~ status_value_below 可触发)
@@ -281,6 +282,7 @@ static void __local_fault_enter(MotorStatus *motorstatus, __LocalStatus status){
     motorstatus->status = status;
     motorstatus->error_code = __local_get_error(status);
     motorstatus->state = __local_get_state(status);
+    motorstatus->data.fault_tick_now = motorstatus->data.system_tick_now;   // 故障计时起点
 
     motorstatus->last = status;
     __local_action_loop[status](motorstatus->motor_id);
@@ -291,22 +293,17 @@ static void __local_fault_enter(MotorStatus *motorstatus, __LocalStatus status){
 // ================================================================================
 // (就绪标志置位)
 void motorstatus_ready_init(MotorStatus *motorstatus){
-    motorstatus->data.system_run_flag = RUN(MOTORSTATUS_RUN_READY);
+    motorstatus->run_flag = RUN(MOTORSTATUS_RUN_READY);
 }
 
 // (启动标志置位)
 void motorstatus_start_init(MotorStatus *motorstatus){
-    motorstatus->data.system_run_flag = RUN(MOTORSTATUS_RUN_START);
-}
-
-// (下一步标志置位)
-void motorstatus_next_init(MotorStatus *motorstatus){
-    motorstatus->data.system_run_flag = RUN(MOTORSTATUS_RUN_NEXT);
+    motorstatus->run_flag = RUN(MOTORSTATUS_RUN_START);
 }
 
 // (待机标志置位)
 void motorstatus_standby_init(MotorStatus *motorstatus){
-    motorstatus->data.system_run_flag = RUN(MOTORSTATUS_RUN_STANDBY);
+    motorstatus->run_flag = RUN(MOTORSTATUS_RUN_STANDBY);
 }
 
 // (状态机主循环)
@@ -317,10 +314,12 @@ void motorstatus_loop(MotorStatus *motorstatus){
     SguanQ value_temp_min;
     __LocalEvent fault;
 
-    // 1.通用量（每循环算一次，各状态共用）
+    // 1.通用计时（单位：ms，tick 来自 driver_read_tick()）
+    // 正常状态：fault_tick_now 一直跟随 system_tick_now
     if (motorstatus->status < status_overvoltage){
         motorstatus->data.fault_tick_now = motorstatus->data.system_tick_now;
     }
+    // is_real 未超限时：is_tick_now 跟随 system_tick_now（即清零重记）
     if (motorstatus->data.is_real < motorstatus->params.is_stable_max){
         motorstatus->data.is_tick_now = motorstatus->data.system_tick_now;
     }
@@ -378,15 +377,13 @@ void motorstatus_loop(MotorStatus *motorstatus){
             break;
 
         case status_ready_temp:
-            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_NEXT))){
-                motorstatus->status = status_ready;
-            }
-            break;
-
         case status_ready:
-            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_NEXT))){
-                motorstatus->status = status_idle;
-            }
+        case status_start_temp:
+        case status_start0_idle:
+        case status_start1_vector:
+        case status_start2_current:
+        case status_start3_angle:
+            // 这些状态由 func_master_loop() 直接推进，low loop 不参与
             break;
 
         case status_idle:
@@ -397,41 +394,14 @@ void motorstatus_loop(MotorStatus *motorstatus){
                 motorstatus->status = status_standby;
             } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_READY))){
                 motorstatus->status = status_ready;
-            }
-            break;
-
-        case status_start_temp:
-            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_NEXT))){
-                motorstatus->status = status_start0_idle;
-            }
-            break;
-
-        case status_start0_idle:
-            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_NEXT))){
-                motorstatus->status = status_start1_vector;
-            }
-            break;
-
-        case status_start1_vector:
-            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_NEXT))){
-                motorstatus->status = status_start2_current;
-            }
-            break;
-
-        case status_start2_current:
-            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_NEXT))){
-                motorstatus->status = status_start3_angle;
-            }
-            break;
-
-        case status_start3_angle:
-            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_NEXT))){
-                motorstatus->status = status_com;
+            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_START))){
+                // 运行中重新给 START：重走一遍启动序列
+                motorstatus->status = status_start_temp;
             }
             break;
 
         case status_com:
-            // 顺序：value_above → value_below → standby0 → ready
+            // 顺序：value_above → value_below → standby0 → ready/start
             if (motorstatus->data.value_real >= value_temp_max){
                 motorstatus->status = status_value_above;
             } else if (motorstatus->data.value_real <= value_temp_min){
@@ -439,12 +409,17 @@ void motorstatus_loop(MotorStatus *motorstatus){
             } else if (__local_standby(motorstatus, standby1_temp)){
                 motorstatus->status = status_standby;
             } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_READY))){
-                motorstatus->status = status_ready;
+                // 第一次 READY：先回待机，再给一次才重新初始化
+                motorstatus->status = status_standby;
+            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_START))){
+                // 第一次 START：零电压滑行回空闲，再给一次才重新启动
+                __local_idle_coast(motorstatus);
+                motorstatus->status = status_idle;
             }
             break;
 
         case status_value_above:
-            // 顺序：com → value_below → standby0 → ready
+            // 顺序：com → value_below → standby0 → ready/start
             if ((motorstatus->data.value_real < value_temp_max) &&
                 (motorstatus->data.value_real > value_temp_min)){
                 motorstatus->status = status_com;
@@ -453,12 +428,15 @@ void motorstatus_loop(MotorStatus *motorstatus){
             } else if (__local_standby(motorstatus, standby1_temp)){
                 motorstatus->status = status_standby;
             } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_READY))){
-                motorstatus->status = status_ready;
+                motorstatus->status = status_standby;
+            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_START))){
+                __local_idle_coast(motorstatus);
+                motorstatus->status = status_idle;
             }
             break;
 
         case status_value_below:
-            // 顺序：com → value_above → standby0 → ready
+            // 顺序：com → value_above → standby0 → ready/start
             if ((motorstatus->data.value_real < value_temp_max) &&
                 (motorstatus->data.value_real > value_temp_min)){
                 motorstatus->status = status_com;
@@ -467,7 +445,10 @@ void motorstatus_loop(MotorStatus *motorstatus){
             } else if (__local_standby(motorstatus, standby1_temp)){
                 motorstatus->status = status_standby;
             } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_READY))){
-                motorstatus->status = status_ready;
+                motorstatus->status = status_standby;
+            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_START))){
+                __local_idle_coast(motorstatus);
+                motorstatus->status = status_idle;
             }
             break;
 

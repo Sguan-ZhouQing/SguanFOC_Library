@@ -203,7 +203,7 @@ void driver_send_uart(uint8_t *ch, uint16_t size){
     // Write_your_driver_code
     // (void)ch;
     // (void)size;
-    HAL_UART_Transmit(&huart1, ch, size, 0xFFFF);
+    HAL_UART_Transmit(&huart2, ch, size, 0xFFFF);
 }
 
 // (驱动层初始化)
@@ -296,14 +296,15 @@ static int32_t __local_read_adc3_raw_y_m1(void){
 // (encoder编码器读取)
 static SguanQ __local_read_encoder_m1(void){ 
     // Write_your_driver_code
-    return (SguanQ)0; 
+    // return (SguanQ)0; 
+    return ((SguanQ)g_vce2755.raw)*VALUE_F_2PI/16383.0f;
 }
 
 // (母线电压采样)
 static SguanQ __local_read_vbus_m1(void){ 
     // Write_your_driver_code
     // return (SguanQ)0; 
-    return (SguanQ)g_adc_raw[3]*0.018f;
+    return (SguanQ)g_adc_raw[3]*0.01749271137f;
 }
 
 // (电机温度采样)
@@ -328,8 +329,9 @@ static SguanQ __local_read_temp_pcb_m1(void){
 static void __local_start_init_m1(void){ 
     // Write_your_driver_code
     HAL_GPIO_WritePin(SD_CLR_GPIO_Port,SD_CLR_Pin,GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(SD_PRE_GPIO_Port,SD_PRE_Pin,GPIO_PIN_SET);
     HAL_Delay(10);
-    HAL_GPIO_WritePin(SD_CLR_GPIO_Port,SD_CLR_Pin,GPIO_PIN_SET);
+    // HAL_GPIO_WritePin(SD_CLR_GPIO_Port,SD_CLR_Pin,GPIO_PIN_SET);
     HAL_TIM_PWM_Start(&htim8,TIM_CHANNEL_1);
     HAL_TIM_PWM_Start(&htim8,TIM_CHANNEL_2);
     HAL_TIM_PWM_Start(&htim8,TIM_CHANNEL_3);
@@ -341,12 +343,11 @@ static void __local_start_init_m1(void){
 // (停止电机输出)
 static void __local_stop_deinit_m1(void){ 
     // Write_your_driver_code
-    HAL_GPIO_WritePin(SD_PRE_GPIO_Port,SD_PRE_Pin,GPIO_PIN_SET);
-    HAL_Delay(10);
-    HAL_GPIO_WritePin(SD_PRE_GPIO_Port,SD_PRE_Pin,GPIO_PIN_RESET);
     HAL_TIM_PWM_Stop(&htim8,TIM_CHANNEL_1);
     HAL_TIM_PWM_Stop(&htim8,TIM_CHANNEL_2);
     HAL_TIM_PWM_Stop(&htim8,TIM_CHANNEL_3);
+    HAL_GPIO_WritePin(SD_CLR_GPIO_Port,SD_CLR_Pin,GPIO_PIN_SET);
+    HAL_GPIO_WritePin(SD_PRE_GPIO_Port,SD_PRE_Pin,GPIO_PIN_RESET);
     __HAL_TIM_SET_COMPARE(&htim8,TIM_CHANNEL_1,(DRIVER_DUTY/2));
     __HAL_TIM_SET_COMPARE(&htim8,TIM_CHANNEL_2,(DRIVER_DUTY/2));
     __HAL_TIM_SET_COMPARE(&htim8,TIM_CHANNEL_3,(DRIVER_DUTY/2));

@@ -26,10 +26,28 @@
 #include "UnitLib_UserObservator.h"
 
 
-void userobservator_init(UserObservator *userobservator){
+void userobservator_user0_init(UserObservator0 *user){
     // Write_your_observator_code
 }
 
-void userobservator_loop(UserObservator *userobservator){
+void userobservator_user0_loop(UserObservator0 *user){
     // Write_your_observator_code
 }
+
+void userobservator_user1_init(UserObservator1 *user){
+    // Write_your_observator_code
+}
+
+void userobservator_user1_loop(UserObservator1 *user){
+    // Write_your_observator_code
+}
+
+void userobservator_user2_init(UserObservator2 *user){
+    // Write_your_observator_code
+}
+
+void userobservator_user2_loop(UserObservator2 *user){
+    // Write_your_observator_code
+}
+
+

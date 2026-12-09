@@ -29,23 +29,141 @@
 // 1.电机1号的内部处理逻辑
 void parameter_control_settings_m1(SguanFoc *zone){
     // ①.method方式方法
+    zone->method.sguanq_ch[SGUANQ_POS] = 100.0f;
     zone->method.response = 5;
 
     // ②.motorstatus电机状态
     zone->motorstatus.params.value_interval = 10.0f; 
     zone->motorstatus.params.vbus_max = 28.0f;
-    zone->motorstatus.params.vbus_min = 20.0f;
+    zone->motorstatus.params.vbus_min = -20.0f;
     zone->motorstatus.params.is_moment_max = 20.0f;
     zone->motorstatus.params.is_stable_max = 15.0f;
-    zone->motorstatus.params.temp_motor_max = 28.0f;
-    zone->motorstatus.params.temp_motor_min = 28.0f;
-    zone->motorstatus.params.temp_driver_max = 28.0f;
-    zone->motorstatus.params.temp_driver_min = 28.0f;
-    zone->motorstatus.params.temp_pcb_max = 28.0f;
-    zone->motorstatus.params.temp_pcb_min = 28.0f;
+    zone->motorstatus.params.temp_motor_max = 8.8f;
+    zone->motorstatus.params.temp_motor_min = -8.8f;
+    zone->motorstatus.params.temp_driver_max = 8.8f;
+    zone->motorstatus.params.temp_driver_min = -8.8f;
+    zone->motorstatus.params.temp_pcb_max = 8.8f;
+    zone->motorstatus.params.temp_pcb_min = -8.8f;
+    zone->motorstatus.params.is_tick_count = 5e3;
+    zone->motorstatus.params.fault_tick_count = 5e3;
 
     // ③.transfer传函模块
+    zone->transfer.lpf1_ch[LPF_D]->params.t = PMSM_RUN_T;
+    zone->transfer.lpf1_ch[LPF_D]->params.wc = 31415.96f;
+    zone->transfer.lpf1_ch[LPF_D]->params.recalculate_total_flag = 0;
+    
+    zone->transfer.lpf1_ch[LPF_Q]->params.t = PMSM_RUN_T;
+    zone->transfer.lpf1_ch[LPF_Q]->params.wc = 31415.96f;
+    zone->transfer.lpf1_ch[LPF_Q]->params.recalculate_total_flag = 0;
 
+    zone->transfer.lpf1_ch[LPF_VBUS]->params.t = PMSM_RUN_T;
+    zone->transfer.lpf1_ch[LPF_VBUS]->params.wc = 1.0f;
+    zone->transfer.lpf1_ch[LPF_VBUS]->params.recalculate_total_flag = 0;
+
+    zone->transfer.lpf1_ch[LPF_VEL]->params.t = PMSM_RUN_T;
+    zone->transfer.lpf1_ch[LPF_VEL]->params.wc = 2000.0f;
+    zone->transfer.lpf1_ch[LPF_VEL]->params.recalculate_total_flag = 0;
+
+    zone->transfer.pir_ch[PIR_D]->params.t = PMSM_RUN_T;
+    zone->transfer.pir_ch[PIR_D]->params.kp = 0.2348906516f;
+    zone->transfer.pir_ch[PIR_D]->params.ki = 1161.8f;
+    zone->transfer.pir_ch[PIR_D]->params.kr = 0.0f;
+    zone->transfer.pir_ch[PIR_D]->params.wr = 10.0f;
+    zone->transfer.pir_ch[PIR_D]->params.wo = 140.0f;
+    zone->transfer.pir_ch[PIR_D]->params.out_max = DRIVER_VBUS*VALUE_F_INV_SQRT3;
+    zone->transfer.pir_ch[PIR_D]->params.out_min = -DRIVER_VBUS*VALUE_F_INV_SQRT3;
+    zone->transfer.pir_ch[PIR_D]->params.int_max = DRIVER_VBUS*VALUE_F_INV_SQRT3;
+    zone->transfer.pir_ch[PIR_D]->params.int_min = -DRIVER_VBUS*VALUE_F_INV_SQRT3;
+    zone->transfer.pir_ch[PIR_D]->params.recalculate_total_flag = 0;
+
+    zone->transfer.pir_ch[PIR_Q]->params.t = PMSM_RUN_T;
+    zone->transfer.pir_ch[PIR_Q]->params.kp = 0.3968773484f;
+    zone->transfer.pir_ch[PIR_Q]->params.ki = 1161.8f;
+    zone->transfer.pir_ch[PIR_Q]->params.kr = 0.0f;
+    zone->transfer.pir_ch[PIR_Q]->params.wr = 10.0f;
+    zone->transfer.pir_ch[PIR_Q]->params.wo = 140.0f;
+    zone->transfer.pir_ch[PIR_Q]->params.out_max = DRIVER_VBUS*VALUE_F_INV_SQRT3;
+    zone->transfer.pir_ch[PIR_Q]->params.out_min = -DRIVER_VBUS*VALUE_F_INV_SQRT3;
+    zone->transfer.pir_ch[PIR_Q]->params.int_max = DRIVER_VBUS*VALUE_F_INV_SQRT3;
+    zone->transfer.pir_ch[PIR_Q]->params.int_min = -DRIVER_VBUS*VALUE_F_INV_SQRT3;
+    zone->transfer.pir_ch[PIR_Q]->params.recalculate_total_flag = 0;
+
+    zone->transfer.pid_ch[PID_VEL]->params.t = 
+        zone->method.response*PMSM_RUN_T;
+    zone->transfer.pid_ch[PID_VEL]->params.kp = 0.3885f;
+    zone->transfer.pid_ch[PID_VEL]->params.ki = 1.3588f;
+    zone->transfer.pid_ch[PID_VEL]->params.kd = 0.0f;
+    zone->transfer.pid_ch[PID_VEL]->params.wc = 10.0f;
+    zone->transfer.pid_ch[PID_VEL]->params.out_max = 10.0f;
+    zone->transfer.pid_ch[PID_VEL]->params.out_min = -10.f;
+    zone->transfer.pid_ch[PID_VEL]->params.int_max = 10.0f;
+    zone->transfer.pid_ch[PID_VEL]->params.int_min = -10.0f;
+    zone->transfer.pid_ch[PID_VEL]->params.recalculate_total_flag = 0;
+
+    zone->transfer.pid_ch[PID_POS]->params.t = 
+        zone->method.response*zone->method.response*PMSM_RUN_T;
+    zone->transfer.pid_ch[PID_POS]->params.kp = 35.0f;
+    zone->transfer.pid_ch[PID_POS]->params.ki = 0.0f;
+    zone->transfer.pid_ch[PID_POS]->params.kd = 0.0f;
+    zone->transfer.pid_ch[PID_POS]->params.wc = 10.0f;
+    zone->transfer.pid_ch[PID_POS]->params.out_max = 30.0f;
+    zone->transfer.pid_ch[PID_POS]->params.out_min = -30.f;
+    zone->transfer.pid_ch[PID_POS]->params.int_max = 30.0f;
+    zone->transfer.pid_ch[PID_POS]->params.int_min = -30.0f;
+    zone->transfer.pid_ch[PID_POS]->params.recalculate_total_flag = 0;
+
+    zone->transfer.pid_ch[PID_MIT]->params.t = 
+        zone->method.response*PMSM_RUN_T;
+    zone->transfer.pid_ch[PID_MIT]->params.kp = 3.0f;
+    zone->transfer.pid_ch[PID_MIT]->params.ki = 0.0f;
+    zone->transfer.pid_ch[PID_MIT]->params.kd = 0.0f;
+    zone->transfer.pid_ch[PID_MIT]->params.wc = 10.0f;
+    zone->transfer.pid_ch[PID_MIT]->params.out_max = 3.2f;
+    zone->transfer.pid_ch[PID_MIT]->params.out_min = -3.2f;
+    zone->transfer.pid_ch[PID_MIT]->params.int_max = 3.2f;
+    zone->transfer.pid_ch[PID_MIT]->params.int_min = -3.2f;
+    zone->transfer.pid_ch[PID_MIT]->params.recalculate_total_flag = 0;
+
+    zone->transfer.pid_ch[PID_FLUX]->params.t = 
+        zone->method.response*PMSM_RUN_T;
+    zone->transfer.pid_ch[PID_FLUX]->params.kp = 0.5f;
+    zone->transfer.pid_ch[PID_FLUX]->params.ki = 0.0f;
+    zone->transfer.pid_ch[PID_FLUX]->params.kd = 0.0f;
+    zone->transfer.pid_ch[PID_FLUX]->params.wc = 10.0f;
+    zone->transfer.pid_ch[PID_FLUX]->params.out_max = 0.2f;
+    zone->transfer.pid_ch[PID_FLUX]->params.out_min = -0.2f;
+    zone->transfer.pid_ch[PID_FLUX]->params.int_max = 0.2f;
+    zone->transfer.pid_ch[PID_FLUX]->params.int_min = -0.2f;
+    zone->transfer.pid_ch[PID_FLUX]->params.recalculate_total_flag = 0;
+
+    zone->transfer.pll_ch[PLL_OWN]->params.t = PMSM_RUN_T;
+    zone->transfer.pll_ch[PLL_OWN]->params.wc = 1350.0f;
+    zone->transfer.pll_ch[PLL_OWN]->params.is_position_mode = 0;
+    zone->transfer.pll_ch[PLL_OWN]->params.recalculate_total_flag = 0;
+
+    zone->transfer.rls_ch[RLS_OWN]->params.t = PMSM_RUN_T;
+    zone->transfer.rls_ch[RLS_OWN]->params.lambda = 0.999f;
+    zone->transfer.rls_ch[RLS_OWN]->params.flux = MOTOR_FLUX;
+    zone->transfer.rls_ch[RLS_OWN]->params.theta0[0] = 0.18;
+    zone->transfer.rls_ch[RLS_OWN]->params.theta0[1] = 4e-5f;
+    zone->transfer.rls_ch[RLS_OWN]->params.theta0[2] = 6e-5f;
+    zone->transfer.rls_ch[RLS_OWN]->params.p0[0][0] = 1e-2f;
+    zone->transfer.rls_ch[RLS_OWN]->params.p0[0][1] = 0.0f;
+    zone->transfer.rls_ch[RLS_OWN]->params.p0[0][2] = 0.0f;
+    zone->transfer.rls_ch[RLS_OWN]->params.p0[1][0] = 0.0f;
+    zone->transfer.rls_ch[RLS_OWN]->params.p0[1][1] = 1e-9f;
+    zone->transfer.rls_ch[RLS_OWN]->params.p0[1][2] = 0.0f;
+    zone->transfer.rls_ch[RLS_OWN]->params.p0[2][0] = 0.0f;
+    zone->transfer.rls_ch[RLS_OWN]->params.p0[2][1] = 0.0f;
+    zone->transfer.rls_ch[RLS_OWN]->params.p0[2][2] = 1e-9f;
+
+    zone->transfer.afo_ch[AFO_OWN]->params.t = PMSM_RUN_T;
+    zone->transfer.afo_ch[AFO_OWN]->params.wc = 200.0f;
+    zone->transfer.afo_ch[AFO_OWN]->params.rs = MOTOR_RS;
+    zone->transfer.afo_ch[AFO_OWN]->params.lq = MOTOR_LQ;
+    zone->transfer.afo_ch[AFO_OWN]->params.flux = MOTOR_FLUX;
+    zone->transfer.afo_ch[AFO_OWN]->params.recalculate_total_flag = 1;
+    
     // ④.foc控制核心
     zone->foc.target_speed = 0.0f;
     zone->foc.target_pos = 0.0f;

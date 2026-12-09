@@ -103,33 +103,34 @@
         p->motorstatus.data.temp_driver_real = p->foc.real_temp_driver; \
         p->motorstatus.data.temp_pcb_real = p->foc.real_temp_pcb; \
         p->motorstatus.data.system_tick_now = driver_read_tick(); \
-        p->motorstatus.data.system_run_flag = (uint8_t)p->run; \
         main_low_value_m##n(p); \
         motorstatus_loop(&p->motorstatus); \
-        p->run = (uint32_t)p->motorstatus.data.system_run_flag; \
     } \
     static void __local_master_loop_m##n(void){ \
         SguanFoc *p = &sguanfoc[(n) -1]; \
         if (p->motorstatus.status == status_ready_temp){ \
-            motorstatus_next_init(&p->motorstatus); \
+            p->motorstatus.status = status_ready; \
             __LOCAL_ZERO_SGUAN(p); \
             transfer_init_begin(&p->transfer, p->motorstatus.motor_id); \
             parameter_control_settings_m##n(p); \
             transfer_init_end(&p->transfer); \
             main_master_ready_m##n(p); \
             driver_ops[p->motorstatus.motor_id].start_init(); \
-            motorstatus_next_init(&p->motorstatus); \
+            p->motorstatus.status = status_idle; \
+        } \
+        if (p->motorstatus.status == status_ready){ \
+            p->motorstatus.status = status_idle; \
         } \
         if (p->motorstatus.status == status_start_temp){ \
-            motorstatus_next_init(&p->motorstatus); \
+            p->motorstatus.status = status_start0_idle; \
             main_master_idle_m##n(p); \
-            motorstatus_next_init(&p->motorstatus); \
+            p->motorstatus.status = status_start1_vector; \
             main_master_vector_m##n(p); \
-            motorstatus_next_init(&p->motorstatus); \
+            p->motorstatus.status = status_start2_current; \
             main_master_current_m##n(p); \
-            motorstatus_next_init(&p->motorstatus); \
+            p->motorstatus.status = status_start3_angle; \
             main_master_angle_m##n(p); \
-            motorstatus_next_init(&p->motorstatus); \
+            p->motorstatus.status = status_com; \
         } \
     }
 

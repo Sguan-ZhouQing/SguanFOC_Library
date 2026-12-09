@@ -90,14 +90,14 @@ static void __local_uq(float value){
 }
 
 void usercontrol_send_data(Printf *usercontrol){
-    usercontrol->fdata[0] = 0;
-    usercontrol->fdata[1] = 0;
-    usercontrol->fdata[2] = 0;
-    usercontrol->fdata[3] = 0;
-    usercontrol->fdata[4] = 0;
-    usercontrol->fdata[5] = 0;
-    usercontrol->fdata[6] = 0;
-    usercontrol->fdata[7] = 0;
-    usercontrol->fdata[8] = 0;
-    usercontrol->fdata[9] = 0;
+    usercontrol->fdata[0] = sguanfoc[0].motorstatus.status;
+    usercontrol->fdata[1] = sguanfoc[0].foc.target_speed;
+    usercontrol->fdata[2] = sguanfoc[0].encoder.real_speed;
+    usercontrol->fdata[3] = sguanfoc[0].encoder.real_re;
+    usercontrol->fdata[4] = sguanfoc[0].encoder.real_position;
+    usercontrol->fdata[5] = sguanfoc[0].current.real_ia;
+    usercontrol->fdata[6] = sguanfoc[0].current.real_ib;
+    usercontrol->fdata[7] = sguanfoc[0].current.real_ic;
+    usercontrol->fdata[8] = sguanfoc[0].current.real_id;
+    usercontrol->fdata[9] = sguanfoc[0].current.real_iq;
 }

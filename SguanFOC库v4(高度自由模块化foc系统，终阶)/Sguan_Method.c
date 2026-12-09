@@ -28,16 +28,16 @@
 // (D轴电流前馈量)
 SguanQ method_current_d(
     SguanQ we,
-    SguanQ lq,
-    SguanQ iq){
+    SguanQ iq,
+    SguanQ lq){
     return -(we*lq*iq);
 }
 
 // (Q轴电流前馈量)
 SguanQ method_current_q(
     SguanQ we,
-    SguanQ ld,
     SguanQ id,
+    SguanQ ld,
     SguanQ flux){
     return we*(ld*id + flux);
 }

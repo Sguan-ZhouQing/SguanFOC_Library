@@ -31,10 +31,9 @@
 
 // =================================================|==============================
 // 1.各种标志位宏定义
-#define MOTORSTATUS_RUN_READY                0x01   // (system_run_flag)准备
-#define MOTORSTATUS_RUN_START                0x02   // (system_run_flag)初始化
-#define MOTORSTATUS_RUN_NEXT                 0x03   // (system_run_flag)传递
-#define MOTORSTATUS_RUN_STANDBY              0x04   // (system_run_flag)待机
+#define MOTORSTATUS_RUN_READY                0x01   // (run_flag)准备
+#define MOTORSTATUS_RUN_START                0x02   // (run_flag)初始化
+#define MOTORSTATUS_RUN_STANDBY              0x03   // (run_flag)待机
 
 #define MOTORSTATUS_ERROR_ZERO               0x00   // (error_code)错误码
 #define MOTORSTATUS_ERROR_OVERVOLTAGE        0x01   // (error_code)错误码
@@ -110,12 +109,11 @@ typedef struct{
     uint8_t fault_flag2;                            // (实时输入数据)未知错误2
 
     // (分割线)-------------------------------------|-------------------------------
-    uint32_t is_tick_now;                           // (临时数据)xx电流稳态过流计数器
-    uint32_t fault_tick_now;                        // (临时数据)错误状态延时计数器
+    uint32_t is_tick_now;                           // (临时数据)is_real 连续超限起始 ms
+    uint32_t fault_tick_now;                        // (临时数据)故障状态起始 ms
 
     // (分割线)-------------------------------------|-------------------------------
     uint32_t system_tick_now;                       // (实时输入数据)实时运行时间
-    uint8_t system_run_flag;                        // (实时输入数据)手动状态切换
 }__LocalData;
 
 typedef struct{
@@ -135,8 +133,8 @@ typedef struct{
     SguanQ temp_pcb_min;                            // (参数)硬件电路板温度下限
 
     // (分割线)-------------------------------------|-------------------------------
-    uint32_t is_tick_count;                         // (被动参数)稳态最大维持时间
-    uint32_t fault_tick_count;                      // (被动参数)稳态最大维持时间
+    uint32_t is_tick_count;                         // (被动参数)稳态过流触发时间 ms
+    uint32_t fault_tick_count;                      // (被动参数)故障状态自动待机时间 ms
 }__LocalParams;
 
 // =================================================|==============================
@@ -152,12 +150,12 @@ typedef struct{
     
     uint8_t motor_id;                               // (motor_id)电机当前排序0-n
     uint8_t error_code;                             // (error_code)错误码记录
+    uint32_t run_flag;                              // (run_flag)手动状态切换
 }MotorStatus;
 
 CPLUSPLUS_C_BEGIN // C和C++配置文件声明_BEGIN
 void motorstatus_ready_init(MotorStatus *motorstatus);
 void motorstatus_start_init(MotorStatus *motorstatus);
-void motorstatus_next_init(MotorStatus *motorstatus);
 void motorstatus_standby_init(MotorStatus *motorstatus);
 void motorstatus_loop(MotorStatus *motorstatus);
 CPLUSPLUS_C_END // C和C++配置文件声明_END

@@ -29,35 +29,95 @@
 /* SguanFOC配置文件声明 */
 #include "Sguan_Config.h"
 
+
 typedef struct{
     // Write_your_observator_code
     SguanQ in;
-}__LocalUserIn;
+}__LocalUser0In;
 
 typedef struct{
     // Write_your_observator_code
     SguanQ out;
-}__LocalUserOut;
+}__LocalUser0Out;
 
 typedef struct{
     // Write_your_observator_code
     SguanQ params;
-}__LocalUserParams;
+}__LocalUser0Params;
 
 typedef struct{
     // Write_your_observator_code
     SguanQ data;
-}__LocalUserData;
+}__LocalUser0Data;
 
 typedef struct{
-    __LocalUserIn in;
-    __LocalUserOut out;
-    __LocalUserParams params;
-    __LocalUserData data;
-}UserObservator;
+    __LocalUser0In in;
+    __LocalUser0Out out;
+    __LocalUser0Params params;
+    __LocalUser0Data data;
+}UserObservator0;
+// (分割线)-----------------------------------------|-------------------------------
+typedef struct{
+    // Write_your_observator_code
+    SguanQ in;
+}__LocalUser1In;
 
-void userobservator_init(UserObservator *userobservator);
-void userobservator_loop(UserObservator *userobservator);
+typedef struct{
+    // Write_your_observator_code
+    SguanQ out;
+}__LocalUser1Out;
+
+typedef struct{
+    // Write_your_observator_code
+    SguanQ params;
+}__LocalUser1Params;
+
+typedef struct{
+    // Write_your_observator_code
+    SguanQ data;
+}__LocalUser1Data;
+
+typedef struct{
+    __LocalUser1In in;
+    __LocalUser1Out out;
+    __LocalUser1Params params;
+    __LocalUser1Data data;
+}UserObservator1;
+// (分割线)-----------------------------------------|-------------------------------
+typedef struct{
+    // Write_your_observator_code
+    SguanQ in;
+}__LocalUser2In;
+
+typedef struct{
+    // Write_your_observator_code
+    SguanQ out;
+}__LocalUser2Out;
+
+typedef struct{
+    // Write_your_observator_code
+    SguanQ params;
+}__LocalUser2Params;
+
+typedef struct{
+    // Write_your_observator_code
+    SguanQ data;
+}__LocalUser2Data;
+
+typedef struct{
+    __LocalUser2In in;
+    __LocalUser2Out out;
+    __LocalUser2Params params;
+    __LocalUser2Data data;
+}UserObservator2;
+// (分割线)-----------------------------------------|-------------------------------
+
+void userobservator_user0_init(UserObservator0 *user);
+void userobservator_user0_loop(UserObservator0 *user);
+void userobservator_user1_init(UserObservator1 *user);
+void userobservator_user1_loop(UserObservator1 *user);
+void userobservator_user2_init(UserObservator2 *user);
+void userobservator_user2_loop(UserObservator2 *user);
 
 
 #endif // UNITLIB_USEROBSERVATOR_H

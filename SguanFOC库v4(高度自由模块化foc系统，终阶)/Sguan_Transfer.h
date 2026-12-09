@@ -1276,9 +1276,17 @@ typedef struct{
     #endif // CONFIG_EKF
 
     // (分割线)-------------------------------------|------------------------------
-    #if CONFIG_USER // 用户自己的观测器
-    UserObservator user_ch[CONFIG_USER];
-    #endif // CONFIG_USER
+    #if CONFIG_USER0 // 用户自己观测器其一
+    UserObservator0 user0_ch[CONFIG_USER0];
+    #endif // CONFIG_USER0
+
+    #if CONFIG_USER1 // 用户自己观测器其二
+    UserObservator1 user1_ch[CONFIG_USER1];
+    #endif // CONFIG_USER1
+
+    #if CONFIG_USER2 // 用户自己观测器其三
+    UserObservator2 user2_ch[CONFIG_USER2];
+    #endif // CONFIG_USER2
 
     // (分割线)-------------------------------------|------------------------------
     #if CONFIG_DELAY1 // 延时函数"延时一拍"
@@ -1338,7 +1346,9 @@ void transfer_rolo_loop(__LocalRolo *rolo);
 void transfer_mras_loop(__LocalMras *mras);
 void transfer_ekf_loop(__LocalEkf *ekf);
 // (分割线)-----------------------------------------|------------------------------
-void transfer_user_loop(UserObservator *user);
+void transfer_user0_loop(UserObservator0 *user);
+void transfer_user1_loop(UserObservator1 *user);
+void transfer_user2_loop(UserObservator2 *user);
 // (分割线)-----------------------------------------|------------------------------
 void transfer_delay1_loop(__LocalDelay1 *delay);
 void transfer_delay2_loop(__LocalDelay2 *delay);
