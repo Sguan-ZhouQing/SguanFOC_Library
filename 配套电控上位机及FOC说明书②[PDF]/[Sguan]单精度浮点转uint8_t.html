@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>float ↔ uint8_t 转换器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #f9fafc;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1.5rem;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border-radius: 2rem;
+            box-shadow: 0 15px 30px -12px rgba(0, 0, 0, 0.08), 0 4px 12px -4px rgba(0, 0, 0, 0.03);
+            padding: 2.5rem 2.2rem;
+            width: 100%;
+            max-width: 700px;
+            transition: box-shadow 0.2s ease;
+            border: 1px solid #f0f2f5;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.35rem;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subhead {
+            font-size: 0.95rem;
+            color: #64748b;
+            margin-bottom: 2rem;
+            border-left: 3px solid #cbd5e1;
+            padding-left: 0.9rem;
+            font-weight: 400;
+        }
+
+        .converter-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .section {
+            background-color: #f8fafc;
+            border-radius: 1.5rem;
+            padding: 1.5rem 1.5rem 1.8rem;
+            border: 1px solid #eef2f6;
+            transition: background 0.15s ease;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 1.4rem;
+            color: #1e293b;
+            letter-spacing: -0.01em;
+            padding-bottom: 0.25rem;
+            border-bottom: 1px dashed #d9e2ec;
+        }
+
+        .section-title span {
+            background-color: #e9eef3;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #475569;
+        }
+
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #334155;
+            min-width: 90px;
+        }
+
+        input {
+            font-family: 'SF Mono', 'Menlo', 'Monaco', 'Cascadia Code', 'Roboto Mono', monospace;
+            padding: 0.7rem 1rem;
+            border-radius: 1rem;
+            border: 1.5px solid #e2e8f0;
+            background-color: #ffffff;
+            font-size: 1rem;
+            color: #0f172a;
+            outline: none;
+            transition: 0.15s ease;
+            flex: 1;
+            min-width: 140px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+        }
+
+        input:focus {
+            border-color: #94a3b8;
+            box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.15);
+        }
+
+        input[readonly] {
+            background-color: #f1f5f9;
+            border-color: #e2e8f0;
+            color: #334155;
+            cursor: default;
+        }
+
+        .byte-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 0.6rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .byte-row > label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #475569;
+            min-width: 60px;
+            padding-top: 0.7rem;
+        }
+
+        .byte-inputs-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            flex: 1;
+        }
+
+        .byte-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .byte-item input {
+            width: 70px;
+            min-width: 60px;
+            text-align: center;
+            padding: 0.65rem 0.2rem;
+            font-size: 0.95rem;
+            border-radius: 0.9rem;
+        }
+
+        .byte-hex {
+            font-family: 'SF Mono', 'Menlo', 'Monaco', 'Cascadia Code', 'Roboto Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: #64748b;
+            background: #eef2f6;
+            padding: 0.15rem 0.45rem;
+            border-radius: 0.5rem;
+            letter-spacing: 0.02em;
+            min-width: 44px;
+            text-align: center;
+            transition: color 0.15s ease;
+        }
+
+        .byte-hex.empty {
+            color: #cbd5e1;
+        }
+
+        .byte-label-tiny {
+            font-size: 0.65rem;
+            color: #94a3b8;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        .button-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.8rem;
+            margin-top: 1.6rem;
+        }
+
+        button {
+            border: none;
+            border-radius: 2rem;
+            padding: 0.65rem 1.4rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.15s ease;
+            background-color: #ffffff;
+            color: #1e293b;
+            border: 1.5px solid #e2e8f0;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        button:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        button.primary {
+            background-color: #1e293b;
+            border-color: #1e293b;
+            color: white;
+            box-shadow: 0 4px 8px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        button.primary:hover {
+            background-color: #0f172a;
+            border-color: #0f172a;
+        }
+
+        .error-msg {
+            font-size: 0.8rem;
+            color: #b91c1c;
+            margin-left: 90px;
+            margin-top: -0.5rem;
+            margin-bottom: 0.5rem;
+            min-height: 1.2rem;
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-left: 0;
+            margin-top: 0.5rem;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, #e2e8f0, transparent);
+            margin: 0.5rem 0 1.5rem;
+        }
+
+        /* 移动端调整 */
+        @media (max-width: 560px) {
+            .card {
+                padding: 1.8rem 1.2rem;
+            }
+            .input-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .input-group label {
+                min-width: auto;
+            }
+            .byte-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .byte-row > label {
+                padding-top: 0;
+            }
+            .byte-inputs-wrapper {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .byte-item {
+                flex: 1;
+                min-width: 60px;
+            }
+            .byte-item input {
+                width: 100%;
+                min-width: 50px;
+            }
+            .error-msg, .hint {
+                margin-left: 0;
+            }
+            .button-bar {
+                flex-direction: column;
+            }
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🔁 float ↔ uint8_t</h1>
+        <div class="subhead">小端序 · IEEE 754 单精度 · 实时转换</div>
+
+        <div class="converter-grid">
+            <!-- 第一个方向: float -> 4 bytes -->
+            <div class="section">
+                <div class="section-title">
+                    <span>float → uint8_t[4]</span>
+                </div>
+                <div class="input-group">
+                    <label for="floatInput">float 数值</label>
+                    <input type="text" id="floatInput" placeholder="例如 3.14159" value="3.14159" autocomplete="off">
+                </div>
+                <div class="byte-row">
+                    <label>uint8_t</label>
+                    <div class="byte-inputs-wrapper">
+                        <div class="byte-item">
+                            <input type="text" id="byte0" readonly placeholder="b0">
+                            <div class="byte-hex empty" id="hex0">0x00</div>
+                            <div class="byte-label-tiny">LSB</div>
+                        </div>
+                        <div class="byte-item">
+                            <input type="text" id="byte1" readonly placeholder="b1">
+                            <div class="byte-hex empty" id="hex1">0x00</div>
+                            <div class="byte-label-tiny">&nbsp;</div>
+                        </div>
+                        <div class="byte-item">
+                            <input type="text" id="byte2" readonly placeholder="b2">
+                            <div class="byte-hex empty" id="hex2">0x00</div>
+                            <div class="byte-label-tiny">&nbsp;</div>
+                        </div>
+                        <div class="byte-item">
+                            <input type="text" id="byte3" readonly placeholder="b3">
+                            <div class="byte-hex empty" id="hex3">0x00</div>
+                            <div class="byte-label-tiny">MSB</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="hint">
+                    ⚡ 小端序: byte0 = LSB, byte3 = MSB · 上方为十进制, 下方为十六进制
+                </div>
+                <div class="button-bar">
+                    <button id="clearFloatBtn" class="primary" style="background: #ffffff; color:#1e293b; border-color:#e2e8f0;">清空</button>
+                    <button id="convertFloatBtn" class="primary">拆分为4字节</button>
+                </div>
+            </div>
+
+            <!-- 第二个方向: 4 bytes -> float -->
+            <div class="section">
+                <div class="section-title">
+                    <span>uint8_t[4] → float</span>
+                </div>
+                <div class="byte-row">
+                    <label>字节 (0~255)</label>
+                    <div class="byte-inputs-wrapper">
+                        <div class="byte-item">
+                            <input type="text" id="inByte0" placeholder="b0" value="86">
+                            <div class="byte-hex" id="inHex0">0x56</div>
+                            <div class="byte-label-tiny">LSB</div>
+                        </div>
+                        <div class="byte-item">
+                            <input type="text" id="inByte1" placeholder="b1" value="14">
+                            <div class="byte-hex" id="inHex1">0x0E</div>
+                            <div class="byte-label-tiny">&nbsp;</div>
+                        </div>
+                        <div class="byte-item">
+                            <input type="text" id="inByte2" placeholder="b2" value="73">
+                            <div class="byte-hex" id="inHex2">0x49</div>
+                            <div class="byte-label-tiny">&nbsp;</div>
+                        </div>
+                        <div class="byte-item">
+                            <input type="text" id="inByte3" placeholder="b3" value="64">
+                            <div class="byte-hex" id="inHex3">0x40</div>
+                            <div class="byte-label-tiny">MSB</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="input-group" style="margin-top: 1.2rem;">
+                    <label for="floatOutput">还原 float</label>
+                    <input type="text" id="floatOutput" readonly placeholder="结果将显示在这里" value="3.14159">
+                </div>
+                <div class="error-msg" id="byteError"></div>
+                <div class="button-bar">
+                    <button id="clearBytesBtn" class="primary" style="background: #ffffff; color:#1e293b; border-color:#e2e8f0;">清空</button>
+                    <button id="convertBytesBtn" class="primary">合成 float</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 核心转换 ----------
+            function floatToBytes(value) {
+                const buffer = new ArrayBuffer(4);
+                const floatView = new Float32Array(buffer);
+                const uint8View = new Uint8Array(buffer);
+                floatView[0] = value;
+                return [uint8View[0], uint8View[1], uint8View[2], uint8View[3]];
+            }
+
+            function bytesToFloat(b0, b1, b2, b3) {
+                const buffer = new ArrayBuffer(4);
+                const uint8View = new Uint8Array(buffer);
+                uint8View[0] = b0;
+                uint8View[1] = b1;
+                uint8View[2] = b2;
+                uint8View[3] = b3;
+                const floatView = new Float32Array(buffer);
+                return floatView[0];
+            }
+
+            // ---------- 工具函数 ----------
+            function parseFloatSafe(str) {
+                const trimmed = str.trim();
+                if (trimmed === '') return null;
+                const num = Number(trimmed);
+                if (isNaN(num)) return null;
+                return num;
+            }
+
+            function parseByteSafe(str) {
+                const trimmed = str.trim();
+                if (trimmed === '') return null;
+                const num = Number(trimmed);
+                if (isNaN(num) || !Number.isInteger(num) || num < 0 || num > 255) {
+                    return null;
+                }
+                return num;
+            }
+
+            // 十进制字节 -> 十六进制字符串 (如 86 -> "0x56")
+            function toHexStr(dec) {
+                if (dec === null || dec === undefined || dec === '') return '0x00';
+                const n = Number(dec);
+                if (isNaN(n) || n < 0 || n > 255) return '0x00';
+                return '0x' + n.toString(16).toUpperCase().padStart(2, '0');
+            }
+
+            // 更新 hex 显示元素
+            function setHex(el, dec, isEmpty) {
+                if (isEmpty) {
+                    el.textContent = '0x00';
+                    el.classList.add('empty');
+                } else {
+                    el.textContent = toHexStr(dec);
+                    el.classList.remove('empty');
+                }
+            }
+
+            // ---------- DOM ----------
+            const floatInput = document.getElementById('floatInput');
+            const byte0 = document.getElementById('byte0');
+            const byte1 = document.getElementById('byte1');
+            const byte2 = document.getElementById('byte2');
+            const byte3 = document.getElementById('byte3');
+            const hex0 = document.getElementById('hex0');
+            const hex1 = document.getElementById('hex1');
+            const hex2 = document.getElementById('hex2');
+            const hex3 = document.getElementById('hex3');
+            const convertFloatBtn = document.getElementById('convertFloatBtn');
+            const clearFloatBtn = document.getElementById('clearFloatBtn');
+
+            const inByte0 = document.getElementById('inByte0');
+            const inByte1 = document.getElementById('inByte1');
+            const inByte2 = document.getElementById('inByte2');
+            const inByte3 = document.getElementById('inByte3');
+            const inHex0 = document.getElementById('inHex0');
+            const inHex1 = document.getElementById('inHex1');
+            const inHex2 = document.getElementById('inHex2');
+            const inHex3 = document.getElementById('inHex3');
+            const floatOutput = document.getElementById('floatOutput');
+            const convertBytesBtn = document.getElementById('convertBytesBtn');
+            const clearBytesBtn = document.getElementById('clearBytesBtn');
+            const byteError = document.getElementById('byteError');
+
+            // ---------- 更新逻辑 ----------
+            // 第一区域: float -> bytes
+            function updateFloatToBytes() {
+                const val = parseFloatSafe(floatInput.value);
+                if (val === null) {
+                    // 清空所有字节和 hex
+                    [byte0, byte1, byte2, byte3].forEach(el => el.value = '');
+                    setHex(hex0, 0, true);
+                    setHex(hex1, 0, true);
+                    setHex(hex2, 0, true);
+                    setHex(hex3, 0, true);
+                    return;
+                }
+                const bytes = floatToBytes(val);
+                byte0.value = bytes[0];
+                byte1.value = bytes[1];
+                byte2.value = bytes[2];
+                byte3.value = bytes[3];
+                setHex(hex0, bytes[0], false);
+                setHex(hex1, bytes[1], false);
+                setHex(hex2, bytes[2], false);
+                setHex(hex3, bytes[3], false);
+            }
+
+            // 第二区域: bytes -> float (同时刷新该区域的 hex)
+            function updateBytesToFloat() {
+                byteError.textContent = '';
+
+                const b0 = parseByteSafe(inByte0.value);
+                const b1 = parseByteSafe(inByte1.value);
+                const b2 = parseByteSafe(inByte2.value);
+                const b3 = parseByteSafe(inByte3.value);
+
+                // 更新 hex 显示（无论输入是否有效，都尽量显示对应 hex；无效显示 0x00）
+                setHex(inHex0, b0, b0 === null);
+                setHex(inHex1, b1, b1 === null);
+                setHex(inHex2, b2, b2 === null);
+                setHex(inHex3, b3, b3 === null);
+
+                if (b0 === null || b1 === null || b2 === null || b3 === null) {
+                    const anyFilled = [inByte0.value, inByte1.value, inByte2.value, inByte3.value]
+                        .some(v => v.trim() !== '');
+                    if (anyFilled) {
+                        byteError.textContent = '⚠️ 每个字节必须是0~255之间的整数';
+                    }
+                    floatOutput.value = '';
+                    return;
+                }
+
+                try {
+                    const result = bytesToFloat(b0, b1, b2, b3);
+                    if (Number.isNaN(result)) {
+                        floatOutput.value = 'NaN';
+                    } else if (result === Infinity) {
+                        floatOutput.value = 'Infinity';
+                    } else if (result === -Infinity) {
+                        floatOutput.value = '-Infinity';
+                    } else {
+                        floatOutput.value = parseFloat(result.toFixed(8)).toString();
+                    }
+                } catch (e) {
+                    floatOutput.value = '';
+                    byteError.textContent = '转换出错';
+                }
+            }
+
+            // 第二区域: 输入时实时更新 hex（不自动合成 float，需要点击按钮）
+            function updateInHexOnly() {
+                const b0 = parseByteSafe(inByte0.value);
+                const b1 = parseByteSafe(inByte1.value);
+                const b2 = parseByteSafe(inByte2.value);
+                const b3 = parseByteSafe(inByte3.value);
+                setHex(inHex0, b0, b0 === null);
+                setHex(inHex1, b1, b1 === null);
+                setHex(inHex2, b2, b2 === null);
+                setHex(inHex3, b3, b3 === null);
+            }
+
+            // ---------- 事件绑定 ----------
+            convertFloatBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                updateFloatToBytes();
+            });
+
+            clearFloatBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                floatInput.value = '';
+                [byte0, byte1, byte2, byte3].forEach(el => el.value = '');
+                setHex(hex0, 0, true);
+                setHex(hex1, 0, true);
+                setHex(hex2, 0, true);
+                setHex(hex3, 0, true);
+            });
+
+            convertBytesBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                updateBytesToFloat();
+            });
+
+            clearBytesBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                [inByte0, inByte1, inByte2, inByte3].forEach(el => el.value = '');
+                floatOutput.value = '';
+                byteError.textContent = '';
+                setHex(inHex0, 0, true);
+                setHex(inHex1, 0, true);
+                setHex(inHex2, 0, true);
+                setHex(inHex3, 0, true);
+            });
+
+            floatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    updateFloatToBytes();
+                }
+            });
+
+            [inByte0, inByte1, inByte2, inByte3].forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        updateBytesToFloat();
+                    }
+                });
+                // 输入时实时更新对应的十六进制显示，并清除错误
+                input.addEventListener('input', function() {
+                    updateInHexOnly();
+                    if (byteError.textContent !== '') {
+                        byteError.textContent = '';
+                    }
+                });
+            });
+
+            // ---------- 初始化 ----------
+            // 初始化第一个区域
+            if (floatInput.value.trim() !== '') {
+                updateFloatToBytes();
+            } else {
+                setHex(hex0, 0, true);
+                setHex(hex1, 0, true);
+                setHex(hex2, 0, true);
+                setHex(hex3, 0, true);
+            }
+
+            // 初始化第二个区域的 hex（默认值已存在）
+            updateInHexOnly();
+            // 同时合成一次 float 确保输出与输入一致
+            if (inByte0.value.trim() !== '' && inByte1.value.trim() !== '' &&
+                inByte2.value.trim() !== '' && inByte3.value.trim() !== '') {
+                updateBytesToFloat();
+            }
+
+        })();
+    </script>
+</body>
+</html>
