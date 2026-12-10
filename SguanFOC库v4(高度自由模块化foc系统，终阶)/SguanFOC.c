@@ -162,10 +162,13 @@ void sguanfoc_master_loop(void){
         count = 1;
     }
 
+    // modbus主循环任务（超时/从机回传）
+    modbus_own_loop(&sguandebug.modbus);
+
     // tx_can通信打印调试
     if ((sguandebug.flag == __LOCAL_DEBUG_CAN) || 
         (sguandebug.flag == __LOCAL_DEBUG_ALL)){
-        modbus_slave_tx_loop(&sguandebug.modbus);
+        // modbus_slave_tx_loop(&sguandebug.modbus);
     }
     
     // tx_uart通信打印调试
@@ -178,7 +181,7 @@ void sguanfoc_master_loop(void){
 // ()
 void sguanfoc_modbus_loop(const uint8_t data[8]){
     // rx_can通信接收
-    modbus_slave_rx_loop(data);
+    // modbus_slave_rx_loop(data);
 }
 
 // ()

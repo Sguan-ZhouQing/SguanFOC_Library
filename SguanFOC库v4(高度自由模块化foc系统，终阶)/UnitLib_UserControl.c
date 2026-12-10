@@ -29,7 +29,9 @@
 #include "SguanFOC.h"
 
 // ================================================================================
-static void __local_motor(float value);
+static void __local_ready(float value);
+static void __local_start(float value);
+static void __local_standby(float value);
 static void __local_speed(float value);
 static void __local_position(float value);
 static void __local_id(float value);
@@ -41,7 +43,10 @@ static void __local_uq(float value);
 // 1.串口指令字典（用户可在这里增删/修改指令名和回调）
 //    hash_val 由 Sguan_Printf.c 启动时自动计算，填 0 即可
 __LocalMap usercontrol_dict[] = {
-    {"MOTOR",       0, __local_motor},
+    {"Ready",       0, __local_ready},
+    {"Start",       0, __local_start},
+    {"Standby",     0, __local_standby},
+    {"Ready",       0, __local_ready},
     {"Speed",       0, __local_speed},
     {"Position",    0, __local_position},
     {"Id",          0, __local_id},
@@ -54,41 +59,52 @@ __LocalMap usercontrol_dict[] = {
 const uint8_t usercontrol_dict_count = 
     (uint8_t)(sizeof(usercontrol_dict) / sizeof(usercontrol_dict[0]));
 
-// (指令处理回调函数->MOTOR)
-static void __local_motor(float value){
+// (指令处理回调函数Ready=xx?)
+static void __local_ready(float value){
     // Write_your_usercontrol_code
 }
 
-// (指令处理回调函数->Speed)
+// (指令处理回调函数Start=xx?)
+static void __local_start(float value){
+    // Write_your_usercontrol_code
+}
+
+// (指令处理回调函数Standby=xx?)
+static void __local_standby(float value){
+    // Write_your_usercontrol_code
+}
+
+// (指令处理回调函数Speed=xx?)
 static void __local_speed(float value){
     // Write_your_usercontrol_code
 }
 
-// (指令处理回调函数->Position)
+// (指令处理回调函数Position=xx?)
 static void __local_position(float value){
     // Write_your_usercontrol_code
 }
 
-// (指令处理回调函数->Id)
+// (指令处理回调函数Id=xx?)
 static void __local_id(float value){
     // Write_your_usercontrol_code
 }
 
-// (指令处理回调函数->Iq)
+// (指令处理回调函数Iq=xx?)
 static void __local_iq(float value){
     // Write_your_usercontrol_code
 }
 
-// (指令处理回调函数->Ud)
+// (指令处理回调函数Ud=xx?)
 static void __local_ud(float value){
     // Write_your_usercontrol_code
 }
 
-// (指令处理回调函数->Uq)
+// (指令处理回调函数Uq=xx?)
 static void __local_uq(float value){
     // Write_your_usercontrol_code
 }
 
+// ()
 void usercontrol_send_data(Printf *usercontrol){
     usercontrol->fdata[0] = sguanfoc[0].motorstatus.status;
     usercontrol->fdata[1] = sguanfoc[0].foc.target_speed;

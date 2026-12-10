@@ -26,10 +26,37 @@
 #ifndef __UNITLIB_USERRTU_H
 #define __UNITLIB_USERRTU_H
 
-/* SguanFOC配置文件声明 */
-// #include "Sguan_Modbus.h"
-#include <stdint.h>
+// =================================================|==============================
+typedef enum{
+    write_ready = 0,                                // ()
+    write_start,                                    // ()
+    write_standby,                                  // ()
+    write_speed,                                    // ()
+    write_position,                                 // ()
+    write_id,                                       // ()
+    write_iq,                                       // ()
+    write_ud,                                       // ()
+    write_uq,                                       // ()
 
+    // (分割线)-------------------------------------|-------------------------------
+    userwrite_count                                 // ()
+}UserWrite;
+
+typedef enum{
+    read_speed = userwrite_count,                   // ()
+    read_position,                                  // ()
+    read_id,                                        // ()
+    read_iq,                                        // ()
+    read_ud,                                        // ()
+    read_uq,                                        // ()
+    read_status,                                    // ()
+    read_vbus,                                      // ()
+    read_ibus,                                      // ()
+    read_temp,                                      // ()
+
+    // (分割线)-------------------------------------|-------------------------------
+    userread_count                                  // ()
+}UserRead;
 
 
 

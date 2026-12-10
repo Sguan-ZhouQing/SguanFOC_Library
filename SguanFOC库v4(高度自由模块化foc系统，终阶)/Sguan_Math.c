@@ -59,7 +59,7 @@
 // 2.各类型的sin表和atan表
 // (float double Q15 Q31)
 #if VALUE_MODE_MATH==VALUE_MODE_Q15
-static const Q15 __local_sin_tab[512] = {
+static const Q15 __local_sin_tab[512] ={
     0,      402,    804,    1206,   1608,   2009,   2411,   2811,   3212,   3612,   4011,
     4410,   4808,   5205,   5602,   5998,   6393,   6787,   7180,   7571,   7962,   8351,
     8740,   9127,   9512,   9896,   10279,  10660,  11039,  11417,  11793,  12167,  12540,
@@ -109,7 +109,7 @@ static const Q15 __local_sin_tab[512] = {
     -2411,  -2009,  -1608,  -1206,  -804,   -402
 };
 
-static const Q15 __local_atan_tab[91] = {
+static const Q15 __local_atan_tab[91] ={
         0,   364,   728,  1092,  1455,  1819,  2181,  2544,  2905,  3266,  3626,
      3985,  4343,  4701,  5057,  5412,  5765,  6117,  6468,  6818,  7165,  7511,
      7856,  8199,  8539,  8878,  9215,  9550,  9883, 10214, 10543, 10870, 11194,
@@ -122,7 +122,7 @@ static const Q15 __local_atan_tab[91] = {
 };
 
 #elif VALUE_MODE_MATH==VALUE_MODE_Q31
-static const Q31 __local_sin_tab[512] = {
+static const Q31 __local_sin_tab[512] ={
     0,           26352928,    52701887,    79042909,    105372028,   131685278,   157978697,
     184248325,   210490206,   236700388,   262874923,   289009871,   315101295,   341145265,
     367137861,   393075166,   418953276,   444768294,   470516330,   496193509,   521795963,
@@ -199,7 +199,7 @@ static const Q31 __local_sin_tab[512] = {
     -26352928
 };
 
-static const Q31 __local_atan_tab[91] = {
+static const Q31 __local_atan_tab[91] ={
              0,   23859948,   47714006,   71556294,   95380948,  119182133,  142954043,
      166690921,  190387057,  214036801,  237634573,  261174864,  284652248,  308061390,
      331397048,  354654084,  377827469,  400912285,  423903737,  446797152,  469587986,
@@ -216,7 +216,7 @@ static const Q31 __local_atan_tab[91] = {
 };
 
 #else // VALUE_MODE_MATH
-static const SguanF __local_sin_tab[512] = {
+static const SguanF __local_sin_tab[512] ={
     0.000000000000000000,  0.012271538285719926,  0.024541228522912288,  0.036807222941358832,
     0.049067674327418014,  0.061320736302208578,  0.073564563599667424,  0.085797312344439890,
     0.098017140329560602,  0.110222207293883059,  0.122410675199216198,  0.134580708507126186,
@@ -347,7 +347,7 @@ static const SguanF __local_sin_tab[512] = {
     -0.049067674327418014, -0.036807222941358832, -0.024541228522912288, -0.012271538285719926
 };
 
-static const SguanF __local_atan_tab[91] = {
+static const SguanF __local_atan_tab[91] ={
     0.000000000000000000, 0.011110653897607473, 0.022218565326719061, 0.033320995878247196,
     0.044415215246910840, 0.055498505245716832, 0.066568163775823808, 0.077621508737393485,
     0.088655881867437475, 0.099668652491162038, 0.110657221173895630, 0.121619023261346580,
@@ -575,7 +575,7 @@ static Q15 __local_q15_convert_base(Q15 q, SguanF old_base, SguanF new_base){
     }
     
     SguanF diff = old_base - new_base;
-    if ((diff < 0 ? -diff : diff) < 1e-6f) {
+    if ((diff < 0 ? -diff : diff) < 1e-6f){
         return q;
     }
     
@@ -713,7 +713,7 @@ static Q31 __local_q31_convert_base(Q31 q, SguanF old_base, SguanF new_base){
     }
     
     SguanF diff = old_base - new_base;
-    if ((diff < 0 ? -diff : diff) < 1e-6f) {
+    if ((diff < 0 ? -diff : diff) < 1e-6f){
         return q;
     }
     
@@ -830,7 +830,7 @@ static Q15 __local_atan_q15(Q15 x, SguanF base){
     if ((double)x * (double)base > 32768.0){
         u_q = (int64_t)(1073741824.0 / ((double)x * (double)base));
         folded = 1;
-    } else {
+    } else{
         u_q = (int64_t)((double)x * (double)base);
     }
 
@@ -889,7 +889,7 @@ static Q31 __local_atan_q31(Q31 x, SguanF base){
     if ((double)x * (double)base > 2147483648.0){
         u_q = (int64_t)(4.611686018427387904e18 / ((double)x * (double)base));
         folded = 1;
-    } else {
+    } else{
         u_q = (int64_t)((double)x * (double)base);
     }
 
@@ -912,14 +912,14 @@ static Q31 __local_atan_q31(Q31 x, SguanF base){
 // 6.局部函数_local私有log相关(float)
 // (float位模式转float值)
 static float __local_ln_f_from_bits(uint32_t u){
-    union { uint32_t u; float f; } v;
+    union{ uint32_t u; float f; } v;
     v.u = u;
     return v.f;
 }
 
 // (float值转float位模式)
 static uint32_t __local_ln_f_to_bits(float f){
-    union { float f; uint32_t u; } v;
+    union{ float f; uint32_t u; } v;
     v.f = f;
     return v.u;
 }
@@ -1010,14 +1010,14 @@ static float __local_ln_f(float x){
 // 7.局部函数_local私有log相关(double)
 // (double位模式转double值)
 static double __local_ln_d_from_bits(uint64_t u){
-    union { uint64_t u; double d; } v;
+    union{ uint64_t u; double d; } v;
     v.u = u;
     return v.d;
 }
 
 // (double值转double位模式)
 static uint64_t __local_ln_d_to_bits(double d){
-    union { double d; uint64_t u; } v;
+    union{ double d; uint64_t u; } v;
     v.d = d;
     return v.u;
 }
@@ -1118,9 +1118,9 @@ static uint8_t __local_singlers_duty_loop(
        num_min: 1=du最小 2=dv最小 3=dw最小
        相等时：max 按 du->dv->dw 优先，min 按 du->dv->dw 优先 */
     SguanQ a = du, b = dv, c = dw, tmp;
-    if (a > b) { tmp = a; a = b; b = tmp; }
-    if (a > c) { tmp = a; a = c; c = tmp; }
-    if (b > c) { tmp = b; b = c; c = tmp; }
+    if (a > b){ tmp = a; a = b; b = tmp; }
+    if (a > c){ tmp = a; a = c; c = tmp; }
+    if (b > c){ tmp = b; b = c; c = tmp; }
 
     (*d_min) = a; (*d_mid) = b; (*d_max) = c;
     (*d_m) = c - b;
@@ -1391,7 +1391,7 @@ __LOCAL_WEAK void *math_memset(void *ptr, int value, size_t num){
     uint8_t *p = (uint8_t *)ptr;
     uint8_t v = (uint8_t)value;
 
-    for (size_t i = 0; i < num; i++) {
+    for (size_t i = 0; i < num; i++){
         p[i] = v;
     }
     return ptr;
@@ -1648,7 +1648,7 @@ __LOCAL_WEAK SguanQ math_abs(SguanQ x){
 
 // (浮点底数，整数指数，快速幂)
 __LOCAL_WEAK SguanF math_pow(SguanF base, int n){
-    if (n == 0) {
+    if (n == 0){
         return VALUE_F_ONE;
     }
 
@@ -1707,7 +1707,7 @@ __LOCAL_WEAK SguanF math_find_base(SguanF x, int *n){
 
 // (浮点数值的单位转换函数)
 __LOCAL_WEAK SguanF math_find_unit(SguanF in, const char *unit){
-    if (unit == NULL) {
+    if (unit == NULL){
         return in;
     }
 
@@ -1913,13 +1913,13 @@ __LOCAL_WEAK uint8_t math_svpwm(SguanQ u_alpha, SguanQ u_beta,
     SguanQ t_a, t_b, t_c;
     SguanQ k_svpwm;
     uint8_t sector_svpwm = 0;
-    if (sector == 5) {
+    if (sector == 5){
         sector_svpwm = 1;
 
         SguanQ t4 = u3;
         SguanQ t6 = u1;
         SguanQ sum = math_add(t4, t6);
-        if (sum > ts) {
+        if (sum > ts){
             k_svpwm = math_div(ts,sum);
             t4 = math_mul(k_svpwm,t4);
             t6 = math_mul(k_svpwm,t6);
@@ -1928,13 +1928,13 @@ __LOCAL_WEAK uint8_t math_svpwm(SguanQ u_alpha, SguanQ u_beta,
         t_a = t4 + t6 + t7;
         t_b = t6 + t7;
         t_c = t7;
-    } else if (sector == 1) {
+    } else if (sector == 1){
         sector_svpwm = 2;
 
         SguanQ t2 = -u3;
         SguanQ t6 = -u2;
         SguanQ sum = math_add(t2, t6);
-        if (sum > ts) {
+        if (sum > ts){
             k_svpwm = math_div(ts,sum);
             t2 = math_mul(k_svpwm,t2);
             t6 = math_mul(k_svpwm,t6);
@@ -1943,13 +1943,13 @@ __LOCAL_WEAK uint8_t math_svpwm(SguanQ u_alpha, SguanQ u_beta,
         t_a = t6 + t7;
         t_b = t2 + t6 + t7;
         t_c = t7;
-    } else if (sector == 3) {
+    } else if (sector == 3){
         sector_svpwm = 3;
 
         SguanQ t2 = u1;
         SguanQ t3 = u2;
         SguanQ sum = math_add(t2, t3);
-        if (sum > ts) {
+        if (sum > ts){
             k_svpwm = math_div(ts,sum);
             t2 = math_mul(k_svpwm,t2);
             t3 = math_mul(k_svpwm,t3);
@@ -1958,13 +1958,13 @@ __LOCAL_WEAK uint8_t math_svpwm(SguanQ u_alpha, SguanQ u_beta,
         t_a = t7;
         t_b = t2 + t3 + t7;
         t_c = t3 + t7;
-    } else if (sector == 2) {
+    } else if (sector == 2){
         sector_svpwm = 4;
 
         SguanQ t1 = -u1;
         SguanQ t3 = -u3;
         SguanQ sum = math_add(t1, t3);
-        if (sum > ts) {
+        if (sum > ts){
             k_svpwm = math_div(ts,sum);
             t1 = math_mul(k_svpwm,t1);
             t3 = math_mul(k_svpwm,t3);
@@ -1973,13 +1973,13 @@ __LOCAL_WEAK uint8_t math_svpwm(SguanQ u_alpha, SguanQ u_beta,
         t_a = t7;
         t_b = t3 + t7;
         t_c = t1 + t3 + t7;
-    } else if (sector == 6) {
+    } else if (sector == 6){
         sector_svpwm = 5;
 
         SguanQ t1 = u2;
         SguanQ t5 = u3;
         SguanQ sum = math_add(t1, t5);
-        if (sum > ts) {
+        if (sum > ts){
             k_svpwm = math_div(ts,sum);
             t1 = math_mul(k_svpwm,t1);
             t5 = math_mul(k_svpwm,t5);
@@ -1988,13 +1988,13 @@ __LOCAL_WEAK uint8_t math_svpwm(SguanQ u_alpha, SguanQ u_beta,
         t_a = t5 + t7;
         t_b = t7;
         t_c = t1 + t5 + t7;
-    } else if (sector == 4) {
+    } else if (sector == 4){
         sector_svpwm = 6;
 
         SguanQ t4 = -u2;
         SguanQ t5 = -u1;
         SguanQ sum = math_add(t4, t5);
-        if (sum > ts) {
+        if (sum > ts){
             k_svpwm = math_div(ts,sum);
             t4 = math_mul(k_svpwm,t4);
             t5 = math_mul(k_svpwm,t5);
@@ -2003,7 +2003,7 @@ __LOCAL_WEAK uint8_t math_svpwm(SguanQ u_alpha, SguanQ u_beta,
         t_a = t4 + t5 + t7;
         t_b = t7;
         t_c = t5 + t7;
-    } else {
+    } else{
         t_a = half;
         t_b = half;
         t_c = half;
@@ -2296,13 +2296,13 @@ __LOCAL_WEAK uint8_t math_singlers_end(
         d_n, d_mid, d_min,
         const_duty_sw, const_duty_adc, temp, !adc_flag);
 
-    if (adc_flag) {
+    if (adc_flag){
         duty_uvw[0] = duty_uvw[1] = du;
         duty_uvw[2] = duty_uvw[3] = dv;
         duty_uvw[4] = duty_uvw[5] = dw;
     }
-    else {
-        const SguanQ bases[3] = { du, dv, dw };
+    else{
+        const SguanQ bases[3] ={ du, dv, dw };
         if (d_m <= const_duty_min){
             const SguanQ t = const_duty_min - d_m;
             if (num_max == 1) __local_duty_adjust(duty_uvw, 0, bases[0], t, 1);

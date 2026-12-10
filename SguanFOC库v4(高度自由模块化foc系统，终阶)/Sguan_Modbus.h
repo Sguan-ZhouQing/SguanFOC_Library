@@ -27,49 +27,42 @@
 #define __SGUAN_MODBUS_H
 
 /* SguanFOC配置文件声明 */
+#include "Sguan_Config.h"
 #include "UnitLib_UserRTU.h"
 
-// typedef enum{   // 地址定义
-    
-// }__LocalAddress;
+// =================================================|==============================
+// 主机和从机代码都要编写，电控系统的单片机一般用从机
+#define MODBUS_MODE 1   // 如果定义为0，则是主机，如果定义为1则是从机
 
-// typedef enum{   // 功能码定义
-
-// }__LocalCode;
-
-typedef struct{ // 寄存器定义
-    uint8_t coil_8;
-    uint16_t register0;
-}__LocalRegister;
+// =================================================|==============================
+// (Modbus 内部状态)
+#define MODBUS_STATE_IDLE     0   // 空闲
+#define MODBUS_STATE_WAIT     1   // 主站等待回帧
+#define MODBUS_STATE_REPLY    2   // 从站等待回传
 
 typedef struct{
-    uint8_t slave_address;      // 从站地址
-    uint8_t function_code;      // 功能码
-    uint8_t starting_address[2];// 起始地址
-    uint8_t quantity[2];        // 数量
-    uint8_t crc_check[2];       // CRC校验
-}__LocalMaster;
+    uint8_t flag;                                   // 任务完成标志位：0=成功/进行中，1=出错
+    uint8_t address;                                // 从站地址（主站=目标地址，从站=本机地址）
 
-typedef struct{
-    uint8_t slave_address;      // 从站地址
-    uint8_t function_code;      // 功能码
-    uint8_t byte_count;         // 字节计数
-    uint8_t data_segment[10];   // 数据段
-    uint8_t crc_check[2];       // CRC校验
-}__LocalSlave;
+    uint8_t frame[8];                               // 标准数据帧：地址+功能码+数据4+CRC2
+    float rtu_write[userwrite_count];               // 寄存器“写”
+    float rtu_read[userread_count-userwrite_count]; // 寄存器“读”
 
-typedef struct{
-    uint8_t flag;               // 接收完成标志位
-    __LocalMaster master;       // 主站
-    __LocalSlave slave;         // 从站
+    uint32_t com_tick;                              // 时间计数值
+    uint32_t com_ms;                                // 延时ms数值
+
+    uint8_t state;                                  // 内部状态：MODBUS_STATE_xxx
 }Modbus;
 
-// (主站send 延时 read)
-// (从站read 延时 send)
-void modbus_master_tx_loop(Modbus *modbus);
-void modbus_master_rx_loop(const uint8_t data[8]);
-void modbus_slave_tx_loop(Modbus *modbus);
-void modbus_slave_rx_loop(const uint8_t data[8]);
+void modbus_own_loop(Modbus *modbus);
+void modbus_rx_loop(Modbus *modbus, const uint8_t data[8]);
+
+// 主站接口：MODBUS_MODE==1 时内部直接返回
+void modbus_write(Modbus *modbus, uint8_t code);
+void modbus_read(Modbus *modbus, uint8_t code);
+
+// 写区：*data -> rtu_write[code]；读区：rtu_read[code-userwrite_count] -> *data
+void modbus_convert_data(Modbus *modbus, uint8_t code, float *data);
 
 
 #endif // SGUAN_MODBUS_H

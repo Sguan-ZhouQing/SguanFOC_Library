@@ -210,7 +210,7 @@ void driver_send_uart(uint8_t *ch, uint16_t size){
 void driver_initial(void){
     // Write_your_driver_code
     HAL_TIM_Base_Start_IT(&htim8);
-    HAL_UARTEx_ReceiveToIdle_DMA(&huart1, sguan_printfbuff, sizeof(sguan_printfbuff));
+    HAL_UARTEx_ReceiveToIdle_DMA(&huart1, g_uart_raw, sizeof(g_uart_raw));
     __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
 }
 

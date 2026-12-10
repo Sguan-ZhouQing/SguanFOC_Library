@@ -32,7 +32,7 @@
 // 1.内部宏定义与事件枚举
 // ================================================================================
 // (手动运行标志强转宏)
-#define RUN(x)    ((uint8_t)(x))
+#define __LOCAL_RUN(x)    ((uint8_t)(x))
 
 // (故障事件：顺序必须与 __LocalStatus 的故障段一一对应)
 typedef enum{
@@ -195,10 +195,10 @@ static uint8_t __local_take_flag(MotorStatus *motorstatus, uint8_t flag){
 
 // (待机事件：手动 standby0 或 standby1 超时)
 static uint8_t __local_standby(MotorStatus *motorstatus, uint32_t standby1_temp){
-    if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_STANDBY))){
+    if (__local_take_flag(motorstatus, __LOCAL_RUN(MOTORSTATUS_RUN_STANDBY))){
         return 1;
     }
-    if (standby1_temp >= motorstatus->params.fault_tick_count){
+    if (standby1_temp >= motorstatus->params.fault_tick_ms){
         return 1;
     }
     return 0;
@@ -233,7 +233,7 @@ static __LocalEvent __local_fault0_scan(MotorStatus *motorstatus,
         return event_overcurrent_moment;
     }
     if ((motorstatus->data.is_real >= motorstatus->params.is_stable_max) &&
-        (overcurrent_stable_temp >= motorstatus->params.is_tick_count)){
+        (overcurrent_stable_temp >= motorstatus->params.is_tick_ms)){
         return event_overcurrent_stable;
     }
     if (motorstatus->data.temp_motor_real >= motorstatus->params.temp_motor_max){
@@ -293,17 +293,17 @@ static void __local_fault_enter(MotorStatus *motorstatus, __LocalStatus status){
 // ================================================================================
 // (就绪标志置位)
 void motorstatus_ready_init(MotorStatus *motorstatus){
-    motorstatus->run_flag = RUN(MOTORSTATUS_RUN_READY);
+    motorstatus->run_flag = __LOCAL_RUN(MOTORSTATUS_RUN_READY);
 }
 
 // (启动标志置位)
 void motorstatus_start_init(MotorStatus *motorstatus){
-    motorstatus->run_flag = RUN(MOTORSTATUS_RUN_START);
+    motorstatus->run_flag = __LOCAL_RUN(MOTORSTATUS_RUN_START);
 }
 
 // (待机标志置位)
 void motorstatus_standby_init(MotorStatus *motorstatus){
-    motorstatus->run_flag = RUN(MOTORSTATUS_RUN_STANDBY);
+    motorstatus->run_flag = __LOCAL_RUN(MOTORSTATUS_RUN_STANDBY);
 }
 
 // (状态机主循环)
@@ -371,7 +371,7 @@ void motorstatus_loop(MotorStatus *motorstatus){
 
         case status_standby:
             // 待机：只等“准备”
-            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_READY))){
+            if (__local_take_flag(motorstatus, __LOCAL_RUN(MOTORSTATUS_RUN_READY))){
                 motorstatus->status = status_ready_temp;
             }
             break;
@@ -388,13 +388,13 @@ void motorstatus_loop(MotorStatus *motorstatus){
 
         case status_idle:
             // 顺序：start → standby0 → ready
-            if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_START))){
+            if (__local_take_flag(motorstatus, __LOCAL_RUN(MOTORSTATUS_RUN_START))){
                 motorstatus->status = status_start_temp;
             } else if (__local_standby(motorstatus, standby1_temp)){
                 motorstatus->status = status_standby;
-            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_READY))){
+            } else if (__local_take_flag(motorstatus, __LOCAL_RUN(MOTORSTATUS_RUN_READY))){
                 motorstatus->status = status_ready;
-            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_START))){
+            } else if (__local_take_flag(motorstatus, __LOCAL_RUN(MOTORSTATUS_RUN_START))){
                 // 运行中重新给 START：重走一遍启动序列
                 motorstatus->status = status_start_temp;
             }
@@ -408,10 +408,10 @@ void motorstatus_loop(MotorStatus *motorstatus){
                 motorstatus->status = status_value_below;
             } else if (__local_standby(motorstatus, standby1_temp)){
                 motorstatus->status = status_standby;
-            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_READY))){
+            } else if (__local_take_flag(motorstatus, __LOCAL_RUN(MOTORSTATUS_RUN_READY))){
                 // 第一次 READY：先回待机，再给一次才重新初始化
                 motorstatus->status = status_standby;
-            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_START))){
+            } else if (__local_take_flag(motorstatus, __LOCAL_RUN(MOTORSTATUS_RUN_START))){
                 // 第一次 START：零电压滑行回空闲，再给一次才重新启动
                 __local_idle_coast(motorstatus);
                 motorstatus->status = status_idle;
@@ -427,9 +427,9 @@ void motorstatus_loop(MotorStatus *motorstatus){
                 motorstatus->status = status_value_below;
             } else if (__local_standby(motorstatus, standby1_temp)){
                 motorstatus->status = status_standby;
-            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_READY))){
+            } else if (__local_take_flag(motorstatus, __LOCAL_RUN(MOTORSTATUS_RUN_READY))){
                 motorstatus->status = status_standby;
-            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_START))){
+            } else if (__local_take_flag(motorstatus, __LOCAL_RUN(MOTORSTATUS_RUN_START))){
                 __local_idle_coast(motorstatus);
                 motorstatus->status = status_idle;
             }
@@ -444,9 +444,9 @@ void motorstatus_loop(MotorStatus *motorstatus){
                 motorstatus->status = status_value_above;
             } else if (__local_standby(motorstatus, standby1_temp)){
                 motorstatus->status = status_standby;
-            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_READY))){
+            } else if (__local_take_flag(motorstatus, __LOCAL_RUN(MOTORSTATUS_RUN_READY))){
                 motorstatus->status = status_standby;
-            } else if (__local_take_flag(motorstatus, RUN(MOTORSTATUS_RUN_START))){
+            } else if (__local_take_flag(motorstatus, __LOCAL_RUN(MOTORSTATUS_RUN_START))){
                 __local_idle_coast(motorstatus);
                 motorstatus->status = status_idle;
             }

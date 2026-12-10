@@ -31,7 +31,7 @@
 
 // ================================================================================
 // 1.内部私有量与函数
-uint8_t sguan_printfbuff[64];
+static uint8_t __local_printfbuff[64] = {0};
 
 /* 指令字典由 UnitLib_UserControl.c 提供用户自定义内容 */
 #define __LOCAL_DICT_COUNT usercontrol_dict_count
@@ -58,13 +58,13 @@ static float __local_get_data(uint8_t start_idx){
     int8_t sign = 1;
     uint8_t in_fraction = 0;
 
-    if (sguan_printfbuff[i] == '-'){
+    if (__local_printfbuff[i] == '-'){
         sign = -1;
         i++;
     }
 
-    while (sguan_printfbuff[i] != '?' && sguan_printfbuff[i] != '\0' && i < 200){
-        uint8_t c = sguan_printfbuff[i];
+    while (__local_printfbuff[i] != '?' && __local_printfbuff[i] != '\0' && i < 200){
+        uint8_t c = __local_printfbuff[i];
         if (c == '.'){
             in_fraction = 1;
         } else if (c >= '0' && c <= '9'){
@@ -86,18 +86,18 @@ static float __local_get_data(uint8_t start_idx){
 // (实时参数调整函数)
 static void __local_adjust(void){
     uint8_t eq_pos = 0;
-    while (sguan_printfbuff[eq_pos] != '=' && eq_pos < 50){
-        if (sguan_printfbuff[eq_pos] == '\0') return;
+    while (__local_printfbuff[eq_pos] != '=' && eq_pos < 50){
+        if (__local_printfbuff[eq_pos] == '\0') return;
         eq_pos++;
     }
 
     float data_val = __local_get_data(eq_pos + 1);
-    uint32_t rx_hash = __local_hash_compute((const char*)sguan_printfbuff, eq_pos);
+    uint32_t rx_hash = __local_hash_compute((const char*)__local_printfbuff, eq_pos);
 
     for (uint8_t i = 0; i < __LOCAL_DICT_COUNT; i++){
         if (usercontrol_dict[i].hash_val == rx_hash){
             // 严谨起见：发生哈希碰撞时，二次确认字符串内容
-            if (strncmp((char*)sguan_printfbuff, usercontrol_dict[i].name, eq_pos) == 0){
+            if (strncmp((char*)__local_printfbuff, usercontrol_dict[i].name, eq_pos) == 0){
                 if (usercontrol_dict[i].callback != NULL){
                     usercontrol_dict[i].callback(data_val);
                 }
@@ -106,7 +106,7 @@ static void __local_adjust(void){
         }
     }
 
-    math_memset(sguan_printfbuff, 0, sizeof(sguan_printfbuff));
+    math_memset(__local_printfbuff, 0, sizeof(__local_printfbuff));
 }
 
 // ================================================================================
@@ -142,7 +142,7 @@ void printf_rx_loop(const uint8_t *data, uint16_t length){
             continue;
         }
         
-        sguan_printfbuff[buff_ptr++] = ch;
+        __local_printfbuff[buff_ptr++] = ch;
         if (ch == '?'){
             __local_adjust();
             buff_ptr = 0;
@@ -150,7 +150,7 @@ void printf_rx_loop(const uint8_t *data, uint16_t length){
         }
         
         if (buff_ptr >= 40){
-            memset(sguan_printfbuff, 0, sizeof(sguan_printfbuff));
+            math_memset(__local_printfbuff, 0, sizeof(__local_printfbuff));
             buff_ptr = 0;
         }
     }

@@ -47,7 +47,7 @@
 // 2.局部结构体(声明)
 typedef struct{
     SguanQ target_speed;                            // (期望速度)Target期望机械角速度
-    SguanQ target_pos;                              // (期望角度)Target期望机械角度
+    SguanQ target_position;                              // (期望角度)Target期望机械角度
     SguanQ target_id;                               // (期望电流)期望D轴电流
     SguanQ target_iq;                               // (期望电流)期望Q轴电流
     SguanQ target_ud;                               // (期望电压)期望D轴电压

@@ -58,7 +58,7 @@ void main_high_vector_m1(SguanFoc *sguan){
         sguan->foc.uq_in, 
         sguan->foc.sine, 
         sguan->foc.cosine);
-    SguanQ temp = VALUE_F_ONE/(sguan->foc.real_vbus*VALUE_F_INV_SQRT3);;
+    SguanQ temp = VALUE_F_ONE/(sguan->foc.real_vbus*VALUE_F_INV_SQRT3);
     u_alpha = sguan->foc.ualpha*temp;
     u_beta = sguan->foc.ubeta*temp;
 
@@ -257,7 +257,7 @@ void main_high_angle_m1(SguanFoc *sguan){
     }
 
     // ④.强制输出当前锁定的绝对目标点
-    sguan->foc.target_pos = (float)current_sector * SECTOR_ANGLE;
+    sguan->foc.target_position = (float)current_sector * SECTOR_ANGLE;
     #endif // CONFIG_MODE
 }
 
@@ -272,7 +272,7 @@ void main_high_com_m1(SguanFoc *sguan){
     // 2.阻尼环PID(串在电流环上)
     #if CONFIG_MODE==MODE_MIT
     if (control_count >= sguan->method.response){
-        sguan->transfer.pid_ch[PID_MIT]->in.ref = sguan->foc.target_pos;
+        sguan->transfer.pid_ch[PID_MIT]->in.ref = sguan->foc.target_position;
         sguan->transfer.pid_ch[PID_MIT]->in.fbk = sguan->encoder.real_position;
         transfer_pid_loop(sguan->transfer.pid_ch[PID_MIT]);
         sguan->foc.target_iq = sguan->transfer.pid_ch[PID_MIT]->out.output;
@@ -287,7 +287,7 @@ void main_high_com_m1(SguanFoc *sguan){
     sguan->transfer.pid_ch[PID_POS]->params.int_max = sguan->method.sguanq_ch[SGUANQ_POS];
     sguan->transfer.pid_ch[PID_POS]->params.int_min = -sguan->method.sguanq_ch[SGUANQ_POS];
     if (control_count >= sguan->method.response*sguan->method.response){
-        sguan->transfer.pid_ch[PID_POS]->in.ref = sguan->foc.target_pos;
+        sguan->transfer.pid_ch[PID_POS]->in.ref = sguan->foc.target_position;
         sguan->transfer.pid_ch[PID_POS]->in.fbk = sguan->encoder.real_position;
         transfer_pid_loop(sguan->transfer.pid_ch[PID_POS]);
         sguan->foc.target_speed = sguan->transfer.pid_ch[PID_POS]->out.output;

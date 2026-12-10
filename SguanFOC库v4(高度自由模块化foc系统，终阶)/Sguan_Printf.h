@@ -48,8 +48,6 @@ typedef struct{
 // =================================================|==============================
 // 2.全局函数和变量
 CPLUSPLUS_C_BEGIN // C和C++配置文件声明_BEGIN
-extern uint8_t sguan_printfbuff[64];                // 接收数据缓存区
-
 void printf_tx_init(Printf *printf);
 void printf_tx_loop(Printf *printf);
 void printf_rx_init(void);

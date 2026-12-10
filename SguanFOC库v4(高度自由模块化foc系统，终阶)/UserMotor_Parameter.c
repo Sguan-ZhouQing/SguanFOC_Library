@@ -44,8 +44,8 @@ void parameter_control_settings_m1(SguanFoc *zone){
     zone->motorstatus.params.temp_driver_min = -8.8f;
     zone->motorstatus.params.temp_pcb_max = 8.8f;
     zone->motorstatus.params.temp_pcb_min = -8.8f;
-    zone->motorstatus.params.is_tick_count = 5e3;
-    zone->motorstatus.params.fault_tick_count = 5e3;
+    zone->motorstatus.params.is_tick_ms = 5e3;
+    zone->motorstatus.params.fault_tick_ms = 5e3;
 
     // ③.transfer传函模块
     zone->transfer.lpf1_ch[LPF_D]->params.t = PMSM_RUN_T;
@@ -166,7 +166,7 @@ void parameter_control_settings_m1(SguanFoc *zone){
     
     // ④.foc控制核心
     zone->foc.target_speed = 0.0f;
-    zone->foc.target_pos = 0.0f;
+    zone->foc.target_position = 0.0f;
     zone->foc.target_id = 0.0f;
     zone->foc.target_iq = 0.0f;
     zone->foc.target_ud = 0.0f;
