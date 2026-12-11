@@ -28,22 +28,21 @@
 
 // =================================================|==============================
 // 1.用户驱动层的自定义硬件宏定义
-#define DEFINE2_MC_VBUS         24.0                // (double)
-#define DEFINE2_MC_ETA          0.32                // (double)
+#define DEFINE2_MC_VBUS         24.0                // (double)电机工作电压
+#define DEFINE2_MC_ETA          0.32                // (double)母线电流计算效率
 // (分割线)-----------------------------------------|-------------------------------
-#define DEFINE2_DUTY_MAX        4249                // (uint32_t)
+#define DEFINE2_DUTY_MAX        4249                // (uint32_t)占空比最大数值
 // (分割线)-----------------------------------------|-------------------------------
-#define DEFINE2_DIR_PWM         -1                  // (int8_t)
-#define DEFINE2_DIR_CURRENT0    1                   // (int8_t)
-#define DEFINE2_DIR_CURRENT1    1                   // (int8_t)
-#define DEFINE2_DIR_CURRENT2    1                   // (int8_t)
+#define DEFINE2_DIR_PWM         -1                  // (int8_t)PWM的正负方向
+#define DEFINE2_DIR_CURRENT0    1                   // (int8_t)电流采样方向
+#define DEFINE2_DIR_CURRENT1    1                   // (int8_t)电流采样方向
+#define DEFINE2_DIR_CURRENT2    1                   // (int8_t)电流采样方向
 // (分割线)-----------------------------------------|-------------------------------
-#define DEFINE2_ADC_PRECISION   4096                // (uint32_t)
-#define DEFINE2_ADC_AMPLIFIER   10.0                // (double)
-#define DEFINE2_ADC_VOLTAGE     3.3                 // (double)
-#define DEFINE2_ADC_SAMPLING_RS 0.005               // (double)
+#define DEFINE2_ADC_PRECISION   4096                // (uint32_t)ADC采样精度
+#define DEFINE2_ADC_AMPLIFIER   10.0                // (double)运算放大倍速
+#define DEFINE2_ADC_VOLTAGE     3.3                 // (double)ADC采样参考电压
+#define DEFINE2_ADC_SAMPLING_RS 0.005               // (double)采样电阻大小
 // (分割线)-----------------------------------------|-------------------------------
-// 定时器中断参数设计
 #define DEFINE2_TIM_T 5e-5                           // (double)离散运算的控制周期
 
 
