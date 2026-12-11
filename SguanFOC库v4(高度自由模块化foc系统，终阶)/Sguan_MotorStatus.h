@@ -157,7 +157,8 @@ CPLUSPLUS_C_BEGIN // C和C++配置文件声明_BEGIN
 void motorstatus_ready_init(MotorStatus *motorstatus);
 void motorstatus_start_init(MotorStatus *motorstatus);
 void motorstatus_standby_init(MotorStatus *motorstatus);
-void motorstatus_loop(MotorStatus *motorstatus);
+void motorstatus_high_loop(MotorStatus *motorstatus);
+void motorstatus_low_loop(MotorStatus *motorstatus);
 CPLUSPLUS_C_END // C和C++配置文件声明_END
 
 

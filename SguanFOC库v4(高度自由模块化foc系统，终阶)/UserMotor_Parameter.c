@@ -28,8 +28,19 @@
 // ================================================================================
 // 1.电机1号的内部处理逻辑
 void parameter_control_settings_m1(SguanFoc *zone){
+    // zero.初始参数设置(后续可能会被覆盖)
+    zone->foc.target_speed = 0.0f;
+    zone->foc.target_position = 0.0f;
+    zone->foc.target_id = 0.0f;
+    zone->foc.target_iq = 0.0f;
+    zone->identify.rs = MOTOR_RS;
+    zone->identify.ld = MOTOR_LD;
+    zone->identify.lq = MOTOR_LQ;
+    zone->identify.flux = MOTOR_FLUX;
+
     // ①.method方式方法
     zone->method.sguanq_ch[SGUANQ_POS] = 100.0f;
+    zone->method.sguanq_ch[SGUANQ_RLS] = 35.0f;
     zone->method.response = 5;
 
     // ②.motorstatus电机状态
@@ -57,12 +68,16 @@ void parameter_control_settings_m1(SguanFoc *zone){
     zone->transfer.lpf1_ch[LPF_Q]->params.recalculate_total_flag = 0;
 
     zone->transfer.lpf1_ch[LPF_VBUS]->params.t = PMSM_RUN_T;
-    zone->transfer.lpf1_ch[LPF_VBUS]->params.wc = 1.0f;
+    zone->transfer.lpf1_ch[LPF_VBUS]->params.wc = 0.3f;
     zone->transfer.lpf1_ch[LPF_VBUS]->params.recalculate_total_flag = 0;
 
     zone->transfer.lpf1_ch[LPF_VEL]->params.t = PMSM_RUN_T;
     zone->transfer.lpf1_ch[LPF_VEL]->params.wc = 2000.0f;
     zone->transfer.lpf1_ch[LPF_VEL]->params.recalculate_total_flag = 0;
+
+    zone->transfer.lpf1_ch[LPF_FLUX]->params.t = PMSM_RUN_T;
+    zone->transfer.lpf1_ch[LPF_FLUX]->params.wc = 1.0f;
+    zone->transfer.lpf1_ch[LPF_FLUX]->params.recalculate_total_flag = 0;
 
     zone->transfer.pir_ch[PIR_D]->params.t = PMSM_RUN_T;
     zone->transfer.pir_ch[PIR_D]->params.kp = 0.2348906516f;
@@ -90,7 +105,7 @@ void parameter_control_settings_m1(SguanFoc *zone){
 
     zone->transfer.pid_ch[PID_VEL]->params.t = 
         zone->method.response*PMSM_RUN_T;
-    zone->transfer.pid_ch[PID_VEL]->params.kp = 0.3885f;
+    zone->transfer.pid_ch[PID_VEL]->params.kp = 0.3285f;
     zone->transfer.pid_ch[PID_VEL]->params.ki = 1.3588f;
     zone->transfer.pid_ch[PID_VEL]->params.kd = 0.0f;
     zone->transfer.pid_ch[PID_VEL]->params.wc = 10.0f;
@@ -112,37 +127,33 @@ void parameter_control_settings_m1(SguanFoc *zone){
     zone->transfer.pid_ch[PID_POS]->params.int_min = -30.0f;
     zone->transfer.pid_ch[PID_POS]->params.recalculate_total_flag = 0;
 
-    zone->transfer.pid_ch[PID_MIT]->params.t = 
+    zone->transfer.pid_ch[PID_FC]->params.t = 
         zone->method.response*PMSM_RUN_T;
-    zone->transfer.pid_ch[PID_MIT]->params.kp = 3.0f;
-    zone->transfer.pid_ch[PID_MIT]->params.ki = 0.0f;
-    zone->transfer.pid_ch[PID_MIT]->params.kd = 0.0f;
-    zone->transfer.pid_ch[PID_MIT]->params.wc = 10.0f;
-    zone->transfer.pid_ch[PID_MIT]->params.out_max = 3.2f;
-    zone->transfer.pid_ch[PID_MIT]->params.out_min = -3.2f;
-    zone->transfer.pid_ch[PID_MIT]->params.int_max = 3.2f;
-    zone->transfer.pid_ch[PID_MIT]->params.int_min = -3.2f;
-    zone->transfer.pid_ch[PID_MIT]->params.recalculate_total_flag = 0;
-
-    zone->transfer.pid_ch[PID_FLUX]->params.t = 
-        zone->method.response*PMSM_RUN_T;
-    zone->transfer.pid_ch[PID_FLUX]->params.kp = 0.5f;
-    zone->transfer.pid_ch[PID_FLUX]->params.ki = 0.0f;
-    zone->transfer.pid_ch[PID_FLUX]->params.kd = 0.0f;
-    zone->transfer.pid_ch[PID_FLUX]->params.wc = 10.0f;
-    zone->transfer.pid_ch[PID_FLUX]->params.out_max = 0.2f;
-    zone->transfer.pid_ch[PID_FLUX]->params.out_min = -0.2f;
-    zone->transfer.pid_ch[PID_FLUX]->params.int_max = 0.2f;
-    zone->transfer.pid_ch[PID_FLUX]->params.int_min = -0.2f;
-    zone->transfer.pid_ch[PID_FLUX]->params.recalculate_total_flag = 0;
+    zone->transfer.pid_ch[PID_FC]->params.kp = 3.0f;
+    zone->transfer.pid_ch[PID_FC]->params.ki = 0.0f;
+    zone->transfer.pid_ch[PID_FC]->params.kd = 0.0f;
+    zone->transfer.pid_ch[PID_FC]->params.wc = 10.0f;
+    zone->transfer.pid_ch[PID_FC]->params.out_max = 3.2f;
+    zone->transfer.pid_ch[PID_FC]->params.out_min = -3.2f;
+    zone->transfer.pid_ch[PID_FC]->params.int_max = 3.2f;
+    zone->transfer.pid_ch[PID_FC]->params.int_min = -3.2f;
+    zone->transfer.pid_ch[PID_FC]->params.recalculate_total_flag = 0;
 
     zone->transfer.pll_ch[PLL_OWN]->params.t = PMSM_RUN_T;
     zone->transfer.pll_ch[PLL_OWN]->params.wc = 1350.0f;
     zone->transfer.pll_ch[PLL_OWN]->params.is_position_mode = 0;
     zone->transfer.pll_ch[PLL_OWN]->params.recalculate_total_flag = 0;
 
+    zone->transfer.nfo_ch[NFO_OWN]->params.t = PMSM_RUN_T;
+    zone->transfer.nfo_ch[NFO_OWN]->params.rs = MOTOR_RS;
+    zone->transfer.nfo_ch[NFO_OWN]->params.ld = MOTOR_LD;
+    zone->transfer.nfo_ch[NFO_OWN]->params.lq = MOTOR_LQ;
+    zone->transfer.nfo_ch[NFO_OWN]->params.flux = MOTOR_FLUX;
+    zone->transfer.nfo_ch[NFO_OWN]->params.gain = 2250000.0f;
+    zone->transfer.nfo_ch[NFO_OWN]->params.recalculate_total_flag = 1;
+
     zone->transfer.rls_ch[RLS_OWN]->params.t = PMSM_RUN_T;
-    zone->transfer.rls_ch[RLS_OWN]->params.lambda = 0.999f;
+    zone->transfer.rls_ch[RLS_OWN]->params.lambda = 0.9999999f;
     zone->transfer.rls_ch[RLS_OWN]->params.flux = MOTOR_FLUX;
     zone->transfer.rls_ch[RLS_OWN]->params.theta0[0] = 0.18;
     zone->transfer.rls_ch[RLS_OWN]->params.theta0[1] = 4e-5f;
@@ -156,13 +167,6 @@ void parameter_control_settings_m1(SguanFoc *zone){
     zone->transfer.rls_ch[RLS_OWN]->params.p0[2][0] = 0.0f;
     zone->transfer.rls_ch[RLS_OWN]->params.p0[2][1] = 0.0f;
     zone->transfer.rls_ch[RLS_OWN]->params.p0[2][2] = 1e-9f;
-
-    zone->transfer.afo_ch[AFO_OWN]->params.t = PMSM_RUN_T;
-    zone->transfer.afo_ch[AFO_OWN]->params.wc = 200.0f;
-    zone->transfer.afo_ch[AFO_OWN]->params.rs = MOTOR_RS;
-    zone->transfer.afo_ch[AFO_OWN]->params.lq = MOTOR_LQ;
-    zone->transfer.afo_ch[AFO_OWN]->params.flux = MOTOR_FLUX;
-    zone->transfer.afo_ch[AFO_OWN]->params.recalculate_total_flag = 1;
     
     // ④.foc控制核心
     zone->foc.target_speed = 0.0f;
@@ -177,7 +181,6 @@ void parameter_control_settings_m1(SguanFoc *zone){
     zone->encoder.other_offset = 0.0f;
 
     // ⑥.current电流相关
-    zone->current.final_gain = 0.1f;
     zone->current.current_offset0 = 2024;
     zone->current.current_offset1 = 2024;
     zone->current.current_offset2 = 2024;

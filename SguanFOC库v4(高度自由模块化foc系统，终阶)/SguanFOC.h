@@ -112,6 +112,13 @@ typedef struct{
     int32_t current_offset2;                        // (电流偏置)offset偏置位
 }Current;
 
+typedef struct{
+    SguanQ rs;                                      // (电参数)相电阻
+    SguanQ ld;                                      // (电参数)D轴电感
+    SguanQ lq;                                      // (电参数)Q轴电感
+    SguanQ flux;                                    // (电参数)电机磁链
+}Identify;
+
 // =================================================|==============================
 // 3.全局结构体及函数(声明)
 typedef struct{
@@ -129,6 +136,7 @@ typedef struct{
     Foc foc;                                        // [内嵌结构]控制核心
     Encoder encoder;                                // [内嵌结构]角度相关
     Current current;                                // [内嵌结构]电流相关
+    Identify identify;                              // [内嵌结构]辨识相关
 
     void (*func_high_loop)(void);                   // [函数]高频电控核心任务
     void (*func_low_loop)(void);                    // [函数]低频状态调度任务

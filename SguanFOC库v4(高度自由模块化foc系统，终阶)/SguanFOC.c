@@ -94,6 +94,7 @@
             (p->motorstatus.counter != 1)){ \
             p->motorstatus.counter = 1; \
         } \
+        motorstatus_high_loop(&p->motorstatus); \
     } \
     static void __local_low_loop_m##n(void){ \
         SguanFoc *p = &sguanfoc[(n) -1]; \
@@ -104,7 +105,7 @@
         p->motorstatus.data.temp_pcb_real = p->foc.real_temp_pcb; \
         p->motorstatus.data.system_tick_now = driver_read_tick(); \
         main_low_value_m##n(p); \
-        motorstatus_loop(&p->motorstatus); \
+        motorstatus_low_loop(&p->motorstatus); \
     } \
     static void __local_master_loop_m##n(void){ \
         SguanFoc *p = &sguanfoc[(n) -1]; \

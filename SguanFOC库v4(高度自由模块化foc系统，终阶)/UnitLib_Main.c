@@ -146,7 +146,7 @@ void main_high_angle_m1(SguanFoc *sguan){
     input_rad -= sguan->encoder.real_offset;
 
     // 2.电机PLL模式设置
-    #if (CONFIG_MODE==MODE_POS) || (CONFIG_MODE==MODE_MIT)
+    #if (CONFIG_MODE==MODE_POS) || (CONFIG_MODE==MODE_FC)
     sguan->transfer.pll_ch[PLL_OWN]->params.is_position_mode = 1;
     #else // CONFIG_MODE
     sguan->transfer.pll_ch[PLL_OWN]->params.is_position_mode = 0;
@@ -193,48 +193,55 @@ void main_high_angle_m1(SguanFoc *sguan){
         &sguan->foc.sine, 
         &sguan->foc.cosine);
 
-    // // 7.有效磁链观测器(Flux)
-    // sguan->transfer.afo_ch[AFO_OWN]->in.ualpha = sguan->foc.ualpha;
-    // sguan->transfer.afo_ch[AFO_OWN]->in.ubeta = sguan->foc.ubeta;
-    // sguan->transfer.afo_ch[AFO_OWN]->in.ialpha = sguan->current.real_ialpha;
-    // sguan->transfer.afo_ch[AFO_OWN]->in.ibeta = sguan->current.real_ibeta;
-    // transfer_afo_loop(sguan->transfer.afo_ch[AFO_OWN]);
-    // // sguan->transfer.afo_ch[AFO_OWN]->out.sine_hat;
-    // // sguan->transfer.afo_ch[AFO_OWN]->out.cosine_hat;
-    // sguan->method.sguanq_ch[SGUANQ_FLUX] = math_sqrt(
-    //     (sguan->transfer.afo_ch[AFO_OWN]->out.sine_hat*
-    //     sguan->transfer.afo_ch[AFO_OWN]->out.sine_hat) + 
-    //     (sguan->transfer.afo_ch[AFO_OWN]->out.cosine_hat*
-    //     sguan->transfer.afo_ch[AFO_OWN]->out.cosine_hat));
+    // 7.电机参数在线辨识
+    #if CONFIG_MODE==MODE_VEL
+    if (sguan->foc.target_speed >= 30.0f){
+        // 非线性磁链观测器(Flux)
+        sguan->transfer.nfo_ch[NFO_OWN]->in.ualpha = sguan->foc.ualpha;
+        sguan->transfer.nfo_ch[NFO_OWN]->in.ubeta = sguan->foc.ubeta;
+        sguan->transfer.nfo_ch[NFO_OWN]->in.ialpha = sguan->current.real_ialpha;
+        sguan->transfer.nfo_ch[NFO_OWN]->in.ibeta = sguan->current.real_ibeta;
+        transfer_nfo_loop(sguan->transfer.nfo_ch[NFO_OWN]);
+        SguanQ flux_temp = math_sqrt(
+            (sguan->transfer.nfo_ch[NFO_OWN]->out.sine_hat*
+            sguan->transfer.nfo_ch[NFO_OWN]->out.sine_hat) + 
+            (sguan->transfer.nfo_ch[NFO_OWN]->out.cosine_hat*
+            sguan->transfer.nfo_ch[NFO_OWN]->out.cosine_hat));
+    
+        sguan->transfer.lpf1_ch[LPF_FLUX]->in.input = MOTOR_FLUX*flux_temp;
+        transfer_lpf1_loop(sguan->transfer.lpf1_ch[LPF_FLUX]);
+        sguan->identify.flux = sguan->transfer.lpf1_ch[LPF_FLUX]->out.output;
 
-    // // // 8.磁链观测跟踪(Flux)
-    // // sguan->transfer.pid_ch[PID_FLUX]->in.ref = VALUE_F_ONE;
-    // // sguan->transfer.pid_ch[PID_FLUX]->in.fbk = flux_normalization;
-    // // transfer_pid_loop(sguan->transfer.pid_ch[PID_FLUX]);
-    // // sguan->method.sguanq_ch[SGUANQ_FLUX] = 
-    // //     sguan->transfer.pid_ch[PID_FLUX]->out.output;
+        // 电机参数在线辨识flux输入更新
+        sguan->transfer.rls_ch[RLS_OWN]->params.flux = sguan->identify.flux;
 
-    // // // 9.电机参数在线辨识(Rs,Ld,Lq)
-    // // #if 0 // (测试传入准确磁链数值)
-    // // sguan->transfer.rls_ch[RLS_OWN]->params.flux = 
-    // //     sguan->method.sguanq_ch[SGUANQ_FLUX];
-    // // #endif // (测试传入准确磁链数值)
-    // // sguan->transfer.rls_ch[RLS_OWN]->in.ud = sguan->foc.ud_in;
-    // // sguan->transfer.rls_ch[RLS_OWN]->in.uq = sguan->foc.uq_in;
-    // // sguan->transfer.rls_ch[RLS_OWN]->in.id = sguan->current.real_id;
-    // // sguan->transfer.rls_ch[RLS_OWN]->in.iq = sguan->current.real_iq;
-    // // sguan->transfer.rls_ch[RLS_OWN]->in.we = sguan->encoder.real_we;
-    // // transfer_rls_loop(sguan->transfer.rls_ch[RLS_OWN]);
-    // // sguan->method.sguanq_ch[SGUANQ_RS] = sguan->transfer.rls_ch[RLS_OWN]->out.rs;
-    // // sguan->method.sguanq_ch[SGUANQ_LD] = sguan->transfer.rls_ch[RLS_OWN]->out.ld;
-    // // sguan->method.sguanq_ch[SGUANQ_LQ] = sguan->transfer.rls_ch[RLS_OWN]->out.lq;
+        // 电机参数在线辨识(Rs,Ld,Lq)
+        sguan->transfer.rls_ch[RLS_OWN]->in.ud = sguan->foc.ud_in;
+        sguan->transfer.rls_ch[RLS_OWN]->in.uq = sguan->foc.uq_in;
+        sguan->transfer.rls_ch[RLS_OWN]->in.id = sguan->current.real_id;
+        sguan->transfer.rls_ch[RLS_OWN]->in.iq = sguan->current.real_iq;
+        sguan->transfer.rls_ch[RLS_OWN]->in.we = sguan->encoder.real_we;
+        transfer_rls_loop(sguan->transfer.rls_ch[RLS_OWN]);
+        sguan->identify.rs = sguan->transfer.rls_ch[RLS_OWN]->out.rs;
+        sguan->identify.ld = sguan->transfer.rls_ch[RLS_OWN]->out.ld;
+        sguan->identify.lq = sguan->transfer.rls_ch[RLS_OWN]->out.lq;
 
-    // // static SguanQ num = 0;
-    // // math_rad_loop(&num, 35.0f, PMSM_RUN_T);
-    // // sguan->foc.target_id = math_sin(num);
+        // 正弦波电流注入的电机参数辨识
+        static SguanQ num = 0;
+        math_rad_loop(&num, sguan->method.sguanq_ch[SGUANQ_RLS], PMSM_RUN_T);
+        sguan->foc.target_id = math_sin(num);
+    
+    }
+    else{
+        sguan->identify.rs = MOTOR_RS;
+        sguan->identify.ld = MOTOR_LD;
+        sguan->identify.lq = MOTOR_LQ;
+        sguan->identify.flux = MOTOR_FLUX;
+    }
+    #endif // CONFIG_MODE
 
-    // 10.MIT模式应用层
-    #if CONFIG_MODE==MODE_MIT
+    // 8.FC模式应用层
+    #if CONFIG_MODE==MODE_FC
     #define SECTOR_ANGLE  (VALUE_F_2PI / 6.0f)      // 60° 的扇区宽度
     #define HYSTERESIS    (75.0f*VALUE_F_PI/180.0f) // 75° 的触发阈值
     static int current_sector = 0; 
@@ -270,12 +277,12 @@ void main_high_com_m1(SguanFoc *sguan){
     #endif // CONFIG_MODE
 
     // 2.阻尼环PID(串在电流环上)
-    #if CONFIG_MODE==MODE_MIT
+    #if CONFIG_MODE==MODE_FC
     if (control_count >= sguan->method.response){
-        sguan->transfer.pid_ch[PID_MIT]->in.ref = sguan->foc.target_position;
-        sguan->transfer.pid_ch[PID_MIT]->in.fbk = sguan->encoder.real_position;
-        transfer_pid_loop(sguan->transfer.pid_ch[PID_MIT]);
-        sguan->foc.target_iq = sguan->transfer.pid_ch[PID_MIT]->out.output;
+        sguan->transfer.pid_ch[PID_FC]->in.ref = sguan->foc.target_position;
+        sguan->transfer.pid_ch[PID_FC]->in.fbk = sguan->encoder.real_position;
+        transfer_pid_loop(sguan->transfer.pid_ch[PID_FC]);
+        sguan->foc.target_iq = sguan->transfer.pid_ch[PID_FC]->out.output;
         control_count = 0;
     }
     #endif // CONFIG_MODE

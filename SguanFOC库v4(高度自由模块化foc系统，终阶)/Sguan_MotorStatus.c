@@ -306,8 +306,13 @@ void motorstatus_standby_init(MotorStatus *motorstatus){
     motorstatus->run_flag = __LOCAL_RUN(MOTORSTATUS_RUN_STANDBY);
 }
 
-// (状态机主循环)
-void motorstatus_loop(MotorStatus *motorstatus){
+// (状态机high_loop循环)
+void motorstatus_high_loop(MotorStatus *motorstatus){
+    motorstatus->state = __local_get_state(motorstatus->status);
+}
+
+// (状态机low_loop循环)
+void motorstatus_low_loop(MotorStatus *motorstatus){
     uint32_t standby1_temp;
     uint32_t overcurrent_stable_temp;
     SguanQ value_temp_max;
@@ -466,7 +471,6 @@ void motorstatus_loop(MotorStatus *motorstatus){
     }
 
     // 5.state 同步、记录并执行当前状态的动作
-    motorstatus->state = __local_get_state(motorstatus->status);
     motorstatus->last = motorstatus->status;
     __local_action_loop[motorstatus->status](motorstatus->motor_id);
 }

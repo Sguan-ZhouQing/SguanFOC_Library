@@ -42,9 +42,9 @@
 #define DEFINE0_NUM0_SMC        0                   // (uint8_t)传统指数型趋近率的滑模控制
 #define DEFINE0_NUM0_DPCC       0                   // (uint8_t)增量式电流预测控制
 #define DEFINE0_NUM0_PIR        2                   // (uint8_t)比例积分谐振调节器
-#define DEFINE0_NUM0_PID        4                   // (uint8_t)传统闭环控制器
+#define DEFINE0_NUM0_PID        3                   // (uint8_t)传统闭环控制器
 #define DEFINE0_NUM0_PLL        1                   // (uint8_t)开环锁相环
-#define DEFINE0_NUM0_LPF1       4                   // (uint8_t)一阶低通滤波器
+#define DEFINE0_NUM0_LPF1       5                   // (uint8_t)一阶低通滤波器
 #define DEFINE0_NUM0_LPF2       0                   // (uint8_t)二阶低通滤波器
 #define DEFINE0_NUM0_HPF1       0                   // (uint8_t)一阶高通滤波器
 #define DEFINE0_NUM0_HPF2       0                   // (uint8_t)二阶高通滤波器
@@ -56,8 +56,8 @@
 #define DEFINE0_NUM0_DOB        0                   // (uint8_t)超螺旋滑模扰动观测器
 #define DEFINE0_NUM0_RLS        1                   // (uint8_t)电机参数在线辨识观测器
 #define DEFINE0_NUM0_SMO        0                   // (uint8_t)"无感"滑模观测器
-#define DEFINE0_NUM0_NFO        0                   // (uint8_t)"无感"非线性磁链观测器
-#define DEFINE0_NUM0_AFO        1                   // (uint8_t)"无感"有效磁链观测器
+#define DEFINE0_NUM0_NFO        1                   // (uint8_t)"无感"非线性磁链观测器
+#define DEFINE0_NUM0_AFO        0                   // (uint8_t)"无感"有效磁链观测器
 #define DEFINE0_NUM0_HFI        0                   // (uint8_t)"无感"高频正弦波注入
 #define DEFINE0_NUM0_ROLO       0                   // (uint8_t)"无感"降阶龙伯格观测器
 #define DEFINE0_NUM0_MRAS       0                   // (uint8_t)"无感"模型参考自适应观测器
@@ -67,7 +67,7 @@
 #define DEFINE0_NUM0_USER1      0                   // (uint8_t)用户自己观测器其二
 #define DEFINE0_NUM0_USER2      0                   // (uint8_t)用户自己观测器其三
 
-#define DEFINE0_NUM1_SGUANQ     5                   // (uint8_t)扩展SguanQ浮点数
+#define DEFINE0_NUM1_SGUANQ     2                   // (uint8_t)扩展SguanQ浮点数
 #define DEFINE0_NUM1_INT8       0                   // (uint8_t)扩展8位有符号数
 #define DEFINE0_NUM1_UINT8      0                   // (uint8_t)扩展8位无符号数
 #define DEFINE0_NUM1_INT16      0                   // (uint8_t)扩展16位有符号数
