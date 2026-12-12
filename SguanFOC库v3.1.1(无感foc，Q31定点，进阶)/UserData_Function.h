@@ -24,6 +24,14 @@ static inline void User_StartInit(void){
     // ..............................................................
 }
 
+static inline void User_DestartInit(void){
+    /* Your code for SguanFOC here */
+
+    // ..............................................................
+
+    // ..............................................................
+}
+
 static inline void User_Delay(uint32_t ms){
     /* Your code for SguanFOC here */
     

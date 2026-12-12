@@ -2,7 +2,7 @@
 #define __USERDATA_USERCONTROL_H
 #include "SguanFOC.h"
 /* 电机控制User用户设置·实时参数控制页面 */
-#include "Sguan_ADC.h"
+
 
 static inline void User_AO_Adjust(float AO){
 

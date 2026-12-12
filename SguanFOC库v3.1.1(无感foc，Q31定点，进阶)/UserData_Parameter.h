@@ -13,7 +13,7 @@ static inline void User_ParameterSet(void){
     Sguan.Transfer.LPF_Ltd.Wc = 0.2f;           // (float)截止频率
 
     // 3.闭环控制器PID参数
-    Sguan.Transfer.PID_D.Kp = 8.8599182/4.25f;  // (float)Kp比例项增益
+    Sguan.Transfer.PID_D.Kp = 8.8599182f/4.25f;  // (float)Kp比例项增益
     Sguan.Transfer.PID_D.Ki = 3516.8f/4.25f;    // (float)Ki积分项增益
     Sguan.Transfer.PID_D.OutMax = 290.0f;        // (float)输出上限限幅
     Sguan.Transfer.PID_D.OutMin = -290.0f;       // (float)输出下限限幅

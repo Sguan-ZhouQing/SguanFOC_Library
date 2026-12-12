@@ -129,7 +129,6 @@ static void Float_DataSwitch_Loop(SguanFOC_System_STRUCT *sguan){
 // ================================= (High) ===================================
 static void High_Current_Loop(SguanFOC_System_STRUCT *sguan){
     // 1.读取三相原始数值
-    Q31_t Ia_temp,Ib_temp;
     #if CONFIG_CUR
     // 带入电流偏置计算
     if (sguan->Motor.Current_Dir == 1){        
@@ -169,6 +168,7 @@ static void High_Current_Loop(SguanFOC_System_STRUCT *sguan){
     #endif // CONFIG_CUR
 
     // // ............................................................
+    // Q31_t Ia_temp,Ib_temp;
     // #if CONFIG_CUR
     // if (sguan->Motor.Current_Dir == 1){        
     //     Ia_temp = iqmath_current_raw_to_q31(
