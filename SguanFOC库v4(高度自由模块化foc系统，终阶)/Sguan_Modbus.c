@@ -42,7 +42,9 @@ static uint8_t __local_crc16_read(const uint8_t data[8]);
 static void __local_to_uint8_t(float data0, uint8_t data1[4]);
 static void __local_from_uint8_t(float *data0, const uint8_t data1[4]);
 static void __local_frame_build(Modbus *modbus, uint8_t code, float value);
+#if MODBUS_MODE == 0
 static void __local_frame_send(Modbus *modbus);
+#endif
 
 // ================================================================================
 // 2.内部协议帧与CRC函数
@@ -112,20 +114,20 @@ static void __local_frame_build(Modbus *modbus, uint8_t code, float value){
 }
 
 // (主站发送请求：记录起始时间，进入等待回帧状态)
+#if MODBUS_MODE == 0
 static void __local_frame_send(Modbus *modbus){
     modbus->com_tick = driver_read_tick();
     modbus->flag = 0U;
     modbus->state = __LOCAL_STATE_WAIT;
     driver_send_can(modbus->frame);
 }
+#endif
 
 // ================================================================================
 // 3.全局函数定义
 // (主站写：从 rtu_write[code] 取数据组帧发送)
 void modbus_write(Modbus *modbus, uint8_t code){
-    if (MODBUS_MODE != 0){
-        return; // 从机不发送
-    }
+    #if MODBUS_MODE == 0
     if (modbus == 0){
         return;
     }
@@ -139,13 +141,15 @@ void modbus_write(Modbus *modbus, uint8_t code){
 
     __local_frame_build(modbus, code, modbus->rtu_write[code]);
     __local_frame_send(modbus);
+    #else
+    (void)modbus;
+    (void)code;
+    #endif
 }
 
 // (主站读：数据段填0，发送后等待从机回传)
 void modbus_read(Modbus *modbus, uint8_t code){
-    if (MODBUS_MODE != 0){
-        return; // 从机不发送
-    }
+    #if MODBUS_MODE == 0
     if (modbus == 0){
         return;
     }
@@ -159,6 +163,10 @@ void modbus_read(Modbus *modbus, uint8_t code){
 
     __local_frame_build(modbus, code, 0.0f);
     __local_frame_send(modbus);
+    #else
+    (void)modbus;
+    (void)code;
+    #endif
 }
 
 // (寄存器访问)

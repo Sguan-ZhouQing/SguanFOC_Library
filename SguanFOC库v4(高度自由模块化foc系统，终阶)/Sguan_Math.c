@@ -1065,7 +1065,7 @@ static double __local_ln_d_of_m(double m){
     double term = z;
     double sum  = 0.0;
     for (int k = 0; k < 60; k++){
-        double add = term / (VALUE_F_TWO * k + 1.0);
+        double add = term / ((double)(VALUE_F_TWO * k) + 1.0);
         sum += add;
         if (__local_ln_d_abs(add) < __LOCAL_LN_D_EPS * (__local_ln_d_abs(sum) + 1.0))
             break;

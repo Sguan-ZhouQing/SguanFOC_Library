@@ -1036,7 +1036,7 @@ static void __local_ladrc2_initial(__LocalLadrc2 *ladrc){
     SguanQ b0 = ladrc->params.b0;
     SguanQ b0_abs = (b0 >= 0) ? b0 : -b0;
 
-    SguanQ mat_m[3][3] = {
+    const SguanQ mat_m[3][3] = {
         {VALUE_F_ONE+VALUE_F_HALF*h*beta1, -VALUE_F_HALF*h, 0},
         {VALUE_F_HALF*h*beta2, VALUE_F_ONE, -VALUE_F_HALF*h},
         {VALUE_F_HALF*h*beta3, 0, VALUE_F_ONE}
@@ -3413,6 +3413,7 @@ __LocalAtan *__local_atan_get(uint8_t motor){
 void transfer_init_begin(Transfer *transfer, uint8_t id){
     int ch;
 
+    (void)ch;
     if (transfer == 0){
         return;
     }
@@ -3643,6 +3644,8 @@ void transfer_init_begin(Transfer *transfer, uint8_t id){
 // (初始化函数，功能模块初始化)
 void transfer_init_end(Transfer *transfer){
     int ch;
+
+    (void)ch;
     (void)__local_transfer1_init;
     (void)__local_transfer2_init;
     (void)__local_transfer3_init;
