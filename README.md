@@ -97,7 +97,7 @@ void USART1_IRQHandler(void){                // 串口中断：JustFloat / print
 
 几个设计上的取舍，用起来能感觉到：
 
-- **少用 C 语言标准库**：内部用 `math_memset` / `math_memcpy` 这类自实现替掉 libc，不依赖堆，裸机、DSP、小容量 MCU 都塞得下。
+- **少用 C 语言标准库**：内部用 `math_memset` / `math_memcpy` 这类自实现替掉 libc，不依赖堆，裸机、DSP、小容量 MCU 都塞得下。而且这 42 个 `math_*` 函数**全部是弱定义（`__weak`）**，编译器支持时你可以整段换成硬件实现。
 - **一个实例数组管所有电机**：`sguanfoc[CONFIG_MOTOR]`，1–6 路电机各自独立的状态、参数、通信地址，互不干扰。
 - **驱动是函数指针表**：`driver_ops[n]` 里 38 个钩子（PWM 下发、ADC 读取、编码器、霍尔、温度、启停、6 个运行态回调、13 个故障回调），你实现多少就填多少。
 - **固件库向下兼容**：v3 时代的算法没有丢，它们被重新长成了一块块积木，老功能还在，新模块继续加。
@@ -177,8 +177,11 @@ void main_high_current_m1(SguanFoc *sguan){
 | **锁相与传函** | 9 | PLL（开环锁相环）/ Transfer1~5（典型一~五阶传函）/ Integrator / Derivative / Hall（三霍尔） |
 | **延时环节** | 3 | Delay1 / Delay2 / Delay3（延时 1~3 拍，做采样对齐和相位补偿用） |
 | **用户自定义** | 3 | USER0 / USER1 / USER2（照着积木模板写自己的观测器，接口不用改） |
+| **数学库（底层）** | 42 | `math_*` 全套：类型转换、三角函数、坐标变换、SVPWM / 单电阻采样、矩阵求逆……**全部 `__weak`，可被重写或换成硬件计算** |
 
-另有 `Sine / Cosine / SinCos / Tan / Atan` 等数学积木，和 `Clarke / Park / SVPWM` 一起放在 `Sguan_Math` 里，随时可用。
+前七类是算法积木（36 块可配置 + 3 个用户槽位），最后一类是垫在它们底下的数学地基（42 个函数）——不是同一类东西，放一起只是想让你一眼看全。
+
+另有 `Sine / Cosine / SinCos / Tan / Atan` 这 5 个三角函数积木（在传函模块里），它们背后调的就是 `math_sin / math_cos / math_atan`。
 
 **积木用几块就开几块。** 全在 `UnitLib_Define0.h`：
 
@@ -191,6 +194,43 @@ void main_high_current_m1(SguanFoc *sguan){
 #define DEFINE0_MOTOR_COUNT     1       // (uint8_t)1-6 的电机控制数量
 #define DEFINE0_MOTOR_MATH      0       // (uint8_t)0-3：0=float，1=double，2=Q15，3=Q31
 ```
+
+### 数学库 MATH：42 个函数全部 `__weak`，想换哪个就换哪个
+
+`Sguan_Math.c` 里的 42 个全局函数**全部用 `__LOCAL_WEAK` 修饰**。文件开头会自动探测编译器（Keil AC5 / AC6、IAR、GCC、Clang、TI、GHS、TASKING），支持就展开成 `__weak` / `__attribute__((weak))`。
+
+这意味着：**你在自己工程里写一个同名同签名的函数，链接器就自动用你的版本顶掉库里的** —— 不改库、不加宏、不打补丁。
+
+```c
+/* 你自己的工程里，同名同签名再写一遍，库里的实现就被顶掉了 */
+SguanQ math_sqrt(SguanQ x){
+    return (SguanQ)__builtin_sqrtf((float)x);   // 或者直接用 FPU 的 VSQRT / 定点开方指令
+}
+```
+
+实际能拿来干的事：
+
+- `math_sin` / `math_cos` / `math_sin_cos` → 换成 CORDIC 硬件或 DMA 查表；
+- `math_sqrt` / `math_div` → 换成 FPU、硬件除法器或快速倒数；
+- `math_clarke1` / `math_park` / `math_svpwm` → 换成 DSP 指令、SIMD 或定点汇编；
+- `math_memset` / `math_memcpy` → 换成带 Cache / 位宽优化的版本；
+- `math_atan` → 换成你惯用的分段线性近似。
+
+编译器不支持 `__weak` 时 `__LOCAL_WEAK` 自动展开为空，库照常链接；也可以自己提前 `#define __LOCAL_WEAK` 指定写法。
+
+**它到底能算什么：**
+
+| 分类 | 函数（全部 `__weak`） |
+|:---|:---|
+| 类型与基值 | `math_from_float` / `math_to_float` / `math_add` / `math_sub` / `math_mul` / `math_div` / `math_convert_base` |
+| 三角函数 | `math_sin` / `math_cos` / `math_sin_cos` / `math_tan` / `math_atan`（查表 + 插值：正弦 512 点、反正切 91 点，float / Q15 / Q31 各一套表） |
+| 常规数学 | `math_sqrt` / `math_pow` / `math_ln` / `math_log2` / `math_abs` / `math_max` / `math_min` / `math_max3` / `math_limit` / `math_sign` / `math_normalize` / `math_rad_loop` / `math_correct` |
+| 参数与单位 | `math_find_base`（2 的幂基值）/ `math_find_unit`（Hz ↔ Rad/s ↔ Rpm）/ `math_find_wo`（双线性变换预畸变） |
+| 坐标变换 | `math_clarke0` / `math_clarke1` / `math_iclarke` / `math_park` / `math_ipark` |
+| 调制与采样 | `math_spwm` / `math_svpwm` / `math_swpwm` / `math_singlers_begin` / `math_singlers_end`（SVPWM 扇区 + 单电阻采样电流重构） |
+| 内存与矩阵 | `math_memset` / `math_memcpy` / `math_strcmp` / `math_matrix3_inv` |
+
+同一套接口覆盖 `float / double / Q15 / Q31` 四种格式：`math_from_float` / `math_to_float` 负责物理量与内部量互转，定点走编译期宏切换，**业务代码一行都不用改**。
 
 ---
 
@@ -385,6 +425,7 @@ SguanFOC库v4    ->  [Apache-2.0]
 四层架构：Sguan固件库 / UnitLib应用库 / UserMotor电参库 / Zone驱动层
 36块可配置算法积木 + 3个用户自定义槽位  "像搭Simulink一样搭FOC"
 1-6路电机  4种全局数值格式(float/double/Q15/Q31)  少用C标准库
+42个math_*函数全弱定义(__weak)：三角/坐标变换/SVPWM 都能被重写成硬件实现
 每路11个loop + 3个全局loop 的状态机调度 + 13类故障码  Modbus私有协议8字节跑CAN和UART
 传函/积分/微分/延时/锁相环/霍尔  参数在线辨识  扰动观测  电流预测控制
 ═══════════════════════════════════════════════════════════════
