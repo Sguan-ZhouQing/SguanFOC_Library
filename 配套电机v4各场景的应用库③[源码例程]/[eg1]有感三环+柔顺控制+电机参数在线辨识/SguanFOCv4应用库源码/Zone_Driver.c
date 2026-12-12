@@ -28,15 +28,6 @@
 // ================================================================================
 // 1.用户驱动文件包含，如有则include驱动
 // (代码包含在此处->)
-#include "main.h"
-#include "gpio.h"
-#include "tim.h"
-#include "adc.h"
-#include "usart.h"
-#include "fdcan.h"
-#include "Bsp_Can.h"
-#include "Bsp_Vce2755.h"
-#include "Func_It.h"
 
 // ================================================================================
 // 2.电机数量裁剪(m1~m6)
