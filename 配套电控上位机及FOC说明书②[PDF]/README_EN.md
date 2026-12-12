@@ -2,7 +2,7 @@
 
 > *"Pure C. Stack the blocks. Your motor spins like silk."*
 
-[![Version](https://img.shields.io/badge/Version-v4.0.0-blue)](https://github.com/Sguan-ZhouQing/SguanFOC_Library)
+[![Version](https://img.shields.io/badge/Version-v4-blue)](https://github.com/Sguan-ZhouQing/SguanFOC_Library)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/Sguan-ZhouQing/SguanFOC_Library/blob/main/LICENSE-APACHE)
 [![Language](https://img.shields.io/badge/Language-C-00599C)](https://en.wikipedia.org/wiki/C_(programming_language))
 [![Platform](https://img.shields.io/badge/Platform-ARM%20%7C%20DSP%20%7C%20Any%20C%20MCU-orange)](https://github.com/Sguan-ZhouQing/SguanFOC_Library)
