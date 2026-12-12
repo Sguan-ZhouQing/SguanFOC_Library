@@ -83,7 +83,7 @@ void USART1_IRQHandler(void){                // 串口中断：JustFloat / print
 
 ---
 
-## 2.30 秒看懂 v4：四层架构
+## 2.三十秒看懂 v4：四层架构
 
 > *「一层管一件事。你的代码不打架。」*
 > *"One layer, one job. Your code stops fighting itself."*
