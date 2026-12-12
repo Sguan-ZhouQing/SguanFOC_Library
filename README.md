@@ -3,7 +3,7 @@
 > *「纯 C 语言。积木式搭建。你的电机丝滑运转。」*
 > *"Pure C. Stack the blocks. Your motor spins like silk."*
 
-[![Version](https://img.shields.io/badge/Version-v4.0.0-blue)](https://github.com/Sguan-ZhouQing/SguanFOC_Library)
+[![Version](https://img.shields.io/badge/Version-v4-blue)](https://github.com/Sguan-ZhouQing/SguanFOC_Library)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](LICENSE-APACHE)
 [![Language](https://img.shields.io/badge/Language-C-00599C)](https://en.wikipedia.org/wiki/C_(programming_language))
 [![Platform](https://img.shields.io/badge/Platform-ARM%20%7C%20DSP%20%7C%20任何C语言MCU-orange)](https://github.com/Sguan-ZhouQing/SguanFOC_Library)
