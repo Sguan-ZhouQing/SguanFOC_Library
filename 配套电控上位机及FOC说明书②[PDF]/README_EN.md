@@ -1,66 +1,393 @@
-# SguanFOC - High-Performance Field-Oriented Control Library ![Brushless Motor](https://cdn.jsdelivr.net/gh/Sguan-ZhouQing/SguanFOC_Library@main/%E9%85%8D%E5%A5%97QT%E4%B8%8A%E4%BD%8D%E6%9C%BA%E5%8F%8AFOC%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E2%91%A0%5BPDF%5D/Image/MOTOR.svg)
+# SguanFOC v4 - A Highly Modular FOC System ![Brushless Motor](https://fastly.jsdelivr.net/gh/Sguan-ZhouQing/SguanFOC_Library@main/%E9%85%8D%E5%A5%97%E7%94%B5%E6%8E%A7%E4%B8%8A%E4%BD%8D%E6%9C%BA%E5%8F%8AFOC%E8%AF%B4%E6%98%8E%E4%B9%A6%E2%91%A1%5BPDF%5D/Image/MOTOR.svg)
 
-> *"Pure C. A few lines of config. Your motor spins like silk."*
+> *"Pure C. Stack the blocks. Your motor spins like silk."*
 
-[![Version](https://img.shields.io/badge/Version-3.1.0-blue)](https://github.com/Sguan-ZhouQing/SguanFOC_Library)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Version](https://img.shields.io/badge/Version-v4.0.0-blue)](https://github.com/Sguan-ZhouQing/SguanFOC_Library)
+[![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/Sguan-ZhouQing/SguanFOC_Library/blob/main/LICENSE-APACHE)
 [![Language](https://img.shields.io/badge/Language-C-00599C)](https://en.wikipedia.org/wiki/C_(programming_language))
 [![Platform](https://img.shields.io/badge/Platform-ARM%20%7C%20DSP%20%7C%20Any%20C%20MCU-orange)](https://github.com/Sguan-ZhouQing/SguanFOC_Library)
-[![Full FOC](https://img.shields.io/badge/🔄_Full_FOC-Ready_to_Use-red)](https://github.com/Sguan-ZhouQing/SguanFOC_Library)
-[**English**](https://github.com/Sguan-ZhouQing/SguanFOC_Library/blob/main/%E9%85%8D%E5%A5%97QT%E4%B8%8A%E4%BD%8D%E6%9C%BA%E5%8F%8AFOC%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E2%91%A0%5BPDF%5D/README_EN.md) | [**中文**](https://github.com/Sguan-ZhouQing/SguanFOC_Library/blob/main/README.md)
+[![Motors](https://img.shields.io/badge/Motors-1--6-red)](https://github.com/Sguan-ZhouQing/SguanFOC_Library)
+[![Website](https://img.shields.io/badge/Website-sguanfoc.com-blue)](https://sguanfoc.com)
+[**English**](https://github.com/Sguan-ZhouQing/SguanFOC_Library/blob/main/%E9%85%8D%E5%A5%97%E7%94%B5%E6%8E%A7%E4%B8%8A%E4%BD%8D%E6%9C%BA%E5%8F%8AFOC%E8%AF%B4%E6%98%8E%E4%B9%A6%E2%91%A1%5BPDF%5D/README_EN.md) | [**中文**](https://github.com/Sguan-ZhouQing/SguanFOC_Library/blob/main/README.md)
 
 <br>
 
-**Run a complete FOC in your MCU — from coordinate transform to SVPWM, from sensored to sensorless.**
+**Pull the motor, the algorithms, the numeric types, the communication and the driver layer apart — then let you put them back together with blocks.**
 
-<br>
+No more editing lines of constants inside the library's `.c` files: motor parameters live in `UserMotor`, hardware hooks live in `Zone`, the control chain lives in `UnitLib`, and the algorithm blocks live in `Sguan_Transfer`. You decide **how to assemble it**, never **which line to hack**.
 
-5 minutes of initialization, and you can spin a brushless motor — sensored, sensorless, Hall, your choice. From **sensored three-loop FOC** to **HFI high-frequency injection + high-speed domain sensorless observer**, covering the full speed range. Not just a "it spins" level — it's servo-grade response, industrial-grade stability.
+**Sguan firmware library → UnitLib application library → UserMotor parameter library → Zone driver layer.** Four decoupled layers. `DEFINE0_MOTOR_COUNT` decides 1 or 6 motors; `DEFINE0_MOTOR_MATH` switches between `float / double / Q15 / Q31` — one macro each.
 
-**Every control algorithm you see has been tested on real hardware.** Not a paper simulation, not a proof of concept — just C language + MCU!
+**Every block you see has a Simulink model that maps to it one-to-one.** Not a paper screenshot, not a proof of concept — just C language + MCU.
 
-![SguanFOC System Architecture Diagram](https://cdn.jsdelivr.net/gh/Sguan-ZhouQing/SguanFOC_Library@main/%E9%85%8D%E5%A5%97QT%E4%B8%8A%E4%BD%8D%E6%9C%BA%E5%8F%8AFOC%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E2%91%A0%5BPDF%5D/Image/SguanFOC_main.png)
+![SguanFOC v4 code framework](https://fastly.jsdelivr.net/gh/Sguan-ZhouQing/SguanFOC_Library@main/%E9%85%8D%E5%A5%97%E7%94%B5%E6%8E%A7%E4%B8%8A%E4%BD%8D%E6%9C%BA%E5%8F%8AFOC%E8%AF%B4%E6%98%8E%E4%B9%A6%E2%91%A1%5BPDF%5D/Image/SguanFOCv4_Framework.svg)
 
 <p align="center"><sub>
-  ▲ [Code Framework Legend -> SguanFOC Library File Inclusion Relationships]
+  ▲ [v4 code framework] the four layers and their file-inclusion relationships — who owns the algorithms, who owns the assembly, who owns the motor, who owns the MCU (plus the v4 coding conventions)
   👉 <a href="https://www.bilibili.com/video/BV13e9gBEEce?vd_source=7aed43223d7aff10698a55de16717980">Watch the latest SguanFOC porting video (Bilibili)</a>
 </sub></p>
 
-> 📣 **Open-sourced under the MIT license.** Free for personal and commercial use, no authorization required. Cross-platform universal... ARM, DSP, any C-language MCU can use it!
+> 📣 **v4 and its Simulink models are open-sourced under Apache-2.0; the v3 series stays MIT.** Free for personal and commercial use, no authorization required. Cross-platform universal... ARM, DSP, any C-language MCU can use it!
+
+---
 
 ## 1. Simple Start 🚀
 
-> *"Include the header. Implement the hooks. Motor closes loop."*
+> *"Include the header. Three loops. Motor closes loop."*
 
 ```c
 #include "SguanFOC.h"
 
-int main(void) {
-    MCU_Init();                      // Your MCU platform + peripheral init
-    while(1) {
-        SguanFOC_main_Loop();        // ① Initialization + serial data Tx/Rx
+int main(void){
+    MCU_Init();                              // ① Your MCU platform + peripheral init: TIM / ADC / CAN / UART
+    while(1){
+        sguanfoc_master_loop();              // ② Init + communication transmit (Modbus private protocol / JustFloat)
+        for(uint8_t i = 0; i < CONFIG_MOTOR; i++){
+            sguanfoc[i].func_master_loop();  // ③ Init sequence + state machine advance (main-loop task)
+        }
     }
 }
 
-void TIM1_IRQHandler(void) {
-    SguanFOC_High_Loop();            // ② High-frequency task: current loop, angle calculation, PWM generation
-    // Your other high-priority interrupt tasks
+void TIM1_IRQHandler(void){                  // PWM period interrupt: high frequency
+    for(uint8_t i = 0; i < CONFIG_MOTOR; i++){
+        sguanfoc[i].func_high_loop();        // ④ Current loop, angle calculation, SVPWM, fault detection
+    }
 }
 
-void TIM2_IRQHandler(void) {
-    SguanFOC_Low_Loop();             // ③ Low-frequency task: state machine switching, fault protection
-    // Your other low-priority interrupt tasks
+void TIM2_IRQHandler(void){                  // 1 ms scheduling interrupt: low frequency
+    for(uint8_t i = 0; i < CONFIG_MOTOR; i++){
+        sguanfoc[i].func_low_loop();         // ⑤ State machine transitions, fault protection, temperature monitoring
+    }
 }
 
-void USART1_IRQHandler(void) {
-    SguanFOC_Printf_Loop(Sguan_PrintfBuff, Size); // ④ Serial debugging: receive parsing
-    // Your other serial interrupt tasks
+void CAN1_RX0_IRQHandler(void){              // CAN interrupt: Modbus private protocol, 8 bytes per frame
+    sguanfoc_modbus_loop(can_rx_data);
 }
 
-// ⑤ User-defined: Fill in motor control mode and operation parameters in UserData_*.h files in order
+void USART1_IRQHandler(void){                // Serial interrupt: JustFloat / printf debugging
+    sguanfoc_printf_loop(uart_rx_buff, uart_rx_len);
+}
 ```
 
-## 2. Star Trends (^^)
+**Five steps to get running:**
+
+| Step | Where | What |
+|:----:|:------|:-----|
+| **1** | the whole `SguanFOC库v4(...)` folder | Add all 34 files to your project; a single `#include "SguanFOC.h"` |
+| **2** | `UnitLib_Define0.h` | Change each block count from `0` to `N` (leave `0` and it costs nothing); set motor count and numeric format |
+| **3** | `UserMotor_Define1.h` | Fill in `Rs / Ld / Lq / flux / pole pairs`; a new motor only touches this file |
+| **4** | `Zone_Driver.c` | Implement the `driver_ops[]` table: PWM output, ADC reads, encoder/Hall, temperatures, CAN/UART, tick |
+| **5** | `UnitLib_Main.c` | Wire the blocks inside `main_high_* / main_low_value_* / main_master_*` — exactly like dragging lines in Simulink |
+
+---
+
+## 2. Understand v4 in 30 Seconds: The Four Layers
+
+> *"One layer, one job. Your code stops fighting itself."*
+
+| Layer | Prefix | Owns | Do you touch it? |
+|:---|:-----|:-------|:---------|
+| **① Sguan firmware library** | `Sguan_*` | The blocks themselves: transfer functions, controllers, observers, filters, SVPWM, Modbus, state machine, math library | Barely — you just upgrade |
+| **② UnitLib application library** | `UnitLib_*` | How the blocks are configured and wired, and which ones are used — one independent logic per scenario | **This is where you work** |
+| **③ UserMotor parameter library** | `UserMotor_*` | Which motor: Rs, Ld, Lq, flux, pole pairs, controller gains | Change motor → change here |
+| **④ Zone user driver layer** | `Zone_*` | Which MCU: PWM, ADC, encoder, Hall, temperature, CAN/UART | Change board → change here |
+
+A few deliberate trade-offs you will notice in use:
+
+- **Minimal C standard library** — `math_memset` / `math_memcpy` and friends replace libc, nothing touches the heap. Bare-metal, DSP and small-flash MCUs all fit.
+- **One instance array for all motors** — `sguanfoc[CONFIG_MOTOR]`: 1–6 motors, each with its own state, parameters and communication address, fully independent.
+- **Drivers are function-pointer tables** — 38 hooks in `driver_ops[n]` (PWM output, ADC reads, encoder, Hall, temperatures, start/stop, 6 runtime-state callbacks, 13 fault callbacks). Fill in as many as you need.
+- **The firmware library stays backward compatible** — nothing from the v3 era was thrown away; it was re-grown into blocks, and new modules keep being added.
+
+---
+
+## 3. Build FOC the Way You Build Simulink
+
+> *"One block. One loop. One input/output pair."*
+
+The whole framework reduces to one sentence: **every algorithm block is "a struct + a `transfer_xxx_loop()` + an `in.input` / `out.output` pair"**. So wiring is assignment, and cascading is sequential calls.
+
+```c
+/* UnitLib_Main.c — your control chain lives here (excerpt from the bundled example library eg1) */
+void main_high_current_m1(SguanFoc *sguan){
+    /* ① Clarke / Park transform to the DQ frame */
+    math_clarke1(&sguan->current.real_ialpha, &sguan->current.real_ibeta,
+                 sguan->current.real_ia, sguan->current.real_ib, sguan->current.real_ic);
+    math_park(&sguan->current.real_id, &sguan->current.real_iq,
+              sguan->current.real_ialpha, sguan->current.real_ibeta,
+              sguan->foc.sine, sguan->foc.cosine);
+
+    /* ② Current low-pass: one LPF block — feed the input, run one step, take the output */
+    sguan->transfer.lpf1_ch[LPF_D]->in.input = sguan->current.real_id;
+    sguan->transfer.lpf1_ch[LPF_Q]->in.input = sguan->current.real_iq;
+    transfer_lpf1_loop(sguan->transfer.lpf1_ch[LPF_D]);
+    transfer_lpf1_loop(sguan->transfer.lpf1_ch[LPF_Q]);
+    sguan->current.real_id = sguan->transfer.lpf1_ch[LPF_D]->out.output;
+    sguan->current.real_iq = sguan->transfer.lpf1_ch[LPF_Q]->out.output;
+}
+```
+
+Blocks map one-to-one onto the simulation models, and the parameter conventions are shared (the `kp / ki / wc / gain` values in a model's `InitFcn` are the very same values in the C-side parameter tables):
+
+| Simulink model | C block | Call |
+|:---|:---|:---|
+| `Pid.slx` | Classic closed-loop controller (with derivative filtering) | `transfer_pid_loop()` |
+| `Pir.slx` | Proportional-integral-resonant regulator | `transfer_pir_loop()` |
+| `Ladrc1.slx` / `Ladrc2.slx` | First- / second-order linear ADRC | `transfer_ladrc1_loop()` / `transfer_ladrc2_loop()` |
+| `Smc.slx` | Exponential-reaching-law sliding mode control | `transfer_smc_loop()` |
+| `Dpcc.slx` | Incremental current predictive control | `transfer_dpcc_loop()` |
+| `Lpf1.slx` / `Lpf2.slx` | First- / second-order low-pass | `transfer_lpf1_loop()` / `transfer_lpf2_loop()` |
+| `Tpnf.slx` | Three-parameter notch (this is what splits HFI fundamental vs. high frequency) | `transfer_tpnf_loop()` |
+| `Smo.slx` | Stationary-frame sliding mode observer + PLL | `transfer_smo_loop()` |
+| `Hfi.slx` | High-frequency sine injection + demodulation | `transfer_hfi_loop()` |
+| `Rls.slx` | Online motor parameter identification | `transfer_rls_loop()` |
+| `Ekf.slx` | Extended Kalman filter | `transfer_ekf_loop()` |
+
+![Simulink Pid model](https://fastly.jsdelivr.net/gh/Sguan-ZhouQing/SguanFOC_Library@main/%E9%85%8D%E5%A5%97Simulink%E6%A8%A1%E5%9E%8B%E5%BC%80%E6%BA%90%E2%91%A0%5B%E7%AE%97%E6%B3%95%E5%8E%9F%E7%90%86%E5%9B%BE%5D/Pid.png)
+
+<p align="center"><sub>▲ Pid.slx: positional PID with derivative filtering — the kp / ki / kd / wc in InitFcn are the same numbers in the C-side parameter table</sub></p>
+
+![Simulink Smo model](https://fastly.jsdelivr.net/gh/Sguan-ZhouQing/SguanFOC_Library@main/%E9%85%8D%E5%A5%97Simulink%E6%A8%A1%E5%9E%8B%E5%BC%80%E6%BA%90%E2%91%A0%5B%E7%AE%97%E6%B3%95%E5%8E%9F%E7%90%86%E5%9B%BE%5D/Smo.png)
+
+<p align="center"><sub>▲ Smo.slx: stationary-frame sliding mode observer + quadrature PLL — back-EMF estimation, limiting and PLL gains are all visible</sub></p>
+
+![Simulink Hfi model](https://fastly.jsdelivr.net/gh/Sguan-ZhouQing/SguanFOC_Library@main/%E9%85%8D%E5%A5%97Simulink%E6%A8%A1%E5%9E%8B%E5%BC%80%E6%BA%90%E2%91%A0%5B%E7%AE%97%E6%B3%95%E5%8E%9F%E7%90%86%E5%9B%BE%5D/Hfi.png)
+
+<p align="center"><sub>▲ Hfi.slx: Q-axis high-frequency extraction → PLL angle solving → DQ fundamental separation; the narrow band-pass and the three-parameter notch are both stock blocks</sub></p>
+
+> 🔍 **Scope, stated plainly**: every controller, observer, filter, PLL and transfer-function block has a matching Simulink model and every one of them passed simulation (delay, integrator and derivative are basic blocks used directly); among them the current loop, speed loop, position loop, SMO / HFI sensorless, LADRC, SMC and RLS identification chains have been run on real hardware.
+
+---
+
+## 4. The Block Catalog
+
+> *"36 blocks. Three slots. The rest is yours."*
+
+| Category | Count | Blocks |
+|:---|:--:|:---|
+| **Controllers** | 6 | PID / PIR / LADRC1 (first-order ADRC) / LADRC2 (second-order ADRC) / SMC (exponential reaching law) / DPCC (incremental current predictive) |
+| **Sensorless observers** | 7 | SMO (sliding mode) / NFO (nonlinear flux) / AFO (active flux) / HFI (high-frequency sine injection) / ROLO (reduced-order Luenberger) / MRAS (model reference adaptive) / EKF (extended Kalman) |
+| **Identification & disturbance** | 2 | RLS (online parameter identification) / DOB (super-twisting sliding mode disturbance observer) |
+| **Filters** | 9 | LPF1 / LPF2 / HPF1 / HPF2 / BPF1 / BPF2 / SOGI / NF (notch) / TPNF (three-parameter notch) |
+| **PLL & transfer functions** | 9 | PLL (open-loop phase-locked loop) / Transfer1~5 (typical 1st–5th order transfer functions) / Integrator / Derivative / Hall (three-Hall processing) |
+| **Delay blocks** | 3 | Delay1 / Delay2 / Delay3 (1–3 sample delays, for sampling alignment and phase compensation) |
+| **Your own** | 3 | USER0 / USER1 / USER2 (write your own observer against the block template — the interface never changes) |
+
+There are also `Sine / Cosine / SinCos / Tan / Atan` math blocks, plus `Clarke / Park / SVPWM`, all in `Sguan_Math`.
+
+**You pay only for the blocks you instantiate.** All in `UnitLib_Define0.h`:
+
+```c
+#define DEFINE0_NUM0_LPF1       2       // (uint8_t) First-order low-pass: 2 blocks
+#define DEFINE0_NUM0_PID        3       // (uint8_t) Classic closed-loop controller: 3 blocks
+#define DEFINE0_NUM0_SMO        1       // (uint8_t) Sensorless sliding mode observer: 1 block
+#define DEFINE0_NUM0_EKF        0       // (uint8_t) Sensorless extended Kalman: unused, keep 0
+
+#define DEFINE0_MOTOR_COUNT     1       // (uint8_t) 1-6 motors to control
+#define DEFINE0_MOTOR_MATH      0       // (uint8_t) 0-3: 0=float, 1=double, 2=Q15, 3=Q31
+```
+
+---
+
+## 5. State Machine Management
+
+> *"Every state has an entry, an event, and an error code. No more guessing."*
+
+![SguanFOC v4 state machine](https://fastly.jsdelivr.net/gh/Sguan-ZhouQing/SguanFOC_Library@main/%E9%85%8D%E5%A5%97%E7%94%B5%E6%8E%A7%E4%B8%8A%E4%BD%8D%E6%9C%BA%E5%8F%8AFOC%E8%AF%B4%E6%98%8E%E4%B9%A6%E2%91%A1%5BPDF%5D/Image/SguanFOCv4_StateMachine.svg)
+
+<p align="center"><sub>▲ v4 state machine: standby → ready → start → com, with 13 fault states able to interrupt at any time (the parentheses mark the loop that triggers each step)</sub></p>
+
+**Four groups:**
+
+| Group | States | What happens |
+|:---|:---|:---|
+| **Standby** | `status_standby` | Only the standby callback runs; PWM is off |
+| **Initialization** | `status_ready_temp` → `status_ready` → `status_start0_idle` → `status_start1_vector` → `status_start2_current` → `status_start3_angle` | Clear instances, run `transfer_init`, enable vector/current/angle in order, then enable PWM |
+| **Normal run** | `status_idle` / `status_com` / `status_value_above` / `status_value_below` | Value holding and above/below-range detection with the full control chain enabled |
+| **Fault protection** | `status_overvoltage` … `status_fault2` | PWM off, error code latched, waiting for a reset event |
+
+**The permission ladder** (`state_permission0_idle` → `1_vector` → `2_current` → `3_angle` → `4_com`): each step up lets the high-frequency loop run one more section — sections **accumulate** rather than replace each other, so debug states such as "PWM on but no control" exist naturally.
+
+**11 loop functions per motor, plus 3 global loops:**
+
+| Group | Function | Runs in |
+|:---|:---|:---|
+| High frequency (5) | `main_high_idle_*` / `main_high_vector_*` / `main_high_current_*` / `main_high_angle_*` / `main_high_com_*` | PWM period interrupt |
+| Low frequency (1) | `main_low_value_*` | 1 ms scheduling interrupt; feeds the state machine (bus voltage, current, three temperatures, tick) |
+| Main loop (5) | `main_master_ready_*` / `main_master_idle_*` / `main_master_vector_*` / `main_master_current_*` / `main_master_angle_*` | `while(1)`; runs the initialization sequence |
+| Global (3) | `sguanfoc_master_loop()` / `sguanfoc_modbus_loop()` / `sguanfoc_printf_loop()` | Main loop + communication interrupts |
+
+**Error codes** (`MOTORSTATUS_ERROR_*`):
+
+| Code | State | Meaning | Code | State | Meaning |
+|:--:|:---|:---|:--:|:---|:---|
+| `0x00` | `ERROR_ZERO` | Normal | `0x07` | `overtemp_driver` | Power device over-temperature |
+| `0x01` | `overvoltage` | Over-voltage | `0x08` | `undertemp_driver` | Power device under-temperature |
+| `0x02` | `undervoltage` | Under-voltage | `0x09` | `overtemp_pcb` | Driver board over-temperature |
+| `0x03` | `overcurrent_moment` | Transient over-current | `0x0A` | `undertemp_pcb` | Driver board under-temperature |
+| `0x04` | `overcurrent_stable` | Steady-state over-current | `0x0B` | `fault0` | External fault 0 (stall / jam) |
+| `0x05` | `overtemp_motor` | Motor over-temperature | `0x0C` | `fault1` | External fault 1 (short circuit / phase loss) |
+| `0x06` | `undertemp_motor` | Motor under-temperature | `0x0D` | `fault2` | External fault 2 |
+
+The trigger and threshold of `fault0/1/2` are entirely yours: write your judgment into `motorstatus.data.fault_flag0/1/2`, and the state machine handles PWM shutdown, error-code logging and the fault callback.
+
+---
+
+## 6. The Modbus Private Protocol
+
+> *"8 bytes a frame. One CAN message. One tiny serial packet."*
+
+![SguanFOC v4 Modbus private protocol](https://fastly.jsdelivr.net/gh/Sguan-ZhouQing/SguanFOC_Library@main/%E9%85%8D%E5%A5%97%E7%94%B5%E6%8E%A7%E4%B8%8A%E4%BD%8D%E6%9C%BA%E5%8F%8AFOC%E8%AF%B4%E6%98%8E%E4%B9%A6%E2%91%A1%5BPDF%5D/Image/SguanFOCv4_Modbus.svg)
+
+<p align="center"><sub>▲ Top: host-request / slave-reply frame layout. Bottom: how function codes map onto register regions (write region + read region)</sub></p>
+
+**Frame layout (fixed 8 bytes):**
+
+| Byte | `[0]` | `[1]` | `[2]~[5]` | `[6]~[7]` |
+|:---|:---|:---|:---|:---|
+| Content | Slave ID | Function code | Data: float32, **LSB first** | CRC16, **LSB first** |
+
+- **CRC16/Modbus**: `poly = 0xA001`, `init = 0xFFFF`, computed over the first 6 bytes only.
+- **One frame fits exactly one CAN message** (8-byte payload) and also runs over UART; `MODBUS_MODE` selects the role: `0` = master, `1` = slave.
+- **The function code *is* the register index** — the first half is written, the second half is read. The register table lives in `UnitLib_UserRTU.h` and you add or remove entries freely.
+
+**Default register table:**
+
+| Code | Write region (master → slave) | Code | Read region (slave → master) |
+|:---|:---|:---|:---|
+| `0x00` | `write_ready` ready command | `0x09` | `read_speed` actual mechanical speed |
+| `0x01` | `write_start` start command | `0x0A` | `read_position` actual mechanical position |
+| `0x02` | `write_standby` standby command | `0x0B` | `read_id` actual D-axis current |
+| `0x03` | `write_speed` target mechanical speed | `0x0C` | `read_iq` actual Q-axis current |
+| `0x04` | `write_position` target mechanical position | `0x0D` | `read_ud` actual D-axis voltage |
+| `0x05` | `write_id` target D-axis current | `0x0E` | `read_uq` actual Q-axis voltage |
+| `0x06` | `write_iq` target Q-axis current | `0x0F` | `read_status` state machine status |
+| `0x07` | `write_ud` target D-axis voltage | `0x10` | `read_vbus` bus voltage |
+| `0x08` | `write_uq` target Q-axis voltage | `0x11` | `read_ibus` bus current |
+| | | `0x12` | `read_temp` temperature |
+
+**A worked example** (slave address `0x0A`, function code `0x03`, speed 3.928 rad/s):
+
+```
+Master → 0A 03 5A 64 7B 40 34 B6      // address + function code + float(3.928) + CRC16
+Slave  → 0A 03 5A 64 7B 40 34 B6      // write hit: the frame is echoed back byte-for-byte
+```
+
+Writes are confirmed by byte-for-byte echo, reads are packed and returned by the slave — no handshake, no retry. The master proves success by comparing the reply, and `modbus->flag` carries the result.
+
+---
+
+## 7. 📁 Repository Structure
+
+```
+SguanFOC库v4(高度自由模块化foc系统，终阶)/
+│
+├── ① Sguan firmware library ─── the algorithms themselves (backward compatible, features only grow)
+│   ├── SguanFOC.c/h                # Core framework, instance array, three loop entry points
+│   ├── Sguan_Config.h              # Turns UnitLib macros into firmware-library configuration
+│   ├── Sguan_Value.h               # Global constants, base values, macro definitions
+│   ├── Sguan_Math.c/h              # Math + Clarke/Park/SVPWM
+│   ├── Sguan_Method.c/h            # Methods: numeric-type extension and wrappers
+│   ├── Sguan_Transfer.c/h          # Transfer module: the body of all 36 blocks (largest file)
+│   ├── Sguan_Modbus.c/h            # 8-byte private protocol, CRC16, master/slave
+│   ├── Sguan_MotorStatus.c/h       # State machine: the 11-loop scheduler per motor
+│   └── Sguan_Printf.c/h            # JustFloat waveform + printf redirection
+│
+├── ② UnitLib application library ─ how blocks are wired and which ones (one set per scenario)
+│   ├── UnitLib_Define0.h           # Block counts, motor count, numeric format, fixed-point bases
+│   ├── UnitLib_Design.h            # Block indices for this scenario (LPF_D / PLL_OWN ...)
+│   ├── UnitLib_Main.c/h            # ★ Your control chain is assembled here
+│   ├── UnitLib_UserControl.c/h     # User commands: mode switching, target value download
+│   ├── UnitLib_UserObservator.c/h  # User observers: plug in your own sensorless algorithm
+│   ├── UnitLib_UserRTU.c/h         # Register table: write region + read region
+│   └── UnitLib_Patch.c/h           # Transfer-function patches: temporary fixes / overrides
+│
+├── ③ UserMotor parameter library ─ which motor (several motors per application library)
+│   ├── UserMotor_Define1.h         # Rs / Ld / Lq / flux / pole pairs / direction
+│   └── UserMotor_Parameter.c/h     # Motor parameters + controller parameter tables (parameter_control_settings_*)
+│
+└── ④ Zone user driver layer ───── which MCU (no version churn)
+    ├── Zone_Define2.h              # Hardware macros: bus voltage, ETA, ADC precision/gain, shunt, directions
+    └── Zone_Driver.c/h             # driver_ops[] capability table + CAN/UART/tick transmit & receive
+```
+
+**34 files, four layers, one responsibility each.** Change motor without touching drivers, change board without touching algorithms, change algorithms without touching motor parameters.
+
+---
+
+## 8. Bundled Resources
+
+> *"Models. Host software. Examples. Everything you want to steal."*
+
+### ① Simulink Model Open Source [Algorithm Diagrams]
+
+**31 `.slx` models + 31 matching diagrams**, covering controllers, observers, filters, PLL and transfer-function blocks: `Pid / Pir / Ladrc1 / Ladrc2 / Smc / Dpcc / Lpf1 / Lpf2 / Hpf1 / Hpf2 / Bpf1 / Bpf2 / Sogi / Nf / Tpnf / Pll / Dob / Rls / Smo / Nfo / Afo / Hfi / Rolo / Mras / Ekf / Hall / Transfer1~5`.
+
+Every model carries its parameter derivation in `InitFcn` (e.g. `kp = sqrt(2)*wc`) — the same convention as the C-side parameter tables, so a tuned simulation transfers straight into firmware. **Apache-2.0 licensed.**
+
+### ② Electronic-Control Host Software & FOC Manual
+
+- **Sguan host software**: speaks the 8-byte Modbus private protocol for live waveforms and target downloads (current version; it will be revised, the released build is authoritative).
+- **`Sguan使用说明书.pdf`**: API and tuning manual, located in this same folder (currently the v3.1.0 edition; the v4 manual is being written).
+- **15 offline web tools** (double-click, no internet needed): FOC PI calculator, single-shunt SVPWM visualizer, PFC power-factor correction, complex-domain DFT, IQmath fixed-point / Q31 per-unit conversion, motor DQ inductance calculator, FOC formula cheat sheet, S-curve planning, bilinear-transform pre-warping, matrix×vector solver, GM6020 CAN command calculator, float-to-uint8_t packer and more.
+- **VSCode build configurator**: converts a `Makefile` into a VSCode project in one click.
+
+### ③ Application Libraries for Common v4 Scenarios [Source Examples]
+
+- **`[eg1] Sensored three-loop + compliance control + online parameter identification`**: a complete application library; compile it and read `UnitLib_Main.c` to see how the three loops are wired.
+- **`[eg2] To be developed — contributions welcome`**: turn your own scenario into an application library and send it in.
+
+### ④ Official Website [sguanfoc.com](https://sguanfoc.com)
+
+Online toolbox, version downloads and documentation: **[https://sguanfoc.com](https://sguanfoc.com)** | [Toolbox](https://sguanfoc.com/tools.html) | [Downloads](https://sguanfoc.com/download.html) | [Library](https://sguanfoc.com/library.html)
+
+---
+
+## 9. 📋 Version Roadmap
+
+```
+SguanFOC Library Evolution
+═══════════════════════════════════════════════════════════════
+
+SguanFOC Library v3.0.0 ->  [MIT]
+Positioning: Sensored FOC motor control algorithm library, floating-point operations
+Motor state machine, optimized math, Justfloat serial protocol
+PLL phase-locked loop speed tracking, PID closed-loop, IMC internal-model concept
+LADRC linear active disturbance rejection, MTPA maximum torque per ampere, feedforward decoupling
+Butterworth filter, printf redirection, user interface provided
+
+SguanFOC Library v3.0.1 ->  [MIT]
+Positioning: Sensored FOC motor control algorithm library, Q31 fixed-point operations
+Built on v3.0.0, with STA super-twisting sliding mode for MCUs without an FPU
+
+SguanFOC Library v3.1.0 ->  [MIT]
+Positioning: Sensorless FOC motor control algorithm library, floating-point operations
+HFI high-frequency sine injection and rotor position estimation, harmonic suppression
+SMO stationary-frame sliding mode observer, NLFO nonlinear flux observer, AFO active flux
+DOB super-twisting disturbance observer, field weakening, anti-cogging
+Angle phase-delay compensation, dead-time compensation, NSD polarity detection, parameter identification
+SPWM with third harmonic injection, SMC/STA/LADRC/PID, PLL, MTPA, three second-order filters
+
+SguanFOC Library v3.1.1 ->  [MIT]
+Positioning: Sensorless FOC motor control algorithm library, Q31 fixed-point operations
+Fixed-point port of v3.1.0 for MCUs without an FPU or with tight compute budgets
+
+SguanFOC Library v4    ->  [Apache-2.0]
+Positioning: Highly modular FOC system (final stage)
+Four layers: Sguan firmware library / UnitLib application library / UserMotor parameter library / Zone driver layer
+36 configurable algorithm blocks + 3 user slots  "Build FOC the way you build Simulink"
+1-6 motors  4 global numeric formats (float/double/Q15/Q31)  minimal C standard library
+11-loop-per-motor + 3 global loops state machine, 13 fault codes  Modbus private protocol, 8 bytes over CAN and UART
+Transfer function / integrator / derivative / delay / PLL / Hall  online parameter identification
+disturbance observation  current predictive control
+═══════════════════════════════════════════════════════════════
+```
+
+> 🕰️ **Sources for v3.0.0 ~ v3.1.1 remain in their repository folders.** If you need an older version (or your MCU is not ready for v4 yet), just open the corresponding folder. v4 is the current mainline.
+
+---
+
+## 10. Star Trends (^^)
 
 > *"Hit the star. Bookmark it. Your peers are already using it."*
 
@@ -72,181 +399,39 @@ void USART1_IRQHandler(void) {
  </picture>
 </a>
 
-## 3. 📋 Version Roadmap (Library Code Functionality Showcase)
+---
 
-```
-SguanFOC Library Evolution
-═══════════════════════════════════════════════════════════════
+## 11. License
 
-SguanFOC Library v3.0.0 ->
-Positioning: Sensored FOC motor control algorithm library, floating-point operations
-Motor state machine, optimized mathematical operations, Justfloat serial protocol
-PLL phase-locked loop speed tracking, PID closed-loop control, IMC internal model concept
-LADRC linear active disturbance rejection control, MTPA maximum torque per ampere, feedforward decoupling
-Butterworth filter, printf redirection, user interface provided
+**v4 and its Simulink models** are released under **Apache-2.0**:
 
-SguanFOC Library v3.0.1 ->
-Positioning: Sensored FOC motor control algorithm library, Q31 fixed-point operations
-Motor state machine, optimized mathematical operations, Justfloat serial protocol
-PLL phase-locked loop speed tracking, PID closed-loop control, IMC internal model concept
-STA second-order sliding mode control, MTPA maximum torque per ampere, feedforward decoupling
-Butterworth filter, printf redirection, user interface provided
+- Free to **use, modify, distribute and sell commercially** — no authorization, no fees;
+- You must **retain the copyright notice and the license terms**;
+- It includes an **explicit patent grant**, which makes corporate adoption safer.
 
-SguanFOC Library v3.1.0 ->
-Positioning: Sensorless FOC motor control algorithm library, floating-point operations
-Motor state machine, optimized mathematical operations, Justfloat serial protocol
-HFI high-frequency sine wave injection and rotor position estimation, harmonic suppression
-SMO stationary frame sliding mode observer algorithm, SVPWM and SPWM with third harmonic injection
-NLFO nonlinear flux linkage observer, Hall mode, feedforward decoupling
-DOB super-twisting sliding mode disturbance observer, field weakening control
-Anti-cogging algorithm, angle phase delay compensation, dead-time compensation
-NSD rotor polarity identification, motor parameter identification, SMC sliding mode control
-PLL phase-locked loop speed tracking, PID closed-loop control, STA super-twisting sliding mode control
-LADRC linear active disturbance rejection control, MTPA maximum torque per ampere, FW field weakening control
-Three typical second-order filters, printf redirection, user interface provided
-═══════════════════════════════════════════════════════════════
-```
+**v3.0.0 / v3.0.1 / v3.1.0 / v3.1.1** remain under **MIT**.
 
-## 4. Sensorless Algorithm Hardware Verification Diagrams
-
-![HFI to NLFO Diagram](https://cdn.jsdelivr.net/gh/Sguan-ZhouQing/SguanFOC_Library@main/%E9%85%8D%E5%A5%97QT%E4%B8%8A%E4%BD%8D%E6%9C%BA%E5%8F%8AFOC%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E2%91%A0%5BPDF%5D/Image/HFI_to_NLFO.jpg)
-
-```
-* The above shows HFI high-frequency sine wave injection switching to SMO sliding mode observer
-* The above shows HFI high-frequency sine wave injection switching to NLFO nonlinear flux linkage observer
-* (Illustrations are from simple parameter tuning verification; deeper debugging yields better results)
-* (Other SguanFOC functions are normal; parameter identification and polarity identification have defects to be fixed in future projects)
-```
-
-![HFI to SMO Diagram](https://cdn.jsdelivr.net/gh/Sguan-ZhouQing/SguanFOC_Library@main/%E9%85%8D%E5%A5%97QT%E4%B8%8A%E4%BD%8D%E6%9C%BA%E5%8F%8AFOC%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E2%91%A0%5BPDF%5D/Image/HFI_to_SMO.jpg)
+> 📄 See [LICENSE-APACHE](https://github.com/Sguan-ZhouQing/SguanFOC_Library/blob/main/LICENSE-APACHE) and [LICENSE-MIT](https://github.com/Sguan-ZhouQing/SguanFOC_Library/blob/main/LICENSE-MIT)
 
 ---
 
-## 5. Control Mode Overview
+## 12. Connect with the Source Code Author
 
-> *"One macro. Switch modes. Motor adapts to any scenario."*
-
-- 🎯 **19 Control Modes**: Open-loop → Sensored → Sensorless → Full-speed fusion
-- 🎛️ **4 Control Algorithms**: PID / LADRC / SMC / STA
-- 🔬 **3 Sensorless Observers**: HFI / SMO / NLFO
-- ⚡ **10+ Advanced Features**: MTPA / Field Weakening / Harmonic Suppression / Parameter Identification / Dead-time Compensation...
-
-| Index | Mode | Description | Positioning Method | Application Scenario |
-|:----:|:-----|:-----|:---------|:---------|
-| **0** | `MODE_VF_OPENLOOP` | V/F open-loop | Sensorless | Open-loop forced start, motor preliminary test |
-| **1** | `MODE_IF_OPENLOOP` | I/F open-loop | Sensorless | Open-loop forced start, current limiting protection |
-| **2** | `MODE_Voltag_OPEN` | Voltage open-loop | Encoder | Voltage mode debugging |
-| **3** | `MODE_Current_SINGLE` | Single current loop | Encoder | Torque control mode |
-| **4** | `MODE_VelCur_DOUBLE` | Velocity-current cascade loop | Encoder | General speed control |
-| **5** | `MODE_PosVelCur_THREE` | Position-velocity-current three loops | Encoder | Servo positioning, precision control |
-| **6** | `MODE_Sensor_Hall` | Sensored Hall speed loop | Hall sensor | Low-cost speed control |
-| **7** | `MODE_Sensorless_HFI` | High-frequency injection speed loop | Sensorless (HFI) | Zero/low speed operation |
-| **8** | `MODE_Sensorless_SMO` | Sliding mode observer speed loop | Sensorless (SMO) | Medium/high speed operation |
-| **9** | `MODE_Sensorless_NLFO` | Nonlinear flux linkage speed loop | Sensorless (NLFO) | Medium/high speed operation |
-| **10** | `MODE_Sensorless_HS` | HFI+SMO combined speed loop | Sensorless (HFI+SMO) | Smooth full-speed switching |
-| **11** | `MODE_Sensorless_HN` | HFI+NLFO combined speed loop | Sensorless (HFI+NLFO) | Smooth full-speed switching |
-| **12** | `MODE_Sensorless_AS` | Hall+SMO combined speed loop | Hall + SMO | Full-speed fusion control |
-| **13** | `MODE_Sensorless_AN` | Hall+NLFO combined speed loop | Hall + NLFO | Full-speed fusion control |
-| **14** | `MODE_Debug_HFI` | HFI test speed loop | Encoder (external observation) | HFI algorithm debugging |
-| **15** | `MODE_Debug_SMO` | SMO test speed loop | Encoder (external observation) | SMO algorithm debugging |
-| **16** | `MODE_Debug_NLFO` | NLFO test speed loop | Encoder (external observation) | NLFO algorithm debugging |
-| **17** | `MODE_Debug_HS` | HFI to SMO speed loop | Encoder (fusion test) | Observer switching debugging |
-| **18** | `MODE_Debug_HN` | HFI to NLFO speed loop | Encoder (fusion test) | Observer switching debugging |
-
-Modify the macro definition in `UserData_Config.h`:
-
-```c
-// Select the mode you need (0-18)
-#define Define_Run_Mode 11   // Example: Full-speed HFI+NLFO sensorless control
-```
-
-| Your Need | Recommended Mode |
-|:---------|:---------|
-| Just got the motor, want to spin it quickly | `0` or `1` (Open-loop forced start) |
-| Winding machine torque control | `3` (Single current loop) |
-| Self-balancing vehicle, hub motor | `4` (Speed-current double loop) |
-| Gimbal, robotic arm, CNC, 3D printer | `5` (Position-velocity-current three loops) |
-| Low-cost project (using Hall sensor) | `6` (Sensored Hall) |
-| Drone, high-speed fan (sensorless) | `11` (Full-speed HFI+NLFO) |
-| Algorithm research, observer tuning | `14` - `18` (Debug modes) |
-
----
-
-## 6. Open-Source Hardware by Shangguan
-
-> *"Schematic. PCB. Your hardware runs out of the box."*
-
-![PCB Board Diagram](https://cdn.jsdelivr.net/gh/Sguan-ZhouQing/SguanFOC_Library@main/%E9%85%8D%E5%A5%97QT%E4%B8%8A%E4%BD%8D%E6%9C%BA%E5%8F%8AFOC%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E2%91%A0%5BPDF%5D/Image/PCB_CH32.jpg)
-
----
-
-## 7. 📁 Repository Structure
-
-```
-SguanFOC_Library/
-├── SguanFOC.c/h                # Core framework
-├── Sguan_math.c/h              # Mathematical operations + coordinate transforms
-├── Sguan_IQmath.c/h            # Fixed-point library
-├── Sguan_PID.c/h               # PID controller
-├── Sguan_Ladrc.c/h             # LADRC active disturbance rejection
-├── Sguan_SMC.c/h               # Sliding mode control
-├── Sguan_STA.c/h               # Super-twisting sliding mode
-├── Sguan_PLL.c/h               # Phase-locked loop
-├── Sguan_Filter.c/h            # Butterworth/Chebyshev/Bessel filters
-├── Sguan_SVPWM.c/h             # SVPWM modulation
-├── Sguan_SPWM.c/h              # SPWM + third harmonic injection
-├── Sguan_HFI.c/h               # High-frequency injection
-├── Sguan_SMO.c/h               # Sliding mode observer
-├── Sguan_NLFO.c/h              # Nonlinear flux linkage observer
-├── Sguan_NSD.c/h               # Polarity identification
-├── Sguan_DOB.c/h               # Disturbance observer
-├── Sguan_Optimize.c/h          # MTPA/Field Weakening/Dead-time/Angle compensation
-├── Sguan_Cogging.c/h           # Anti-cogging calibration
-├── Sguan_Identify.c/h          # Parameter identification
-├── Sguan_printf.c/h            # JustFloat communication
-├── Sguan_MotorStatus.c/h       # State machine
-├── Sguan_Feedforward.c/h       # Feedforward stage
-├── Sguan_Hall.c/h              # Triple Hall signal processing
-├── UserData_Config.h           # (User) configuration switches
-├── UserData_Function.h         # (User) hardware interface
-├── UserData_Motor.h            # (User) motor parameters
-├── UserData_Parameter.h        # (User) controller parameters
-├── UserData_Status.h           # (User) state machine callbacks
-└── UserData_UserControl.h      # (User) command processing
-```
-
-👉 [**Complete API Operation Documentation**](https://github.com/Sguan-ZhouQing/SguanFOC_Library/blob/main/%E9%85%8D%E5%A5%97QT%E4%B8%8A%E4%BD%8D%E6%9C%BA%E5%8F%8AFOC%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E2%91%A0%5BPDF%5D/Sguan%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf)
-
----
-
-## 8. License
-
-This project is open-sourced under the **MIT License**.
-
-You are free to **use, modify, and distribute** this codebase, **including for commercial purposes** — internal company use, customer project delivery, selling as a paid product — all without restrictions. No prior authorization required, no fees.
-
-The MIT license only requires retaining the copyright notice. It does not mandate attribution, though we welcome being informed of your use case.
-
-> 📄 See [LICENSE](LICENSE) for details
-
----
-
-## 9. Connect with the Source Code Author
-
-Xingbichen Sguan is an embedded algorithm engineer, open-source hardware enthusiast, and independent developer. Representative work: SguanFOC open-source project (GitHub FOC algorithm library). Shares motor control, embedded development, and open-source hardware technology across platforms.
+Xingbichen Sguan is an embedded algorithm engineer, open-source hardware enthusiast, and independent developer. Representative work: the SguanFOC open-source project (a GitHub FOC algorithm library). He shares motor control, embedded development and open-source hardware technology across platforms.
 
 | Platform | Account | Link |
 |---|---|---|
+| Website | SguanFOC | [https://sguanfoc.com](https://sguanfoc.com) |
 | GitHub | Sguan-ZhouQing | https://github.com/Sguan-ZhouQing |
 | Bilibili | Xingbichen Sguan | [https://space.bilibili.com/564956515](https://space.bilibili.com/564956515) |
 | TikTok | Xingbichen Sguan | TikTok ID: dy9q15ail4xc |
 | Fan Group | [Sguan(^^)] Water Friends Happy House | Group ID: 716279199 |
 | Email | Technical Communication | 3464647102@qq.com |
 
-Technical inquiries, project collaboration → Contact via platforms above or email.
+Technical inquiries, project collaboration, application-library contributions → reach out via any platform above or by email.
 
 <p align="center">
-  <b>SguanFOC - Making Motor Control Simpler</b> 🚀
+  <b>SguanFOC v4 - Making Motor Control Freer</b> 🚀
 </p>
 
 <p align="center">
