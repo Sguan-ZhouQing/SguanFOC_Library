@@ -1,4 +1,5 @@
 [工程源码及原理图]有感三环+柔顺控制+电机参数在线辨识.zip
+(STM32G474RBT6三电阻下桥臂采样，4006KV380电机，JF竞放科技硬件)
 下载地址(蓝奏云)
 https://wwbbt.lanzout.com/iJinh4jdotpa
 密码:sguan
