@@ -94,7 +94,7 @@ void USART1_IRQHandler(void){                // Serial interrupt: JustFloat / pr
 
 A few deliberate trade-offs you will notice in use:
 
-- **Minimal C standard library** — `math_memset` / `math_memcpy` and friends replace libc, nothing touches the heap. Bare-metal, DSP and small-flash MCUs all fit.
+- **Minimal C standard library** — `math_memset` / `math_memcpy` and friends replace libc, nothing touches the heap. Bare-metal, DSP and small-flash MCUs all fit. Better still, all 42 `math_*` functions are **weak (`__weak`)**: where the compiler supports it you can swap the whole math layer for hardware implementations.
 - **One instance array for all motors** — `sguanfoc[CONFIG_MOTOR]`: 1–6 motors, each with its own state, parameters and communication address, fully independent.
 - **Drivers are function-pointer tables** — 38 hooks in `driver_ops[n]` (PWM output, ADC reads, encoder, Hall, temperatures, start/stop, 6 runtime-state callbacks, 13 fault callbacks). Fill in as many as you need.
 - **The firmware library stays backward compatible** — nothing from the v3 era was thrown away; it was re-grown into blocks, and new modules keep being added.
@@ -172,8 +172,11 @@ Blocks map one-to-one onto the simulation models, and the parameter conventions 
 | **PLL & transfer functions** | 9 | PLL (open-loop phase-locked loop) / Transfer1~5 (typical 1st–5th order transfer functions) / Integrator / Derivative / Hall (three-Hall processing) |
 | **Delay blocks** | 3 | Delay1 / Delay2 / Delay3 (1–3 sample delays, for sampling alignment and phase compensation) |
 | **Your own** | 3 | USER0 / USER1 / USER2 (write your own observer against the block template — the interface never changes) |
+| **Math library (foundation)** | 42 | The full `math_*` set: type conversion, trigonometry, coordinate transforms, SVPWM / single-shunt sampling, matrix inversion... **all `__weak`, so you can override them or swap in hardware computation** |
 
-There are also `Sine / Cosine / SinCos / Tan / Atan` math blocks, plus `Clarke / Park / SVPWM`, all in `Sguan_Math`.
+The first seven rows are algorithm blocks (36 configurable blocks + 3 user slots); the last row is the mathematical foundation underneath them (42 functions) — not the same kind of thing, listed together so you can see the whole picture at a glance.
+
+There are also 5 trigonometric blocks — `Sine / Cosine / SinCos / Tan / Atan` (they live in the transfer module) — and behind them sit `math_sin / math_cos / math_atan`.
 
 **You pay only for the blocks you instantiate.** All in `UnitLib_Define0.h`:
 
@@ -186,6 +189,43 @@ There are also `Sine / Cosine / SinCos / Tan / Atan` math blocks, plus `Clarke /
 #define DEFINE0_MOTOR_COUNT     1       // (uint8_t) 1-6 motors to control
 #define DEFINE0_MOTOR_MATH      0       // (uint8_t) 0-3: 0=float, 1=double, 2=Q15, 3=Q31
 ```
+
+### The MATH library: all 42 functions are `__weak` — override any of them
+
+Every one of the 42 global functions in `Sguan_Math.c` is annotated with `__LOCAL_WEAK`. The file detects the toolchain up front (Keil AC5 / AC6, IAR, GCC, Clang, TI, GHS, TASKING) and expands it to `__weak` or `__attribute__((weak))` when supported.
+
+The consequence: **write a function with the same name and signature in your own project and the linker quietly uses yours instead of the library's** — no library edits, no extra macros, no patches.
+
+```c
+/* Define the same name with the same signature in your project and the library's version is replaced */
+SguanQ math_sqrt(SguanQ x){
+    return (SguanQ)__builtin_sqrtf((float)x);   // or the FPU's VSQRT / a fixed-point square root
+}
+```
+
+What people actually do with it:
+
+- `math_sin` / `math_cos` / `math_sin_cos` → CORDIC hardware or DMA-driven lookup tables;
+- `math_sqrt` / `math_div` → FPU, hardware divider or fast reciprocal;
+- `math_clarke1` / `math_park` / `math_svpwm` → DSP intrinsics, SIMD or fixed-point assembly;
+- `math_memset` / `math_memcpy` → cache- or bus-width-optimised versions;
+- `math_atan` → your favourite piecewise-linear approximation.
+
+If the compiler has no weak-symbol support, `__LOCAL_WEAK` expands to nothing and the library links as usual; you can also pre-define `__LOCAL_WEAK` yourself.
+
+**What it can compute:**
+
+| Category | Functions (all `__weak`) |
+|:---|:---|
+| Types & base values | `math_from_float` / `math_to_float` / `math_add` / `math_sub` / `math_mul` / `math_div` / `math_convert_base` |
+| Trigonometry | `math_sin` / `math_cos` / `math_sin_cos` / `math_tan` / `math_atan` (table + interpolation: 512-point sine, 91-point arctangent, one table set each for float / Q15 / Q31) |
+| General math | `math_sqrt` / `math_pow` / `math_ln` / `math_log2` / `math_abs` / `math_max` / `math_min` / `math_max3` / `math_limit` / `math_sign` / `math_normalize` / `math_rad_loop` / `math_correct` |
+| Parameters & units | `math_find_base` (power-of-two base) / `math_find_unit` (Hz ↔ rad/s ↔ rpm) / `math_find_wo` (bilinear pre-warping) |
+| Coordinate transforms | `math_clarke0` / `math_clarke1` / `math_iclarke` / `math_park` / `math_ipark` |
+| Modulation & sampling | `math_spwm` / `math_svpwm` / `math_swpwm` / `math_singlers_begin` / `math_singlers_end` (SVPWM sector handling + single-shunt current reconstruction) |
+| Memory & matrix | `math_memset` / `math_memcpy` / `math_strcmp` / `math_matrix3_inv` |
+
+One interface covers all four numeric formats — `float / double / Q15 / Q31`. `math_from_float` / `math_to_float` convert between physical quantities and internal values, fixed-point is selected at compile time, and **not a single line of application code changes**.
 
 ---
 
@@ -377,6 +417,7 @@ Positioning: Highly modular FOC system (final stage)
 Four layers: Sguan firmware library / UnitLib application library / UserMotor parameter library / Zone driver layer
 36 configurable algorithm blocks + 3 user slots  "Build FOC the way you build Simulink"
 1-6 motors  4 global numeric formats (float/double/Q15/Q31)  minimal C standard library
+42 weak-defined math_* functions (__weak): trig / transforms / SVPWM can be replaced by hardware
 11-loop-per-motor + 3 global loops state machine, 13 fault codes  Modbus private protocol, 8 bytes over CAN and UART
 Transfer function / integrator / derivative / delay / PLL / Hall  online parameter identification
 disturbance observation  current predictive control
