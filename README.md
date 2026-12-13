@@ -509,6 +509,7 @@ AI 可以一口气吐出成千上万行代码，像下雨一样；可雨下得�
 
 <p align="center"><sub>星必尘Sguan · 2026</sub></p>
 
+---
 
 <p align="center">
   <b>SguanFOC v4 - 让电机控制更自由</b> 🚀
