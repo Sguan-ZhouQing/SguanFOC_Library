@@ -471,6 +471,40 @@ Xingbichen Sguan is an embedded algorithm engineer, open-source hardware enthusi
 
 Technical inquiries, project collaboration, application-library contributions → reach out via any platform above or by email.
 
+Here is the English translation of the passage:
+
+---
+
+## 13. To Myself, and to Everyone!
+
+I spent over a year writing SguanFOC, mostly alone, staring at a screen.
+
+In recent years, AI has swept through like a gust of wind, making people feel a bit unsteady on their feet. It constantly whispers in your ear: you could be replaced at any moment, and the pace will always be dictated by it.
+I've had my doubts too—late at night, after shutting down the computer, I'd suddenly wonder whether the things I'm typing are still worth it.
+Eventually, I came to understand: much of this anxiety is just borrowing trouble.
+
+But one thing I've grown increasingly certain of: the cheaper code becomes, the more dangerous it gets.
+AI can spit out tens of thousands of lines of code in one breath, like rain pouring down; but the more it rains, the muddier the ground gets.
+The true value of a code library doesn't lie in how fast or how much it writes, but in whether it can be understood, taken over, and kept alive.
+Clear structure, sensible naming, simple logic—these three things determine whether it will still stand three years from now.
+Ultimately, what is truly expensive has never been writing code, but maintaining a codebase that has already spiraled out of control.
+
+That's why this library is built in four layers, each handling one thing; that's why I insist on hand-crafting the naming, comments, and structure, while delegating the repetitive, mechanical mental labor to AI.
+I want it to be both reliable and stable, and I also want my future self, years from now, to open it without having to guess.
+
+The biggest takeaway from writing it isn't actually "what an impressive thing I've built."
+It's this: the truly hard part has never been getting the features to work.
+It's making it something that, after a long time, people still want to open.
+Code will keep getting cheaper—that's probably unstoppable.
+But a codebase that has been treated with care—its order, its restraint, that little bit of patience behind every comment—these things AI cannot replace, and shouldn't.
+
+To myself, and to everyone.
+May we all not be led astray by anxiety; may the things we write still be gently opened by someone many years from now.
+
+<p align="center"><sub>星必尘Sguan · 2026</sub></p>
+
+---
+
 <p align="center">
   <b>SguanFOC v4 - Making Motor Control Freer</b> 🚀
 </p>
