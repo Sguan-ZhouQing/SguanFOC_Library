@@ -464,7 +464,24 @@ SguanFOC库v4    ->  [Apache-2.0]
 
 ---
 
-## 12.致自己，也致大家
+## 12.Connect 源代码作者
+
+星必尘Sguan 是一名嵌入式算法工程师、开源硬件爱好者、独立开发者。代表作：SguanFOC 开源项目（GitHub FOC 算法库）。全平台分享电机控制、嵌入式开发与开源硬件技术。
+
+| 平台 | 账号 | 链接 |
+|---|---|---|
+| 官网 | SguanFOC | [https://sguanfoc.com](https://sguanfoc.com) |
+| GitHub | Sguan-ZhouQing | https://github.com/Sguan-ZhouQing |
+| B 站 | 星必尘Sguan | [https://space.bilibili.com/564956515](https://space.bilibili.com/564956515) |
+| 抖音 | 星必尘Sguan | 抖音号：dy9q15ail4xc |
+| 粉丝群 | 【Sguan(^^)】水友快乐屋 | 群号：716279199 |
+| 邮箱 | 技术交流 | 3464647102@qq.com |
+
+技术咨询、项目合作、应用库投稿 → 通过以上平台或邮箱联系即可。
+
+---
+
+## 13.致自己，也致大家！
 
 SguanFOC 写了一年多，大部分时间是一个人，对着屏幕。
 
@@ -492,23 +509,6 @@ AI 可以一口气吐出成千上万行代码，像下雨一样；可雨下得�
 
 <p align="center"><sub>星必尘Sguan · 2026</sub></p>
 
----
-
-
-## 12.Connect 源代码作者
-
-星必尘Sguan 是一名嵌入式算法工程师、开源硬件爱好者、独立开发者。代表作：SguanFOC 开源项目（GitHub FOC 算法库）。全平台分享电机控制、嵌入式开发与开源硬件技术。
-
-| 平台 | 账号 | 链接 |
-|---|---|---|
-| 官网 | SguanFOC | [https://sguanfoc.com](https://sguanfoc.com) |
-| GitHub | Sguan-ZhouQing | https://github.com/Sguan-ZhouQing |
-| B 站 | 星必尘Sguan | [https://space.bilibili.com/564956515](https://space.bilibili.com/564956515) |
-| 抖音 | 星必尘Sguan | 抖音号：dy9q15ail4xc |
-| 粉丝群 | 【Sguan(^^)】水友快乐屋 | 群号：716279199 |
-| 邮箱 | 技术交流 | 3464647102@qq.com |
-
-技术咨询、项目合作、应用库投稿 → 通过以上平台或邮箱联系即可。
 
 <p align="center">
   <b>SguanFOC v4 - 让电机控制更自由</b> 🚀
