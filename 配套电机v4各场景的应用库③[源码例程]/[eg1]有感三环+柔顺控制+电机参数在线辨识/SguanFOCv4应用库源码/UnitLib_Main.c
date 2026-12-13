@@ -86,7 +86,7 @@ void main_high_vector_m1(SguanFoc *sguan){
         sguan->foc.uq_in, 
         sguan->foc.sine, 
         sguan->foc.cosine);
-    SguanQ temp = VALUE_F_ONE/(sguan->foc.real_vbus*VALUE_F_INV_SQRT3);
+    SguanQ temp = VALUE_F_ONE/sguan->foc.real_vbus;
     u_alpha = sguan->foc.ualpha*temp;
     u_beta = sguan->foc.ubeta*temp;
 
