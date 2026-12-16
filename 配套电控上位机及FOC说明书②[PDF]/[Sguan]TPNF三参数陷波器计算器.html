@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TPNF 三参数陷波器 · K1/K2 计算器</title>
+<style>
+  :root{
+    --bg:#f6f7f9;
+    --card:#ffffff;
+    --line:#e6e8ec;
+    --text:#1f2329;
+    --sub:#6b7280;
+    --accent:#2563eb;
+    --accent-soft:#eef4ff;
+    --ok:#16a34a;
+    --warn:#d97706;
+    --err:#dc2626;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",PingFang SC,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:32px 20px 56px;
+    background:var(--bg);color:var(--text);
+    font-family:var(--sans);font-size:15px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px;margin:0 auto}
+  .head h1{font-size:22px;font-weight:600;margin:0 0 4px;letter-spacing:.2px}
+  .head p{margin:0;color:var(--sub);font-size:13.5px}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:22px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:20px 22px;box-shadow:0 1px 2px rgba(16,24,40,.03);
+  }
+  .card h2{font-size:13px;font-weight:600;color:var(--sub);letter-spacing:.6px;text-transform:uppercase;margin:0 0 16px}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+  .field label{font-size:13px;color:var(--sub)}
+  .field label b{color:var(--text);font-weight:600}
+  .input-row{display:flex;align-items:center;gap:10px}
+  .input-row input{
+    flex:1;width:100%;height:40px;padding:0 12px;border:1px solid var(--line);
+    border-radius:9px;font-family:var(--mono);font-size:14.5px;color:var(--text);
+    background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  .input-row input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .unit{width:52px;color:var(--sub);font-size:13px;flex:none}
+  .hint{font-size:12px;color:var(--sub);font-family:var(--mono)}
+  .hint b{color:var(--text);font-weight:500}
+  .btn{
+    height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line);
+    background:#fff;color:var(--text);font-size:13px;cursor:pointer;
+    transition:background .15s,border-color .15s;
+  }
+  .btn:hover{background:#f8fafc;border-color:#d4d8de}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#1d4ed8}
+  .btn-row{display:flex;gap:10px;margin-top:4px;flex-wrap:wrap}
+  .res-top{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tile{
+    border:1px solid var(--line);border-radius:11px;padding:14px 16px;background:#fbfcfe;
+    position:relative;
+  }
+  .tile .k{font-size:12px;color:var(--sub);letter-spacing:.4px;margin-bottom:4px}
+  .tile .v{font-family:var(--mono);font-size:21px;font-weight:600;color:var(--text)}
+  .tile .copy{
+    position:absolute;right:10px;top:10px;border:none;background:transparent;
+    color:var(--sub);font-size:11px;cursor:pointer;padding:2px 4px;border-radius:5px;
+  }
+  .tile .copy:hover{background:var(--accent-soft);color:var(--accent)}
+  .rows{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;font-size:13.5px}
+  .row .n{color:var(--sub)}
+  .row .m{font-family:var(--mono);color:var(--text)}
+  .row .m.ok{color:var(--ok)}
+  .row .m.warn{color:var(--warn)}
+  .formula{
+    margin-top:14px;background:#fafbfc;border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;font-family:var(--mono);font-size:12.5px;color:#374151;line-height:1.9;
+    overflow-x:auto;
+  }
+  .formula em{color:var(--accent);font-style:normal}
+  .msg{margin-top:12px;font-size:13px;color:var(--err);display:none}
+  .msg.show{display:block}
+  .plot-wrap{margin-top:18px}
+  .plot-wrap h2{margin-bottom:10px}
+  canvas{width:100%;height:230px;display:block;border-radius:10px}
+  .legend{display:flex;gap:18px;font-size:12px;color:var(--sub);margin-top:8px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .tustin{margin-top:16px}
+  .tustin table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px}
+  .tustin th{text-align:left;color:var(--sub);font-weight:500;padding:4px 0;font-family:var(--sans);font-size:12px}
+  .tustin td{padding:5px 0;border-top:1px solid var(--line);color:#374151}
+  .note{margin-top:18px;font-size:12.5px;color:var(--sub)}
+  .note code{font-family:var(--mono);background:#f1f3f5;padding:1px 5px;border-radius:4px;color:#374151}
+  @media (max-width:820px){
+    .grid{grid-template-columns:1fr}
+    .res-top{grid-template-columns:1fr 1fr}
+    body{padding:22px 14px 44px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>TPNF 三参数陷波器计算器</h1>
+    <p>输入中心角频率、陷波带宽和陷波深度，计算 K1 / K2，并给出离散系数与复查数据。</p>
+  </div>
+
+  <div class="grid">
+    <!-- 输入 -->
+    <div class="card">
+      <h2>参数输入</h2>
+
+      <div class="field">
+        <label>中心角频率 <b>ωn</b>（陷波点）</label>
+        <div class="input-row">
+          <input id="wn" type="number" step="any" value="1777.8">
+          <span class="unit">rad/s</span>
+        </div>
+        <div class="hint">对应 <b id="fnOut">—</b> Hz</div>
+      </div>
+
+      <div class="field">
+        <label>陷波带宽 <b>ωb</b>（也就是你记的 wr，−3 dB 带宽）</label>
+        <div class="input-row">
+          <input id="wb" type="number" step="any" value="20">
+          <span class="unit">rad/s</span>
+        </div>
+        <div class="hint">对应 <b id="fbOut">—</b> Hz；品质因数 Q = ωn/ωb = <b id="qOut">—</b></div>
+      </div>
+
+      <div class="field">
+        <label>陷波深度 <b>D</b>（中心频率处的衰减，取正值）</label>
+        <div class="input-row">
+          <input id="depth" type="number" step="any" value="10">
+          <span class="unit">dB</span>
+        </div>
+        <div class="hint">δp = 10^(−D/20) = <b id="dpOut">—</b>；要求 D &gt; 3.01 dB</div>
+      </div>
+
+      <div class="field">
+        <label>离散化采样周期 <b>t</b>（可选，用于 Tustin 系数）</label>
+        <div class="input-row">
+          <input id="ts" type="number" step="any" value="0.00005">
+          <span class="unit">s</span>
+        </div>
+        <div class="hint">与 <code>Sguan_Transfer.c</code> 里 <code>params.t</code> 保持一致</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" id="calcBtn">计算</button>
+        <button class="btn" id="presetBtn">载入 888.9×2 / 20 / 10 dB</button>
+        <button class="btn" id="resetBtn">恢复默认</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <!-- 结果 -->
+    <div class="card">
+      <h2>计算结果</h2>
+      <div class="res-top">
+        <div class="tile">
+          <div class="k">K1（分母阻尼）</div>
+          <div class="v" id="k1Out">—</div>
+          <button class="copy" data-copy="k1Out">复制</button>
+        </div>
+        <div class="tile">
+          <div class="k">K2（分子阻尼）</div>
+          <div class="v" id="k2Out">—</div>
+          <button class="copy" data-copy="k2Out">复制</button>
+        </div>
+      </div>
+
+      <div class="rows">
+        <div class="row"><span class="n">δp</span><span class="m" id="dpRow">—</span></div>
+        <div class="row"><span class="n">中心频率衰减（复查）</span><span class="m" id="depthRow">—</span></div>
+        <div class="row"><span class="n">实际 −3 dB 带宽（复查）</span><span class="m" id="bwRow">—</span></div>
+        <div class="row"><span class="n">带宽估算 2·K1·ωn·√(1−2δp²)</span><span class="m" id="bwApproxRow">—</span></div>
+      </div>
+
+      <div class="formula">
+        G<sub>T</sub>(s) = (s² + 2·<em>K2</em>·ωn·s + ωn²) / (s² + 2·<em>K1</em>·ωn·s + ωn²)<br>
+        <em>K1</em> = √[ ( 1 − √(1 + ωb²/ωn²) ) / ( 4·δp² − 2 ) ]<br>
+        <em>K2</em> = δp · K1 ， δp = 10<sup>−D/20</sup>
+      </div>
+
+      <div class="tustin">
+        <h2 style="margin:18px 0 6px">Tustin 离散系数（与模块一致）</h2>
+        <table>
+          <tr><th>系数</th><th>表达式</th><th>数值</th></tr>
+          <tr><td>num0</td><td>4 + 4·K2·t·ωn + (t·ωn)²</td><td id="num0">—</td></tr>
+          <tr><td>num1</td><td>−8 + 2·(t·ωn)²</td><td id="num1">—</td></tr>
+          <tr><td>num2</td><td>4 − 4·K2·t·ωn + (t·ωn)²</td><td id="num2">—</td></tr>
+          <tr><td>den0</td><td>4 + 4·K1·t·ωn + (t·ωn)²</td><td id="den0">—</td></tr>
+          <tr><td>den1</td><td>−8 + 2·(t·ωn)²</td><td id="den1">—</td></tr>
+          <tr><td>den2</td><td>4 − 4·K1·t·ωn + (t·ωn)²</td><td id="den2">—</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card plot-wrap">
+    <h2>幅频特性（0 ～ −60 dB）</h2>
+    <canvas id="plot"></canvas>
+    <div class="legend">
+      <span><i class="dot" style="background:#2563eb"></i>TPNF 幅频</span>
+      <span><i class="dot" style="background:#9ca3af"></i>−3 dB 线</span>
+      <span><i class="dot" style="background:#dc2626"></i>陷波中心 ωn</span>
+    </div>
+    <div class="note">
+      公式来源：李欣, 罗晓宁.《基于三参数陷波器的脉振高频电压注入无位置传感器控制》,
+      浙江大学学报（工学版）, 2025, 59(12): 2655–2666，式 (5)。<br>
+      填参数时：<code>hfi→params.wo = ωn</code>、<code>params.k1</code>、<code>params.k2</code>（模块内部用 Tustin 离散，系数与上表一致）。
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const wnEl = $('wn'), wbEl = $('wb'), depthEl = $('depth'), tsEl = $('ts');
+  const msgEl = $('msg');
+
+  function fmt(x, digits){
+    if (!isFinite(x)) return '—';
+    const a = Math.abs(x);
+    if (a !== 0 && (a < 1e-4 || a >= 1e6)) return x.toExponential(6);
+    return x.toPrecision(digits || 7);
+  }
+
+  function compute(){
+    const wn = parseFloat(wnEl.value);
+    const wb = parseFloat(wbEl.value);
+    const D  = parseFloat(depthEl.value);
+    const ts = parseFloat(tsEl.value);
+
+    msgEl.classList.remove('show');
+    if (!(wn > 0) || !(wb > 0) || !(D > 0)) {
+      msgEl.textContent = '请输入大于 0 的 ωn、ωb 和陷波深度 D。';
+      msgEl.classList.add('show');
+      return;
+    }
+    const dp = Math.pow(10, -D/20);
+    if (dp >= Math.SQRT1_2) {
+      msgEl.textContent = '陷波深度过浅：需要 D > 3.01 dB（δp < 0.7071）。';
+      msgEl.classList.add('show');
+      return;
+    }
+    // 论文式(5)
+    const r  = wb / wn;
+    const k1sq = (1 - Math.sqrt(1 + r*r)) / (4*dp*dp - 2);
+    if (!(k1sq > 0)) {
+      msgEl.textContent = '参数组合无效，请检查 ωb、ωn 与陷波深度。';
+      msgEl.classList.add('show');
+      return;
+    }
+    const K1 = Math.sqrt(k1sq);
+    const K2 = dp * K1;
+
+    // 复查：精确 -3 dB 带宽与中心衰减
+    const A = 4*K1*K1 - 8*K2*K2;
+    const bw = A > 0 ? Math.sqrt(A) * wn : NaN;
+    const depthCheck = 20*Math.log10(K2/K1);
+    const bwApprox = 2*K1*wn*Math.sqrt(1 - 2*dp*dp);
+
+    $('k1Out').textContent = fmt(K1, 7);
+    $('k2Out').textContent = fmt(K2, 7);
+    $('dpOut').textContent = fmt(dp, 7);
+    $('dpRow').textContent = fmt(dp, 7);
+    $('depthRow').textContent = depthCheck.toFixed(4) + ' dB';
+    $('depthRow').className = 'm ' + (Math.abs(depthCheck + D) < 0.01 ? 'ok' : 'warn');
+    $('bwRow').textContent = bw.toFixed(4) + ' rad/s  (' + (bw/(2*Math.PI)).toFixed(4) + ' Hz)';
+    $('bwRow').className = 'm ' + (Math.abs(bw - wb)/wb < 0.01 ? 'ok' : 'warn');
+    $('bwApproxRow').textContent = bwApprox.toFixed(4) + ' rad/s';
+    $('fnOut').textContent = (wn/(2*Math.PI)).toFixed(3);
+    $('fbOut').textContent = (wb/(2*Math.PI)).toFixed(3);
+    $('qOut').textContent = (wn/wb).toFixed(2);
+
+    // Tustin
+    const tw = ts*wn, tw2 = tw*tw, k1tw = K1*tw, k2tw = K2*tw;
+    const num = [4 + 4*k2tw + tw2, -8 + 2*tw2, 4 - 4*k2tw + tw2];
+    const den = [4 + 4*k1tw + tw2, -8 + 2*tw2, 4 - 4*k1tw + tw2];
+    ['num0','num1','num2'].forEach((id,i)=>{ $(id).textContent = fmt(num[i], 9); });
+    ['den0','den1','den2'].forEach((id,i)=>{ $(id).textContent = fmt(den[i], 9); });
+
+    draw(K1, K2, wn);
+    window.__tpnf = {wn, wb, D, dp, K1, K2, ts, num, den};
+  }
+
+  // 幅频曲线
+  function draw(K1, K2, wn){
+    const cv = $('plot');
+    const dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+
+    const padL = 46, padR = 14, padT = 12, padB = 28;
+    const x0 = padL, x1 = W - padR, y0 = padT, y1 = H - padB;
+    const fLo = 0.5, fHi = 2.0;            // 频率相对 ωn 的倍数
+    const dBTop = 3, dBBot = -60;
+
+    // 网格
+    ctx.strokeStyle = '#eef0f3'; ctx.lineWidth = 1;
+    ctx.font = '11px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = '#8b93a1';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let db = 0; db >= -60; db -= 10){
+      const y = y0 + (dBTop - db)/(dBTop - dBBot)*(y1 - y0);
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+      ctx.fillText(db === 0 ? '0' : String(db), x0 - 7, y);
+    }
+    // x 轴（对数）
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    [0.5, 0.7, 1, 1.4, 2].forEach(m => {
+      const x = x0 + (Math.log(m/fLo)/Math.log(fHi/fLo))*(x1 - x0);
+      ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.strokeStyle = '#f1f3f5'; ctx.stroke();
+      ctx.fillStyle = '#8b93a1';
+      ctx.fillText((m*wn/(2*Math.PI)).toFixed(0) + ' Hz', x, y1 + 7);
+    });
+
+    // -3 dB 线
+    const y3 = y0 + (dBTop + 3)/(dBTop - dBBot)*(y1 - y0);
+    ctx.strokeStyle = '#9ca3af'; ctx.setLineDash([4,4]); ctx.beginPath();
+    ctx.moveTo(x0, y3); ctx.lineTo(x1, y3); ctx.stroke(); ctx.setLineDash([]);
+
+    // 中心线
+    const xc = x0 + (Math.log(1/fLo)/Math.log(fHi/fLo))*(x1 - x0);
+    ctx.strokeStyle = '#f3c9c9'; ctx.setLineDash([3,3]); ctx.beginPath();
+    ctx.moveTo(xc, y0); ctx.lineTo(xc, y1); ctx.stroke(); ctx.setLineDash([]);
+
+    // 曲线
+    ctx.beginPath();
+    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.8;
+    const N = 500;
+    for (let i=0;i<=N;i++){
+      const m = fLo * Math.pow(fHi/fLo, i/N);
+      const u = m;
+      const numr = (1-u*u)*(1-u*u) + 4*K2*K2*u*u;
+      const denr = (1-u*u)*(1-u*u) + 4*K1*K1*u*u;
+      let db = 10*Math.log10(numr/denr);
+      if (db < dBBot) db = dBBot;
+      const x = x0 + (Math.log(m/fLo)/Math.log(fHi/fLo))*(x1 - x0);
+      const y = y0 + (dBTop - db)/(dBTop - dBBot)*(y1 - y0);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // 陷波点
+    const dbNotch = 20*Math.log10(K2/K1);
+    const yn = y0 + (dBTop - Math.max(dbNotch, dBBot))/(dBTop - dBBot)*(y1 - y0);
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.arc(xc, yn, 3, 0, Math.PI*2); ctx.fill();
+  }
+
+  // 复制
+  document.querySelectorAll('.copy').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const txt = $(btn.dataset.copy).textContent;
+      try{
+        await navigator.clipboard.writeText(txt);
+        const old = btn.textContent;
+        btn.textContent = '已复制';
+        setTimeout(()=>btn.textContent = old, 900);
+      }catch(e){
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+      }
+    });
+  });
+
+  $('calcBtn').addEventListener('click', compute);
+  [wnEl, wbEl, depthEl, tsEl].forEach(el => el.addEventListener('input', compute));
+  $('presetBtn').addEventListener('click', () => {
+    wnEl.value = 1777.8; wbEl.value = 20; depthEl.value = 10; tsEl.value = 0.00005; compute();
+  });
+  $('resetBtn').addEventListener('click', () => {
+    wnEl.value = 1777.8; wbEl.value = 20; depthEl.value = 10; tsEl.value = 0.00005; compute();
+  });
+  window.addEventListener('resize', () => {
+    if (window.__tpnf) draw(window.__tpnf.K1, window.__tpnf.K2, window.__tpnf.wn);
+  });
+
+  compute();
+})();
+</script>
+</body>
+</html>
