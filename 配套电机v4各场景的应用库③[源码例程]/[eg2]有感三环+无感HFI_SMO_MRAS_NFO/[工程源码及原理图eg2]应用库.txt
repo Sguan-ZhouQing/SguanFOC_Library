@@ -1,0 +1,13 @@
+[工程源码及原理图eg2]有感三环+无感HFI_SMO_MRAS_NFO.zip
+(STM32G4三电阻下桥臂采样，
+MT6701CT编码器，
+4006KV380电机，
+iRDT_Driver_V1.4硬件，
+24V电源测试)
+
+【keil_MDK5代码工程】
+硬件相关或者代码咨询请@我
+
+下载地址(蓝奏云)
+https://wwbbt.lanzout.com/iUTpm4k26n7i
+密码:Sguan

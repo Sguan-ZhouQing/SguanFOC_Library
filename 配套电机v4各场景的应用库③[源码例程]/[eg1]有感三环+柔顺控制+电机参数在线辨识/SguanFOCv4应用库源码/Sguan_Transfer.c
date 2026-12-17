@@ -2557,8 +2557,9 @@ struct __LocalHfiData{
 static void __local_hfi_initial(__LocalHfi *hfi){
     SguanQ twr = hfi->params.t*hfi->params.wr;
     SguanQ two_pow2 = hfi->params.t*hfi->params.wo*hfi->params.t*hfi->params.wo;
-    SguanQ two_k2 = hfi->params.k2*hfi->params.t*hfi->params.wo;
-    SguanQ two_k1 = hfi->params.k1*hfi->params.t*hfi->params.wo;
+    SguanQ two_4_pow2 = two_pow2*VALUE_F_FOUR;
+    SguanQ two_k2 = hfi->params.k2*hfi->params.t*hfi->params.wo*VALUE_F_TWO;
+    SguanQ two_k1 = hfi->params.k1*hfi->params.t*hfi->params.wo*VALUE_F_TWO;
 
     hfi->data->bpf_num[0] = VALUE_F_FOUR*twr;
     hfi->data->bpf_num[1] = -VALUE_F_FOUR*twr;
@@ -2566,12 +2567,12 @@ static void __local_hfi_initial(__LocalHfi *hfi){
     hfi->data->bpf_den[1] = -VALUE_F_EIGHT + VALUE_F_TWO*two_pow2;
     hfi->data->bpf_den[2] = VALUE_F_FOUR - VALUE_F_FOUR*twr + two_pow2;
 
-    hfi->data->tpnf_num[0] = VALUE_F_FOUR + VALUE_F_FOUR*two_k2 + two_pow2;
-    hfi->data->tpnf_num[1] = -VALUE_F_EIGHT + VALUE_F_TWO*two_pow2;
-    hfi->data->tpnf_num[2] = VALUE_F_FOUR - VALUE_F_FOUR*two_k2 + two_pow2;
-    hfi->data->tpnf_den[0] = VALUE_F_FOUR + VALUE_F_FOUR*two_k1 + two_pow2;
-    hfi->data->tpnf_den[1] = -VALUE_F_EIGHT + VALUE_F_TWO*two_pow2;
-    hfi->data->tpnf_den[2] = VALUE_F_FOUR - VALUE_F_FOUR*two_k1 + two_pow2;
+    hfi->data->tpnf_num[0] = VALUE_F_FOUR + VALUE_F_FOUR*two_k2 + two_4_pow2;
+    hfi->data->tpnf_num[1] = -VALUE_F_EIGHT + VALUE_F_TWO*two_4_pow2;
+    hfi->data->tpnf_num[2] = VALUE_F_FOUR - VALUE_F_FOUR*two_k2 + two_4_pow2;
+    hfi->data->tpnf_den[0] = VALUE_F_FOUR + VALUE_F_FOUR*two_k1 + two_4_pow2;
+    hfi->data->tpnf_den[1] = -VALUE_F_EIGHT + VALUE_F_TWO*two_4_pow2;
+    hfi->data->tpnf_den[2] = VALUE_F_FOUR - VALUE_F_FOUR*two_k1 + two_4_pow2;
 }
 
 // ("无感"高频正弦波注入，计数30)
@@ -2611,10 +2612,10 @@ void transfer_hfi_loop(__LocalHfi *hfi){
     hfi->data->bpf_o[0] = high;
 
     // 4.同频相乘，得到待解调的高频量
-    SguanQ in_tpnf = high*hfi->params.gain*hfi->data->sine[1];
+    SguanQ in_tpnf = high*hfi->data->sine[1];
 
     // 5.陷波滤波，滤除二倍高频分量
-    hfi->out.out_iq = 
+    SguanQ out = 
         (in_tpnf*hfi->data->tpnf_num[0] + 
         hfi->data->tpnf_i[0]*hfi->data->tpnf_num[1] + 
         hfi->data->tpnf_i[1]*hfi->data->tpnf_num[2] - 
@@ -2625,12 +2626,13 @@ void transfer_hfi_loop(__LocalHfi *hfi){
     hfi->data->tpnf_i[1] = hfi->data->tpnf_i[0];
     hfi->data->tpnf_i[0] = in_tpnf;
     hfi->data->tpnf_o[1] = hfi->data->tpnf_o[0];
-    hfi->data->tpnf_o[0] = hfi->out.out_iq;
-
+    hfi->data->tpnf_o[0] = out;
+    
+    hfi->out.out_iq = hfi->params.gain*out;
     hfi->data->sine[1] = hfi->data->sine[0];
 
     // 7.刷新注入信号
-    hfi->data->hfi_angle += hfi->params.wo*hfi->params.t;
+    hfi->data->hfi_angle += hfi->params.wh*hfi->params.t;
     hfi->data->hfi_angle = math_normalize(hfi->data->hfi_angle);
     SguanQ cosine;
     math_sin_cos(hfi->data->hfi_angle, &hfi->data->sine[0], &cosine);
@@ -2703,8 +2705,6 @@ struct __LocalMrasData{
     SguanQ iq_ref;                                  // (状态)参考模型 q 轴电流
 
     SguanQ eps_int;                                 // (状态)自适应误差积分
-    SguanQ we_lpf;                                  // (状态)转速低通输出
-    SguanQ theta;                                   // (状态)电角度(内部[0,2pi))
 };
 
 // ("无感"模型参考自适应观测器，计数32)
@@ -2719,8 +2719,6 @@ static void __local_mras_init(__LocalMras *mras){
     mras->data->id_ref = 0;
     mras->data->iq_ref = 0;
     mras->data->eps_int = 0;
-    mras->data->we_lpf = 0;
-    mras->data->theta = 0;
     #endif // VALUE_MODE_MATH
 }
 
@@ -2734,7 +2732,7 @@ void transfer_mras_loop(__LocalMras *mras){
     SguanQ id_ref, iq_ref, we;
     id_ref = mras->data->id_ref;
     iq_ref = mras->data->iq_ref;
-    we = mras->data->we_lpf;
+    we = mras->out.we;
 
     // 2.自适应误差：eps = id*iq_ref - iq*id_ref - (flux/ls)*(iq - iq_ref)
     eps = mras->in.id*iq_ref - 
@@ -2746,8 +2744,8 @@ void transfer_mras_loop(__LocalMras *mras){
     mras->data->eps_int += mras->params.t*eps;
     we_raw = 
         mras->params.kp*eps + mras->params.ki*mras->data->eps_int;
-    mras->data->we_lpf += 
-        mras->params.t*mras->params.wc*(we_raw - mras->data->we_lpf);
+    mras->out.we += 
+        mras->params.t*mras->params.wc*(we_raw - mras->out.we);
 
     // 4.参考电流模型（前向欧拉）
     did_ref = 
@@ -2760,12 +2758,8 @@ void transfer_mras_loop(__LocalMras *mras){
     mras->data->iq_ref += mras->params.t*diq_ref;
 
     // 5.角度积分并归一化到 [0,2*pi)
-    theta = mras->data->theta + mras->params.t*mras->data->we_lpf;
-    mras->data->theta = math_normalize(theta);
-
-    // 6.输出
-    mras->out.we = mras->data->we_lpf;
-    mras->out.theta = mras->data->theta;
+    theta = mras->out.theta + mras->params.t*mras->out.we;
+    mras->out.theta = math_normalize(theta);
     #endif // VALUE_MODE_MATH
 }
 
