@@ -903,6 +903,7 @@ typedef struct{
 typedef struct{
     SguanQ t;                                       // (参数)采样周期
     SguanQ wr;                                      // (参数)阻尼角频率
+    SguanQ wh;                                      // (参数)注入角频率
     SguanQ wo;                                      // (参数)观测器/谐振角频率
 
     SguanQ k1;                                      // (参数)增益1

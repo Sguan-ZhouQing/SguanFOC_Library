@@ -202,18 +202,9 @@ static uint8_t __local_standby(MotorStatus *motorstatus, uint32_t standby1_temp)
     return 0;
 }
 
-// (切到idle时输出零电压：三相50%占空比，避免PWM停在最后一拍)
+// (切到idle时输出零电压：三相0%占空比，避免PWM停在最后一拍)
 static void __local_idle_coast(MotorStatus *motorstatus){
-    uint32_t duty[6];
-    uint32_t half = (uint32_t)(DRIVER_DUTY/2);
-
-    duty[0] = half;
-    duty[1] = half;
-    duty[2] = half;
-    duty[3] = half;
-    duty[4] = half;
-    duty[5] = half;
-
+    uint32_t duty[6] = {0};
     driver_ops[motorstatus->motor_id].set_pwm(duty);
 }
 
@@ -386,6 +377,9 @@ void motorstatus_low_loop(MotorStatus *motorstatus){
         case status_standby:
             // 待机：只等“准备”
             if (__local_take_flag(motorstatus, __LOCAL_RUN(MOTORSTATUS_RUN_READY))){
+                // 收到 READY 进入初始化（正常启动）：清除上一轮遗留的错误码
+                // 错误码只在故障触发后、以及待机期间保留
+                motorstatus->error_code = MOTORSTATUS_ERROR_ZERO;
                 motorstatus->status = status_ready_temp;
             }
             break;
@@ -474,7 +468,9 @@ void motorstatus_low_loop(MotorStatus *motorstatus){
             break;
     }
 
-    // ④.重新初始化到 status_ready 时，错误码清零
+    // ④.错误码清零（两条路径）
+    //    正常启动路径 standby → ready_temp → ready → idle：清零在 case status_standby 里完成
+    //    运行中给 READY 的路径 idle → ready：在这里清零
     if (motorstatus->status == status_ready){
         motorstatus->error_code = MOTORSTATUS_ERROR_ZERO;
     }
