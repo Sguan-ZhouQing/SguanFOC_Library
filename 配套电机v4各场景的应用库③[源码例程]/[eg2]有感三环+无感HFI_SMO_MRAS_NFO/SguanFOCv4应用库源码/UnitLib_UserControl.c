@@ -27,7 +27,6 @@
 
 /* SguanFOC配置文件声明 */
 #include "SguanFOC.h"
-#include "Func_It.h"
 
 // ================================================================================
 // 1.局部静态函数的声明
@@ -136,6 +135,6 @@ void usercontrol_send_data(Printf *usercontrol){
     usercontrol->fdata[5] = sguanfoc[MAIN].encoder.other_speed;
     usercontrol->fdata[6] = sguanfoc[MAIN].encoder.other_re;
     usercontrol->fdata[7] = sguanfoc[MAIN].foc.real_vbus;
-    usercontrol->fdata[8] = g_Adc2_InjRaw[3]*0.01307f;
+    usercontrol->fdata[8] = sguanfoc[MAIN].foc.ud_in;
     usercontrol->fdata[9] = sguanfoc[MAIN].foc.uq_in;
 }
