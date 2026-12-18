@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DQ轴电感 & 磁链计算 · 永磁同步电机</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #eef0f5;
+            padding: 16px;
+        }
+
+        /* 整体卡片放大 1.5 倍，再通过 transform: scale(0.8) 缩小到 80% */
+        .card {
+            max-width: 880px;
+            width: 100%;
+            background: #f9fafc;
+            border-radius: 32px;
+            padding: 48px 48px 56px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.02), 0 2px 8px rgba(0, 0, 0, 0.02);
+            border: 1px solid #e2e6ef;
+            transition: all 0.15s ease;
+            transform: scale(0.8);
+            transform-origin: center center;
+            margin: 0 auto;
+        }
+
+        /* 为了让卡片在视觉上居中，body 的 flex 配合 transform 缩放 */
+        .header-line {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        .header-line .bar {
+            height: 2.5px;
+            flex: 1;
+            background: #d0d7e5;
+            border-radius: 6px;
+        }
+        .header-line .bar:first-child {
+            flex: 0 0 44px;
+        }
+        .header-line .bar:last-child {
+            flex: 0 0 64px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 500;
+            letter-spacing: 0.8px;
+            color: #2d3748;
+            background: #f9fafc;
+            padding: 0 12px;
+            white-space: nowrap;
+        }
+
+        .subhead {
+            font-size: 20px;
+            color: #6f7a8f;
+            font-weight: 400;
+            margin-top: -8px;
+            margin-bottom: 34px;
+            padding-left: 20px;
+            border-left: 4px solid #d0d7e5;
+            line-height: 1.6;
+        }
+        .subhead span {
+            display: inline-block;
+            background: #edf1f7;
+            padding: 2px 14px;
+            border-radius: 18px;
+            font-size: 16px;
+            color: #3f4a5e;
+            margin-left: 8px;
+        }
+
+        /* 双栏布局 */
+        .two-columns {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+        .col {
+            flex: 1 1 300px;
+            min-width: 280px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 500;
+            color: #3f4a5e;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title .dot {
+            width: 8px;
+            height: 8px;
+            background: #b7c3d8;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin: 24px 0 20px;
+        }
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .input-row label {
+            width: 56px;
+            font-size: 20px;
+            font-weight: 450;
+            color: #2d3748;
+            letter-spacing: 0.5px;
+        }
+        .input-row input {
+            flex: 1;
+            min-width: 100px;
+            padding: 14px 18px;
+            border: 1px solid #d6dce8;
+            border-radius: 28px;
+            font-size: 20px;
+            background: #ffffff;
+            color: #1a2332;
+            outline: none;
+            transition: border 0.2s, box-shadow 0.2s;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
+        }
+        .input-row input:focus {
+            border-color: #a8b5cc;
+            box-shadow: 0 0 0 4px rgba(160, 175, 200, 0.12);
+        }
+        .input-row input::placeholder {
+            color: #b0bacd;
+            font-weight: 300;
+            font-size: 16px;
+        }
+        .unit-hint {
+            font-size: 16px;
+            color: #7a879e;
+            min-width: 60px;
+            font-weight: 350;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 16px;
+            margin: 16px 0 20px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 14px 10px;
+            border: 1px solid #d0d7e5;
+            border-radius: 48px;
+            background: #f5f7fb;
+            font-size: 18px;
+            font-weight: 450;
+            color: #2d3748;
+            cursor: pointer;
+            transition: all 0.15s;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+        .btn-primary {
+            background: #eef2f8;
+            border-color: #c8d1e0;
+            color: #1f2a3f;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+        .btn-primary:hover {
+            background: #e6ebf3;
+            border-color: #b2bfd4;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+        .btn-primary:active {
+            background: #dce3ed;
+            transform: scale(0.97);
+        }
+        .btn-secondary {
+            background: #f5f7fb;
+            border-color: #d6dce8;
+        }
+        .btn-secondary:hover {
+            background: #edf1f7;
+            border-color: #c2ccdb;
+        }
+        .btn-small {
+            flex: 0 1 auto;
+            min-width: 80px;
+            padding: 10px 16px;
+            font-size: 15px;
+        }
+
+        .result-area {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1.5px solid #e2e7ef;
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 8px;
+            border-bottom: 1.5px dashed #e9edf5;
+            font-size: 20px;
+            color: #1f2a3f;
+        }
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        .result-item .label {
+            color: #4b5a72;
+            font-weight: 400;
+            font-size: 20px;
+        }
+        .result-item .value {
+            font-weight: 500;
+            color: #1a2332;
+            font-variant-numeric: tabular-nums;
+            font-size: 22px;
+        }
+        .result-item .value .unit {
+            font-weight: 300;
+            color: #72809b;
+            margin-left: 6px;
+            font-size: 16px;
+        }
+
+        .footnote {
+            margin-top: 32px;
+            font-size: 16px;
+            color: #8f9bb3;
+            text-align: right;
+            letter-spacing: 0.3px;
+            border-top: 1.5px solid #e9edf5;
+            padding-top: 24px;
+        }
+        .footnote span {
+            background: #eef2f8;
+            padding: 4px 18px;
+            border-radius: 36px;
+            font-size: 15px;
+            color: #5a6a82;
+        }
+
+        /* 公式展开面板 */
+        .formula-toggle {
+            margin: 18px 0 8px;
+            display: flex;
+            justify-content: flex-start;
+        }
+        .formula-btn {
+            background: none;
+            border: 1px solid #d0d7e5;
+            border-radius: 48px;
+            padding: 8px 18px;
+            font-size: 15px;
+            color: #4b5a72;
+            cursor: pointer;
+            transition: all 0.15s;
+            background: #f5f7fb;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .formula-btn:hover {
+            background: #e6ebf3;
+            border-color: #b2bfd4;
+        }
+        .formula-panel {
+            background: #f0f4fa;
+            border-radius: 16px;
+            padding: 18px 22px;
+            margin: 12px 0 8px;
+            font-size: 15px;
+            color: #2d3748;
+            border: 1px solid #dfe6f0;
+            line-height: 1.8;
+            display: none; /* 默认隐藏 */
+        }
+        .formula-panel.show {
+            display: block;
+        }
+        .formula-panel p {
+            margin: 6px 0;
+        }
+        .formula-panel .math {
+            font-family: 'Courier New', monospace;
+            background: #ffffff;
+            padding: 2px 8px;
+            border-radius: 8px;
+            display: inline-block;
+            margin: 2px 0;
+        }
+        .formula-panel .desc {
+            font-size: 14px;
+            color: #5f6f87;
+            margin-top: 8px;
+            border-top: 1px dashed #cfd9e8;
+            padding-top: 8px;
+        }
+        .formula-panel hr {
+            border: none;
+            border-top: 1px dashed #cfd9e8;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 720px) {
+            .card { padding: 28px 20px 34px; }
+            h1 { font-size: 26px; }
+            .input-row label { width: 48px; font-size: 18px; }
+            .input-row input { font-size: 18px; padding: 12px 14px; }
+            .btn { font-size: 16px; padding: 12px 8px; }
+            .result-item { font-size: 18px; }
+            .result-item .value { font-size: 20px; }
+            .subhead { font-size: 17px; }
+            .two-columns { gap: 16px; }
+        }
+
+        .card * {
+            line-height: 1.4;
+        }
+        .header-line {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <!-- 标题 -->
+        <div class="header-line">
+            <span class="bar"></span>
+            <h1>DQ轴电感 & 磁链 · 计算</h1>
+            <span class="bar"></span>
+        </div>
+        <div class="subhead">
+            三相线电感 → L<sub>d</sub> / L<sub>q</sub> · 反电动势 → 永磁磁链 ψ<sub>f</sub>
+            <span>同一单位下均可 μH / mH / H</span>
+        </div>
+
+        <!-- 双栏布局：左侧电感，右侧磁链 -->
+        <div class="two-columns">
+            <!-- 左侧：电感计算 -->
+            <div class="col">
+                <div class="section-title">
+                    <span class="dot"></span> 电感计算（线电感 → DQ）
+                </div>
+                <div class="input-group">
+                    <div class="input-row">
+                        <label>L<sub>ab</sub></label>
+                        <input type="number" id="lab" step="any" placeholder="例如 99.1" value="99.1">
+                        <span class="unit-hint">μH/mH/H</span>
+                    </div>
+                    <div class="input-row">
+                        <label>L<sub>bc</sub></label>
+                        <input type="number" id="lbc" step="any" placeholder="例如 149.0" value="149.0">
+                        <span class="unit-hint">μH/mH/H</span>
+                    </div>
+                    <div class="input-row">
+                        <label>L<sub>ca</sub></label>
+                        <input type="number" id="lca" step="any" placeholder="例如 119.4" value="119.4">
+                        <span class="unit-hint">μH/mH/H</span>
+                    </div>
+                </div>
+                <div class="action-row">
+                    <button class="btn btn-primary" id="calcBtn">计算电感</button>
+                    <button class="btn btn-secondary" id="resetBtn">重置默认</button>
+                </div>
+                <div class="result-area" id="resultAreaInductance">
+                    <div class="result-item">
+                        <span class="label">D轴电感 L<sub>d</sub></span>
+                        <span class="value" id="ldResult">— <span class="unit">(输入单位)</span></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Q轴电感 L<sub>q</sub></span>
+                        <span class="value" id="lqResult">— <span class="unit">(输入单位)</span></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">凸极率 ρ = L<sub>q</sub> / L<sub>d</sub></span>
+                        <span class="value" id="rhoResult">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：磁链计算 -->
+            <div class="col">
+                <div class="section-title">
+                    <span class="dot"></span> 磁链计算（线反电动势 → ψ<sub>f</sub>）
+                </div>
+                <div class="input-group">
+                    <div class="input-row">
+                        <label>h</label>
+                        <input type="number" id="hInput" step="any" placeholder="线反电动势峰峰值" value="20.0">
+                        <span class="unit-hint">V</span>
+                    </div>
+                    <div class="input-row">
+                        <label>f<sub>o</sub></label>
+                        <input type="number" id="foInput" step="any" placeholder="反电动势电频率" value="100.0">
+                        <span class="unit-hint">Hz</span>
+                    </div>
+                </div>
+                <div class="action-row">
+                    <button class="btn btn-primary" id="calcFluxBtn">计算磁链</button>
+                    <button class="btn btn-secondary" id="resetFluxBtn">重置默认</button>
+                </div>
+                <div class="result-area" id="resultAreaFlux">
+                    <div class="result-item">
+                        <span class="label">永磁磁链 ψ<sub>f</sub></span>
+                        <span class="value" id="fluxResult">— <span class="unit">Wb</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 公式展开按钮（电感公式） -->
+        <div class="formula-toggle">
+            <button class="formula-btn" id="toggleInductanceFormula">
+                📐 展开电感计算公式
+            </button>
+        </div>
+        <div class="formula-panel" id="inductanceFormulaPanel">
+            <p><strong>线电感 → DQ 轴电感</strong></p>
+            <p>令： <span class="math">a = L<sub>ab</sub> / 2</span>，<span class="math">b = L<sub>bc</sub> / 2</span>，<span class="math">c = L<sub>ca</sub> / 2</span></p>
+            <p><span class="math">A = (a + b + c) / 3</span></p>
+            <p><span class="math">B = √[ (a - b)² / 3 + (A - c)² ]</span></p>
+            <p><span class="math">L<sub>d</sub> = A - B</span></p>
+            <p><span class="math">L<sub>q</sub> = A + B</span></p>
+            <p><span class="math">ρ = L<sub>q</sub> / L<sub>d</sub></span></p>
+            <div class="desc">
+                ⚠️ 注意：输入三个线电感时，需使用<b>同一单位</b>（μH / mH / H 均可）。计算结果会保持与输入相同的单位。
+            </div>
+        </div>
+
+        <!-- 公式展开按钮（磁链公式） -->
+        <div class="formula-toggle">
+            <button class="formula-btn" id="toggleFluxFormula">
+                📐 展开磁链计算公式
+            </button>
+        </div>
+        <div class="formula-panel" id="fluxFormulaPanel">
+            <p><strong>线反电动势峰峰值 → 永磁磁链</strong></p>
+            <p>对于星形接法 PMSM，线反电动势峰峰值 <span class="math">h</span> 与相电动势峰值的关系：</p>
+            <p><span class="math">h = 2√3 · E<sub>ph,pk</sub></span></p>
+            <p>相电动势峰值与磁链、电频率的关系：</p>
+            <p><span class="math">E<sub>ph,pk</sub> = 2π · f<sub>o</sub> · ψ<sub>f</sub></span></p>
+            <p>联立得：</p>
+            <p><span class="math">ψ<sub>f</sub> = h / (4√3 · π · f<sub>o</sub>) = h / (2√3 · 2π · f<sub>o</sub>)</span></p>
+            <div class="desc">
+                📌 其中 h 为线反电动势峰峰值（单位 V），f<sub>o</sub> 为反电动势电频率（单位 Hz），ψ<sub>f</sub> 为永磁磁链（单位 Wb）。
+            </div>
+        </div>
+
+        <div class="footnote">
+            <span>作者：星必尘Sguan · 简约线条</span>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ========== 电感部分 ==========
+            const labInput = document.getElementById('lab');
+            const lbcInput = document.getElementById('lbc');
+            const lcaInput = document.getElementById('lca');
+            const ldSpan = document.getElementById('ldResult');
+            const lqSpan = document.getElementById('lqResult');
+            const rhoSpan = document.getElementById('rhoResult');
+
+            const DEFAULTS_INDUCTANCE = { lab: 99.1, lbc: 149.0, lca: 119.4 };
+
+            function computeInductances(lab, lbc, lca) {
+                const a = lab / 2.0;
+                const b = lbc / 2.0;
+                const c = lca / 2.0;
+
+                const A = (a + b + c) / 3.0;
+                const B = Math.sqrt((a - b) * (a - b) / 3.0 + (A - c) * (A - c));
+
+                const Ld = A - B;
+                const Lq = A + B;
+                const rho = (Ld !== 0) ? Lq / Ld : Infinity;
+                return { Ld, Lq, rho };
+            }
+
+            function updateInductanceResults(lab, lbc, lca) {
+                if (isNaN(lab) || isNaN(lbc) || isNaN(lca) || lab === undefined || lbc === undefined || lca === undefined) {
+                    ldSpan.innerHTML = '— <span class="unit">(输入单位)</span>';
+                    lqSpan.innerHTML = '— <span class="unit">(输入单位)</span>';
+                    rhoSpan.textContent = '—';
+                    return;
+                }
+
+                const { Ld, Lq, rho } = computeInductances(lab, lbc, lca);
+                ldSpan.innerHTML = Ld.toFixed(5) + ' <span class="unit">(输入单位)</span>';
+                lqSpan.innerHTML = Lq.toFixed(5) + ' <span class="unit">(输入单位)</span>';
+                if (isFinite(rho)) {
+                    rhoSpan.textContent = rho.toFixed(3);
+                } else {
+                    rhoSpan.textContent = '∞ (Ld=0)';
+                }
+            }
+
+            function getInductanceInputValues() {
+                const lab = parseFloat(labInput.value);
+                const lbc = parseFloat(lbcInput.value);
+                const lca = parseFloat(lcaInput.value);
+                return { lab, lbc, lca };
+            }
+
+            function handleCalculateInductance() {
+                const { lab, lbc, lca } = getInductanceInputValues();
+                updateInductanceResults(lab, lbc, lca);
+            }
+
+            function resetInductanceToDefault() {
+                labInput.value = DEFAULTS_INDUCTANCE.lab;
+                lbcInput.value = DEFAULTS_INDUCTANCE.lbc;
+                lcaInput.value = DEFAULTS_INDUCTANCE.lca;
+                handleCalculateInductance();
+            }
+
+            document.getElementById('calcBtn').addEventListener('click', handleCalculateInductance);
+            document.getElementById('resetBtn').addEventListener('click', resetInductanceToDefault);
+
+            [labInput, lbcInput, lcaInput].forEach(inp => {
+                inp.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleCalculateInductance();
+                    }
+                });
+            });
+
+            // ========== 磁链部分 ==========
+            const hInput = document.getElementById('hInput');
+            const foInput = document.getElementById('foInput');
+            const fluxSpan = document.getElementById('fluxResult');
+
+            const DEFAULTS_FLUX = { h: 20.0, fo: 100.0 };
+
+            function computeFlux(h, fo) {
+                if (fo === 0) return NaN; // 避免除以零
+                // ψ_f = h / (4√3 * π * fo)   (h 为线反电动势峰峰值)
+                const sqrt3 = Math.sqrt(3);
+                const denominator = 4 * sqrt3 * Math.PI * fo;
+                return h / denominator;
+            }
+
+            function updateFluxResult(h, fo) {
+                if (isNaN(h) || isNaN(fo) || h === undefined || fo === undefined || fo === 0) {
+                    fluxSpan.innerHTML = '— <span class="unit">Wb</span>';
+                    return;
+                }
+                const flux = computeFlux(h, fo);
+                if (isNaN(flux)) {
+                    fluxSpan.innerHTML = '— <span class="unit">Wb</span>';
+                } else {
+                    fluxSpan.innerHTML = flux.toFixed(6) + ' <span class="unit">Wb</span>';
+                }
+            }
+
+            function getFluxInputValues() {
+                const h = parseFloat(hInput.value);
+                const fo = parseFloat(foInput.value);
+                return { h, fo };
+            }
+
+            function handleCalculateFlux() {
+                const { h, fo } = getFluxInputValues();
+                updateFluxResult(h, fo);
+            }
+
+            function resetFluxToDefault() {
+                hInput.value = DEFAULTS_FLUX.h;
+                foInput.value = DEFAULTS_FLUX.fo;
+                handleCalculateFlux();
+            }
+
+            document.getElementById('calcFluxBtn').addEventListener('click', handleCalculateFlux);
+            document.getElementById('resetFluxBtn').addEventListener('click', resetFluxToDefault);
+
+            [hInput, foInput].forEach(inp => {
+                inp.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleCalculateFlux();
+                    }
+                });
+            });
+
+            // ========== 公式展开/收起 ==========
+            const inductanceFormulaPanel = document.getElementById('inductanceFormulaPanel');
+            const fluxFormulaPanel = document.getElementById('fluxFormulaPanel');
+            const toggleInductanceBtn = document.getElementById('toggleInductanceFormula');
+            const toggleFluxBtn = document.getElementById('toggleFluxFormula');
+
+            toggleInductanceBtn.addEventListener('click', () => {
+                inductanceFormulaPanel.classList.toggle('show');
+                toggleInductanceBtn.textContent = inductanceFormulaPanel.classList.contains('show')
+                    ? '📐 收起电感计算公式'
+                    : '📐 展开电感计算公式';
+            });
+
+            toggleFluxBtn.addEventListener('click', () => {
+                fluxFormulaPanel.classList.toggle('show');
+                toggleFluxBtn.textContent = fluxFormulaPanel.classList.contains('show')
+                    ? '📐 收起磁链计算公式'
+                    : '📐 展开磁链计算公式';
+            });
+
+            // ========== 页面加载时初始化 ==========
+            window.addEventListener('load', function() {
+                // 电感默认
+                labInput.value = DEFAULTS_INDUCTANCE.lab;
+                lbcInput.value = DEFAULTS_INDUCTANCE.lbc;
+                lcaInput.value = DEFAULTS_INDUCTANCE.lca;
+                handleCalculateInductance();
+
+                // 磁链默认
+                hInput.value = DEFAULTS_FLUX.h;
+                foInput.value = DEFAULTS_FLUX.fo;
+                handleCalculateFlux();
+            });
+        })();
+    </script>
+</body>
+</html>
