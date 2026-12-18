@@ -903,9 +903,9 @@ void transfer_hall_loop(__LocalHall *hall){
     hall->data->hall_a = hall->data->gain*((SguanF)hall->in.gpio_a) + 
                     hall->data->complement_gain*hall->data->hall_a;
     hall->data->hall_b = hall->data->gain*((SguanF)hall->in.gpio_b) + 
-                    hall->data->complement_gain*hall->data->hall_a;
+                    hall->data->complement_gain*hall->data->hall_b;
     hall->data->hall_c = hall->data->gain*((SguanF)hall->in.gpio_c) + 
-                    hall->data->complement_gain*hall->data->hall_a;
+                    hall->data->complement_gain*hall->data->hall_c;
     
     if (hall->data->hall_a >= hall->params.hall_high)   signal_a = 1;
     else if(hall->data->hall_a <= hall->params.hall_low)signal_a = 0;
@@ -915,8 +915,13 @@ void transfer_hall_loop(__LocalHall *hall){
     else if(hall->data->hall_c <= hall->params.hall_low)signal_c = 0;
 
     // 4.霍尔数据处理并输出角度值
+    //    sector=1~6(001~110) 合法：查表输出扇区 0~5；
+    //    sector=0(000)/7(111) 非法：不更新 out.sector，保持上一时刻的扇区值
+    //    （out.sector 在 __local_hall_init 里清零，初始默认扇区 0）
     sector = (signal_a << 2) | (signal_b << 1) | (signal_c);
-    hall->out.sector = v[sector - 1];
+    if ((sector >= 1) && (sector <= 6)){
+        hall->out.sector = v[sector - 1];
+    }
     #endif // VALUE_MODE_MATH
 }
 
