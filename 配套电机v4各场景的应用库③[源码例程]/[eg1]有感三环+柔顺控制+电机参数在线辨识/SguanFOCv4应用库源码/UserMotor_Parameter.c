@@ -168,16 +168,16 @@ void parameter_control_settings_m1(SguanFoc *zone){
     zone->transfer.rls_ch[RLS_OWN]->params.p0[2][2] = 1e-9f;
     
     // ④.foc控制核心
-    zone->foc.target_speed = 0.0f;
-    zone->foc.target_position = 0.0f;
-    zone->foc.target_id = 0.0f;
-    zone->foc.target_iq = 0.0f;
-    zone->foc.target_ud = 0.0f;
-    zone->foc.target_uq = 0.0f;
+    zone->foc.target_speed = 0;
+    zone->foc.target_position = 0;
+    zone->foc.target_id = 0;
+    zone->foc.target_iq = 0;
+    zone->foc.target_ud = 0;
+    zone->foc.target_uq = 0;
 
     // ⑤.encoder角度相关
-    zone->encoder.real_offset = 0.0f;
-    zone->encoder.other_offset = 0.0f;
+    zone->encoder.real_offset = 0;
+    zone->encoder.other_offset = 0;
 
     // ⑥.current电流相关
     zone->current.current_offset0 = 2024;

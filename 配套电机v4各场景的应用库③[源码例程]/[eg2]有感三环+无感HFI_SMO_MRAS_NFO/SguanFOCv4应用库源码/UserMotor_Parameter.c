@@ -220,12 +220,12 @@ void parameter_control_settings_m1(SguanFoc *zone){
     zone->transfer.nf_ch[NF_Q]->params.recalculate_total_flag = 0;
 
     // ④.foc控制核心
-    zone->foc.target_speed = 0.0f;
-    zone->foc.target_position = 0.0f;
-    zone->foc.target_id = 0.0f;
-    zone->foc.target_iq = 0.0f;
-    zone->foc.target_ud = 0.0f;
-    zone->foc.target_uq = 0.0f;
+    zone->foc.target_speed = 0;
+    zone->foc.target_position = 0;
+    zone->foc.target_id = 0;
+    zone->foc.target_iq = 0;
+    zone->foc.target_ud = 0;
+    zone->foc.target_uq = 0;
 
     // ⑤.encoder角度相关
     zone->encoder.real_offset = 0.0f;

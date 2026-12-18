@@ -245,15 +245,20 @@ __LocalAtan *__local_atan_get(uint8_t motor);
 // 3.全局函数transfer高级模块
 // (典型一阶传递函数，计数1)--------------------------|------------------------------
 struct __LocalTransfer1Data{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchTransfer1 data;                            // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ i;                                       // (状态)历史输入
     SguanQ o;                                       // (状态)历史输出
 
     SguanQ data_num[2];                             // (系数)分子系数表
     SguanQ data_den[2];                             // (系数)分母系数表
+    #endif // VALUE_MODE_MATH
 };
 
 // (典型一阶传递函数，计数1)
 static void __local_transfer1_initial(__LocalTransfer1 *transfer){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     transfer->data->data_num[0] = 
         VALUE_F_TWO*transfer->params.num1 + 
         transfer->params.num0*transfer->params.t;
@@ -267,6 +272,7 @@ static void __local_transfer1_initial(__LocalTransfer1 *transfer){
     transfer->data->data_den[1] = 
         -VALUE_F_TWO*transfer->params.den1 + 
         transfer->params.den0*transfer->params.t;
+    #endif // VALUE_MODE_MATH
 }
 
 // (典型一阶传递函数，计数1)
@@ -276,6 +282,7 @@ static void __local_transfer1_init(__LocalTransfer1 *transfer){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_transfer1_initial;
     patch_transfer1_init(transfer);
     #else // VALUE_MODE_MATH
     __local_transfer1_initial(transfer);
@@ -306,6 +313,9 @@ void transfer_transfer1_loop(__LocalTransfer1 *transfer){
 
 // (典型二阶传递函数，计数2)--------------------------|------------------------------
 struct __LocalTransfer2Data{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchTransfer2 data;                            // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ t_pow2;                                  // (系数)t的平方
 
     SguanQ i[2];                                    // (状态)输入历史
@@ -313,10 +323,12 @@ struct __LocalTransfer2Data{
 
     SguanQ data_num[3];                             // (系数)分子系数表
     SguanQ data_den[3];                             // (系数)分母系数表
+    #endif // VALUE_MODE_MATH
 };
 
 // (典型二阶传递函数，计数2)
 static void __local_transfer2_initial(__LocalTransfer2 *transfer){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     transfer->data->data_num[0] = 
         VALUE_F_FOUR*transfer->params.num2 + 
         VALUE_F_TWO*transfer->params.num1*transfer->params.t + 
@@ -340,6 +352,7 @@ static void __local_transfer2_initial(__LocalTransfer2 *transfer){
         VALUE_F_FOUR*transfer->params.den2 - 
         VALUE_F_TWO*transfer->params.den1*transfer->params.t + 
         transfer->params.den0*transfer->data->t_pow2;
+    #endif // VALUE_MODE_MATH
 }
 
 // (典型二阶传递函数，计数2)
@@ -349,6 +362,7 @@ static void __local_transfer2_init(__LocalTransfer2 *transfer){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_transfer2_initial;
     patch_transfer2_init(transfer);
     #else // VALUE_MODE_MATH
     transfer->data->t_pow2 = math_pow(transfer->params.t, 2);
@@ -385,6 +399,9 @@ void transfer_transfer2_loop(__LocalTransfer2 *transfer){
 
 // (典型三阶传递函数，计数3)--------------------------|------------------------------
 struct __LocalTransfer3Data{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchTransfer3 data;                            // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ t_pow2;                                  // (系数)t的平方
     SguanQ t_pow3;                                  // (系数)t的三次方
 
@@ -393,10 +410,12 @@ struct __LocalTransfer3Data{
 
     SguanQ data_num[4];                             // (系数)分子系数表
     SguanQ data_den[4];                             // (系数)分母系数表
+    #endif // VALUE_MODE_MATH
 };
 
 // (典型三阶传递函数，计数3)
 static void __local_transfer3_initial(__LocalTransfer3 *transfer){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     transfer->data->data_num[0] = 
         VALUE_F_EIGHT*transfer->params.num3 + 
         VALUE_F_FOUR*transfer->params.num2*transfer->params.t + 
@@ -438,6 +457,7 @@ static void __local_transfer3_initial(__LocalTransfer3 *transfer){
         VALUE_F_FOUR*transfer->params.den2*transfer->params.t - 
         VALUE_F_TWO*transfer->params.den1*transfer->data->t_pow2 + 
         transfer->params.den0*transfer->data->t_pow3;
+    #endif // VALUE_MODE_MATH
 }
 
 // (典型三阶传递函数，计数3)
@@ -447,6 +467,7 @@ static void __local_transfer3_init(__LocalTransfer3 *transfer){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_transfer3_initial;
     patch_transfer3_init(transfer);
     #else // VALUE_MODE_MATH
     transfer->data->t_pow2 = math_pow(transfer->params.t, 2);
@@ -488,6 +509,9 @@ void transfer_transfer3_loop(__LocalTransfer3 *transfer){
 
 // (典型四阶传递函数，计数4)--------------------------|------------------------------
 struct __LocalTransfer4Data{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchTransfer4 data;                            // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ t_pow2;                                  // (系数)t的平方
     SguanQ t_pow3;                                  // (系数)t的三次方
     SguanQ t_pow4;                                  // (系数)t的四次方
@@ -497,10 +521,12 @@ struct __LocalTransfer4Data{
 
     SguanQ data_num[5];                             // (系数)分子系数表
     SguanQ data_den[5];                             // (系数)分母系数表
+    #endif // VALUE_MODE_MATH
 };
 
 // (典型四阶传递函数，计数4)
 static void __local_transfer4_initial(__LocalTransfer4 *transfer){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     transfer->data->data_num[0] = 
         VALUE_F_SIXTEEN*transfer->params.num4 + 
         VALUE_F_EIGHT*transfer->params.num3*transfer->params.t + 
@@ -554,6 +580,7 @@ static void __local_transfer4_initial(__LocalTransfer4 *transfer){
         VALUE_F_FOUR*transfer->params.den2*transfer->data->t_pow2 - 
         VALUE_F_TWO*transfer->params.den1*transfer->data->t_pow3 + 
         transfer->params.den0*transfer->data->t_pow4;
+    #endif // VALUE_MODE_MATH
 }
 
 // (典型四阶传递函数，计数4)
@@ -563,6 +590,7 @@ static void __local_transfer4_init(__LocalTransfer4 *transfer){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_transfer4_initial;
     patch_transfer4_init(transfer);
     #else // VALUE_MODE_MATH
     transfer->data->t_pow2 = math_pow(transfer->params.t, 2);
@@ -609,6 +637,9 @@ void transfer_transfer4_loop(__LocalTransfer4 *transfer){
 
 // (典型五阶传递函数，计数5)--------------------------|------------------------------
 struct __LocalTransfer5Data{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchTransfer5 data;                            // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ t_pow2;                                  // (系数)t的平方
     SguanQ t_pow3;                                  // (系数)t的三次方
     SguanQ t_pow4;                                  // (系数)t的四次方
@@ -619,10 +650,12 @@ struct __LocalTransfer5Data{
 
     SguanQ data_num[6];                             // (系数)分子系数表
     SguanQ data_den[6];                             // (系数)分母系数表
+    #endif // VALUE_MODE_MATH
 };
 
 // (典型五阶传递函数，计数5)
 static void __local_transfer5_initial(__LocalTransfer5 *transfer){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     transfer->data->data_num[0] = 
         VALUE_F_THIRTY_TWO*transfer->params.num5 + 
         VALUE_F_SIXTEEN*transfer->params.num4*transfer->params.t + 
@@ -708,6 +741,7 @@ static void __local_transfer5_initial(__LocalTransfer5 *transfer){
         VALUE_F_FOUR*transfer->params.den2*transfer->data->t_pow3 - 
         VALUE_F_TWO*transfer->params.den1*transfer->data->t_pow4 + 
         transfer->params.den0*transfer->data->t_pow5;
+    #endif // VALUE_MODE_MATH
 }
 
 // (典型五阶传递函数，计数5)
@@ -717,6 +751,7 @@ static void __local_transfer5_init(__LocalTransfer5 *transfer){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_transfer5_initial;
     patch_transfer5_init(transfer);
     #else // VALUE_MODE_MATH
     transfer->data->t_pow2 = math_pow(transfer->params.t, 2);
@@ -768,8 +803,12 @@ void transfer_transfer5_loop(__LocalTransfer5 *transfer){
 
 // (积分器，计数6)-----------------------------------|------------------------------
 struct __LocalIntegratorData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchIntegrator data;                           // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ i;                                       // (状态)历史输入
     SguanQ data_num;                                // (系数)分子系数
+    #endif // VALUE_MODE_MATH
 };
 
 // (积分器，计数6)
@@ -801,15 +840,20 @@ void transfer_integrator_loop(__LocalIntegrator *integrator){
 
 // (微分器，计数7)-----------------------------------|------------------------------
 struct __LocalDerivativeData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchDerivative data;                           // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ i;                                       // (状态)历史输入
     SguanQ o;                                       // (状态)历史输出
 
     SguanQ data_num[2];                             // (系数)分子系数表
     SguanQ data_den[2];                             // (系数)分母系数表
+    #endif // VALUE_MODE_MATH
 };
 
 // (微分器，计数7)
 static void __local_derivative_initial(__LocalDerivative *derivative){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     derivative->data->data_num[0] = VALUE_F_TWO*derivative->params.wc;
     derivative->data->data_num[1] = -VALUE_F_TWO*derivative->params.wc;
 
@@ -819,6 +863,7 @@ static void __local_derivative_initial(__LocalDerivative *derivative){
     derivative->data->data_den[1] = 
         -VALUE_F_TWO + 
         derivative->params.t*derivative->params.wc;
+    #endif // VALUE_MODE_MATH
 }
 
 // (微分器，计数7)
@@ -828,6 +873,7 @@ static void __local_derivative_init(__LocalDerivative *derivative){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_derivative_initial;
     patch_derivative_init(derivative);
     #else // VALUE_MODE_MATH
     __local_derivative_initial(derivative);
@@ -858,12 +904,16 @@ void transfer_derivative_loop(__LocalDerivative *derivative){
 
 // (霍尔编码器，计数8)-------------------------------|-------------------------------
 struct __LocalHallData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchHall data;                                 // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ hall_a;                                  // (状态)霍尔A滤波值
     SguanQ hall_b;                                  // (状态)霍尔B滤波值
     SguanQ hall_c;                                  // (状态)霍尔C滤波值
 
     SguanQ gain;                                    // (系数)滤波增益
     SguanQ complement_gain;                         // (系数)互补增益
+    #endif // VALUE_MODE_MATH
 };
 
 // (霍尔编码器，计数8)
@@ -927,6 +977,9 @@ void transfer_hall_loop(__LocalHall *hall){
 
 // (一阶线性自抗扰控制，计数9)------------------------|------------------------------
 struct __LocalLadrc1Data{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchLadrc1 data;                               // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ z1;                                      // (状态)输出估计
     SguanQ z2;                                      // (状态)总扰动估计
     SguanQ u_last;                                  // (状态)上一拍实际输出
@@ -936,10 +989,12 @@ struct __LocalLadrc1Data{
     SguanQ data_phi[2][2];                          // (系数)状态转移矩阵
     SguanQ data_gu[2];                              // (系数)输入增益
     SguanQ data_gy[2];                              // (系数)反馈增益
+    #endif // VALUE_MODE_MATH
 };
 
 // (一阶线性自抗扰控制，计数9)
 static void __local_ladrc1_initial(__LocalLadrc1 *ladrc){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ beta1 = VALUE_F_TWO*ladrc->params.wo;
     SguanQ beta2 = ladrc->params.wo*ladrc->params.wo;
     SguanQ h = ladrc->params.t;
@@ -962,6 +1017,7 @@ static void __local_ladrc1_initial(__LocalLadrc1 *ladrc){
         h*((VALUE_F_ONE + a)*beta2 - 
         VALUE_F_HALF*h*beta2*beta1)/det;
     ladrc->data->inv_b0 = (b0_abs > ((SguanQ)1e-12))?(VALUE_F_ONE/b0):0;
+    #endif // VALUE_MODE_MATH
 }
 
 // (一阶线性自抗扰控制，计数9)
@@ -971,6 +1027,7 @@ static void __local_ladrc1_init(__LocalLadrc1 *ladrc){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_ladrc1_initial;
     patch_ladrc1_init(ladrc);
     #else // VALUE_MODE_MATH
     __local_ladrc1_initial(ladrc);
@@ -1019,6 +1076,9 @@ void transfer_ladrc1_loop(__LocalLadrc1 *ladrc){
 
 // (二阶线性自抗扰控制，计数10)-----------------------|------------------------------
 struct __LocalLadrc2Data{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchLadrc2 data;                               // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ z1;                                      // (状态)输出估计
     SguanQ z2;                                      // (状态)输出导数估计
     SguanQ z3;                                      // (状态)总扰动估计
@@ -1030,10 +1090,12 @@ struct __LocalLadrc2Data{
     SguanQ data_phi[3][3];                          // (系数)状态转移矩阵
     SguanQ data_gu[3];                              // (系数)输入增益
     SguanQ data_gy[3];                              // (系数)反馈增益
+    #endif // VALUE_MODE_MATH
 };
 
 // (二阶线性自抗扰控制，计数10)
 static void __local_ladrc2_initial(__LocalLadrc2 *ladrc){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ beta1 = VALUE_F_THREE*ladrc->params.wo;
     SguanQ beta2 = VALUE_F_THREE*ladrc->params.wo*ladrc->params.wo;
     SguanQ beta3 = ladrc->params.wo*ladrc->params.wo*ladrc->params.wo;
@@ -1094,6 +1156,7 @@ static void __local_ladrc2_initial(__LocalLadrc2 *ladrc){
 
     ladrc->data->wc_pow2 = ladrc->params.wc*ladrc->params.wc;
     ladrc->data->inv_b0  = (b0_abs > ((SguanQ)1e-12)) ? (VALUE_F_ONE/b0) : 0;
+    #endif // VALUE_MODE_MATH
 }
 
 // (二阶线性自抗扰控制，计数10)
@@ -1103,6 +1166,7 @@ static void __local_ladrc2_init(__LocalLadrc2 *ladrc){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_ladrc2_initial;
     patch_ladrc2_init(ladrc);
     #else // VALUE_MODE_MATH
     __local_ladrc2_initial(ladrc);
@@ -1159,9 +1223,13 @@ void transfer_ladrc2_loop(__LocalLadrc2 *ladrc){
 
 // (传统指数型趋近率的滑模控制，计数11)----------------|------------------------------
 struct __LocalSmcData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchSmc data;                                  // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ d_i;                                     // (状态)上拍误差
 
     uint8_t integralfrozen_flag;                    // (状态)积分冻结标志
+    #endif // VALUE_MODE_MATH
 };
 
 // (传统指数型趋近率的滑模控制，计数11)
@@ -1229,11 +1297,15 @@ void transfer_smc_loop(__LocalSmc *smc){
 
 // (增量式电流预测控制，计数12)-----------------------|------------------------------
 struct __LocalDpccData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchDpcc data;                                 // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ id_last;                                 // (状态)上一拍d轴电流
     SguanQ iq_last;                                 // (状态)上一拍q轴电流
 
     SguanQ ud_last;                                 // (状态)上一拍d轴电压
     SguanQ uq_last;                                 // (状态)上一拍q轴电压
+    #endif // VALUE_MODE_MATH
 };
 
 // (增量式电流预测控制，计数12)
@@ -1301,6 +1373,9 @@ void transfer_dpcc_loop(__LocalDpcc *dpcc){
 
 // (比例积分谐振调节器，计数13)-----------------------|------------------------------
 struct __LocalPirData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchPir data;                                  // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ r_part;                                  // (状态)谐振项
 
     SguanQ i[3];                                    // (状态)输入历史
@@ -1310,10 +1385,12 @@ struct __LocalPirData{
     SguanQ data_den[3];                             // (系数)分母系数表
 
     uint8_t integralfrozen_flag;                    // (状态)积分冻结标志
+    #endif // VALUE_MODE_MATH
 };
 
 // (比例积分谐振调节器，计数13)
 static void __local_pir_initial(__LocalPir *pir){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ twr = pir->params.t*pir->params.wr;
     SguanQ two_pow2 = pir->params.t*pir->params.wo*pir->params.t*pir->params.wo;
 
@@ -1323,6 +1400,7 @@ static void __local_pir_initial(__LocalPir *pir){
     pir->data->data_den[0] = VALUE_F_FOUR + VALUE_F_FOUR*twr + two_pow2;
     pir->data->data_den[1] = -VALUE_F_EIGHT + VALUE_F_TWO*two_pow2;
     pir->data->data_den[2] = VALUE_F_FOUR - VALUE_F_FOUR*twr + two_pow2;
+    #endif // VALUE_MODE_MATH
 }
 
 // (比例积分谐振调节器，计数13)
@@ -1332,6 +1410,7 @@ static void __local_pir_init(__LocalPir *pir){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_pir_initial;
     patch_pir_init(pir);
     #else // VALUE_MODE_MATH
     __local_pir_initial(pir);
@@ -1407,6 +1486,9 @@ void transfer_pir_loop(__LocalPir *pir){
 
 // (传统闭环控制器，计数14)---------------------------|------------------------------
 struct __LocalPidData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchPid data;                                  // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ input;                                   // (输入)输入值
     SguanQ d_part;                                  // (状态)微分项
 
@@ -1414,10 +1496,12 @@ struct __LocalPidData{
     SguanQ den;                                     // (系数)分母系数
 
     uint8_t integralfrozen_flag;                    // (状态)积分冻结标志
+    #endif // VALUE_MODE_MATH
 };
 
 // (传统闭环控制器，计数14)
 static void __local_pid_initial(__LocalPid *pid){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ wc_max = VALUE_F_ONE / pid->params.t;
     if (pid->params.wc >= wc_max){
         pid->params.wc = wc_max;
@@ -1428,6 +1512,7 @@ static void __local_pid_initial(__LocalPid *pid){
     SguanQ den = -VALUE_F_TWO+temp2;
     pid->data->num = (VALUE_F_FOUR*temp1)/den;
     pid->data->den = (VALUE_F_TWO+temp2)/den;
+    #endif // VALUE_MODE_MATH
 }
 
 // (传统闭环控制器，计数14)
@@ -1437,6 +1522,7 @@ static void __local_pid_init(__LocalPid *pid){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_pid_initial;
     patch_pid_init(pid);
     #else // VALUE_MODE_MATH
     __local_pid_initial(pid);
@@ -1503,15 +1589,20 @@ void transfer_pid_loop(__LocalPid *pid){
 
 // (开环锁相环，计数15)------------------------------|-------------------------------
 struct __LocalPllData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchPll data;                                  // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ we_in;                                   // (状态)上拍电角速度
     SguanQ re_in;                                   // (状态)上拍角度
 
     SguanQ x_num[2];                                // (系数)分子系数表
     SguanQ y_num;                                   // (系数)分母系数表
+    #endif // VALUE_MODE_MATH
 };
 
 // (开环锁相环，计数15)
 static void __local_pll_initial(__LocalPll *pll){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ kp = VALUE_F_SQRT2*pll->params.wc;
     SguanQ ki = pll->params.wc*pll->params.wc;
 
@@ -1519,6 +1610,7 @@ static void __local_pll_initial(__LocalPll *pll){
     pll->data->x_num[0] = (VALUE_F_TWO*kp+temp)/VALUE_F_TWO;
     pll->data->x_num[1] = (-VALUE_F_TWO*kp+temp)/VALUE_F_TWO;
     pll->data->y_num = pll->params.t/VALUE_F_TWO;
+    #endif // VALUE_MODE_MATH
 }
 
 // (开环锁相环，计数15)
@@ -1528,6 +1620,7 @@ static void __local_pll_init(__LocalPll *pll){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_pll_initial;
     patch_pll_init(pll);
     #else // VALUE_MODE_MATH
     __local_pll_initial(pll);
@@ -1565,18 +1658,24 @@ void transfer_pll_loop(__LocalPll *pll){
 
 // (一阶低通滤波器，计数16)---------------------------|------------------------------
 struct __LocalLpf1Data{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchLpf1 data;                                 // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ gain;                                    // (系数)滤波增益
     SguanQ complement_gain;                         // (系数)互补增益
+    #endif // VALUE_MODE_MATH
 };
 
 // (一阶低通滤波器，计数16)
 static void __local_lpf1_initial(__LocalLpf1 *lpf){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     lpf->data->gain = lpf->params.t*lpf->params.wc;
     if (lpf->data->gain >= VALUE_F_HALF){
         lpf->data->gain = VALUE_F_HALF;
     }
 
     lpf->data->complement_gain = VALUE_F_ONE - lpf->data->gain;
+    #endif // VALUE_MODE_MATH
 }
 
 // (一阶低通滤波器，计数16)
@@ -1586,6 +1685,7 @@ static void __local_lpf1_init(__LocalLpf1 *lpf){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_lpf1_initial;
     patch_lpf1_init(lpf);
     #else // VALUE_MODE_MATH
     __local_lpf1_initial(lpf);
@@ -1611,6 +1711,9 @@ void transfer_lpf1_loop(__LocalLpf1 *lpf){
 
 // (二阶低通滤波器，计数17)---------------------------|------------------------------
 struct __LocalLpf2Data{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchLpf2 data;                                 // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ t_pow2;                                  // (系数)t的平方
 
     SguanQ i[2];                                    // (状态)输入历史
@@ -1618,10 +1721,12 @@ struct __LocalLpf2Data{
     
     SguanQ data_num[2];                             // (系数)分子系数表
     SguanQ data_den[3];                             // (系数)分母系数表
+    #endif // VALUE_MODE_MATH
 };
 
 // (二阶低通滤波器，计数17)
 static void __local_lpf2_initial(__LocalLpf2 *lpf){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ twc = lpf->params.t*lpf->params.wc;
     SguanQ twc_pow2 = lpf->data->t_pow2*lpf->params.wc*lpf->params.wc;
 
@@ -1631,6 +1736,7 @@ static void __local_lpf2_initial(__LocalLpf2 *lpf){
     lpf->data->data_den[0] = VALUE_F_FOUR + VALUE_F_2_SQRT2*twc + twc_pow2;
     lpf->data->data_den[1] = -VALUE_F_EIGHT + VALUE_F_TWO*twc_pow2;
     lpf->data->data_den[2] = VALUE_F_FOUR - VALUE_F_2_SQRT2*twc + twc_pow2;
+    #endif // VALUE_MODE_MATH
 }
 
 // (二阶低通滤波器，计数17)
@@ -1640,6 +1746,7 @@ static void __local_lpf2_init(__LocalLpf2 *lpf){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_lpf2_initial;
     patch_lpf2_init(lpf);
     #else // VALUE_MODE_MATH
     lpf->data->t_pow2 = math_pow(lpf->params.t, 2);
@@ -1675,20 +1782,26 @@ void transfer_lpf2_loop(__LocalLpf2 *lpf){
 
 // (一阶高通滤波器，计数18)---------------------------|------------------------------
 struct __LocalHpf1Data{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchHpf1 data;                                 // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ lpf_out;                                 // (状态)内部低通输出
 
     SguanQ gain;                                    // (系数)滤波增益
     SguanQ complement_gain;                         // (系数)互补增益
+    #endif // VALUE_MODE_MATH
 };
 
 // (一阶高通滤波器，计数18)
 static void __local_hpf1_initial(__LocalHpf1 *hpf){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     hpf->data->gain = hpf->params.t*hpf->params.wc;
     if (hpf->data->gain >= VALUE_F_HALF){
         hpf->data->gain = VALUE_F_HALF;
     }
 
     hpf->data->complement_gain = VALUE_F_ONE - hpf->data->gain;
+    #endif // VALUE_MODE_MATH
 }
 
 // (一阶高通滤波器，计数18)
@@ -1698,6 +1811,7 @@ static void __local_hpf1_init(__LocalHpf1 *hpf){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_hpf1_initial;
     patch_hpf1_init(hpf);
     #else // VALUE_MODE_MATH
     __local_hpf1_initial(hpf);
@@ -1726,15 +1840,20 @@ void transfer_hpf1_loop(__LocalHpf1 *hpf){
 
 // (二阶高通滤波器，计数19)---------------------------|------------------------------
 struct __LocalHpf2Data{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchHpf2 data;                                 // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ i[2];                                    // (状态)输入历史
     SguanQ o[2];                                    // (状态)输出历史
 
     SguanQ data_num[2];                             // (系数)分子系数表
     SguanQ data_den[3];                             // (系数)分母系数表
+    #endif // VALUE_MODE_MATH
 };
 
 // (二阶高通滤波器，计数19)
 static void __local_hpf2_initial(__LocalHpf2 *hpf){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ twc = hpf->params.t*hpf->params.wc;
     SguanQ twc_pow2 = 
         hpf->params.t*hpf->params.wc*hpf->params.t*hpf->params.wc;
@@ -1745,6 +1864,7 @@ static void __local_hpf2_initial(__LocalHpf2 *hpf){
     hpf->data->data_den[0] = VALUE_F_FOUR + VALUE_F_2_SQRT2*twc + twc_pow2;
     hpf->data->data_den[1] = -VALUE_F_EIGHT + VALUE_F_TWO*twc_pow2;
     hpf->data->data_den[2] = VALUE_F_FOUR - VALUE_F_2_SQRT2*twc + twc_pow2;
+    #endif // VALUE_MODE_MATH
 }
 
 // (二阶高通滤波器，计数19)
@@ -1754,6 +1874,7 @@ static void __local_hpf2_init(__LocalHpf2 *hpf){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_hpf2_initial;
     patch_hpf2_init(hpf);
     #else // VALUE_MODE_MATH
     __local_hpf2_initial(hpf);
@@ -1788,15 +1909,20 @@ void transfer_hpf2_loop(__LocalHpf2 *hpf){
 
 // (带通滤波器"一阶低通和高通串联"，计数20)------------|------------------------------
 struct __LocalBpf1Data{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchBpf1 data;                                 // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ i[2];                                    // (状态)输入历史
     SguanQ o[2];                                    // (状态)输出历史
 
     SguanQ data_num[2];                             // (系数)分子系数表
     SguanQ data_den[3];                             // (系数)分母系数表
+    #endif // VALUE_MODE_MATH
 };
 
 // (带通滤波器"一阶低通和高通串联"，计数20)
 static void __local_bpf1_initial(__LocalBpf1 *bpf){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ twc_low = bpf->params.t*bpf->params.wc_low;
     SguanQ twc_high = bpf->params.t*bpf->params.wc_high;
 
@@ -1816,6 +1942,7 @@ static void __local_bpf1_initial(__LocalBpf1 *bpf){
         VALUE_F_TWO*twc_high - 
         VALUE_F_TWO*twc_low + 
         twc_low*twc_high;
+    #endif // VALUE_MODE_MATH
 }
 
 // (带通滤波器"一阶低通和高通串联"，计数20)
@@ -1825,6 +1952,7 @@ static void __local_bpf1_init(__LocalBpf1 *bpf){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_bpf1_initial;
     patch_bpf1_init(bpf);
     #else // VALUE_MODE_MATH
     __local_bpf1_initial(bpf);
@@ -1859,15 +1987,20 @@ void transfer_bpf1_loop(__LocalBpf1 *bpf){
 
 // (带通滤波器"典型二阶系统改型"，计数21)--------------|------------------------------
 struct __LocalBpf2Data{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchBpf2 data;                                 // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ i[2];                                    // (状态)输入历史
     SguanQ o[2];                                    // (状态)输出历史
 
     SguanQ data_num[2];                             // (系数)分子系数表
     SguanQ data_den[3];                             // (系数)分母系数表
+    #endif // VALUE_MODE_MATH
 };
 
 // (带通滤波器"典型二阶系统改型"，计数21)
 static void __local_bpf2_initial(__LocalBpf2 *bpf){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ twr = bpf->params.t*bpf->params.wr;
     SguanQ two_pow2 = bpf->params.t*bpf->params.wo*bpf->params.t*bpf->params.wo;
 
@@ -1877,6 +2010,7 @@ static void __local_bpf2_initial(__LocalBpf2 *bpf){
     bpf->data->data_den[0] = VALUE_F_FOUR + VALUE_F_FOUR*twr + two_pow2;
     bpf->data->data_den[1] = -VALUE_F_EIGHT + VALUE_F_TWO*two_pow2;
     bpf->data->data_den[2] = VALUE_F_FOUR - VALUE_F_FOUR*twr + two_pow2;
+    #endif // VALUE_MODE_MATH
 }
 
 // (带通滤波器"典型二阶系统改型"，计数21)
@@ -1886,6 +2020,7 @@ static void __local_bpf2_init(__LocalBpf2 *bpf){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_bpf2_initial;
     patch_bpf2_init(bpf);
     #else // VALUE_MODE_MATH
     __local_bpf2_initial(bpf);
@@ -1920,20 +2055,26 @@ void transfer_bpf2_loop(__LocalBpf2 *bpf){
 
 // (广义积分器"典型二阶系统改型"，计数22)--------------|------------------------------
 struct __LocalSogiData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchSogi data;                                 // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ lpf_out;                                 // (状态)低通输出
 
     SguanQ gain;                                    // (系数)滤波增益
     SguanQ complement_gain;                         // (系数)互补增益
+    #endif // VALUE_MODE_MATH
 };
 
 // (广义积分器"典型二阶系统改型"，计数22)
 static void __local_sogi_initial(__LocalSogi *sogi){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     sogi->data->gain = sogi->params.t*sogi->params.wc;
     if (sogi->data->gain >= VALUE_F_HALF){
         sogi->data->gain = VALUE_F_HALF;
     }
 
     sogi->data->complement_gain = VALUE_F_ONE - sogi->data->gain;
+    #endif // VALUE_MODE_MATH
 }
 
 // (广义积分器"典型二阶系统改型"，计数22)
@@ -1943,6 +2084,7 @@ static void __local_sogi_init(__LocalSogi *sogi){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_sogi_initial;
     patch_sogi_init(sogi);
     #else // VALUE_MODE_MATH
     __local_sogi_initial(sogi);
@@ -1976,15 +2118,20 @@ void transfer_sogi_loop(__LocalSogi *sogi){
 
 // (陷波滤波器"典型二阶系统改型"，计数23)--------------|------------------------------
 struct __LocalNfData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchNf data;                                   // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ i[2];                                    // (状态)输入历史
     SguanQ o[2];                                    // (状态)输出历史
 
     SguanQ data_num[2];                             // (系数)分子系数表
     SguanQ data_den[3];                             // (系数)分母系数表
+    #endif // VALUE_MODE_MATH
 };
 
 // (陷波滤波器"典型二阶系统改型"，计数23)
 static void __local_nf_initial(__LocalNf *nf){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ twr = nf->params.t*nf->params.wr;
     SguanQ two_pow2 = nf->params.t*nf->params.wo*nf->params.t*nf->params.wo;
 
@@ -1994,6 +2141,7 @@ static void __local_nf_initial(__LocalNf *nf){
     nf->data->data_den[0] = VALUE_F_FOUR + VALUE_F_FOUR*twr + two_pow2;
     nf->data->data_den[1] = -VALUE_F_EIGHT + VALUE_F_TWO*two_pow2;
     nf->data->data_den[2] = VALUE_F_FOUR - VALUE_F_FOUR*twr + two_pow2;
+    #endif // VALUE_MODE_MATH
 }
 
 // (陷波滤波器"典型二阶系统改型"，计数23)
@@ -2003,6 +2151,7 @@ static void __local_nf_init(__LocalNf *nf){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_nf_initial;
     patch_nf_init(nf);
     #else // VALUE_MODE_MATH
     __local_nf_initial(nf);
@@ -2037,15 +2186,20 @@ void transfer_nf_loop(__LocalNf *nf){
 
 // (陷波滤波器"三参数陷波滤波器"，计数24)--------------|------------------------------
 struct __LocalTpnfData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchTpnf data;                                 // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ i[2];                                    // (状态)输入历史
     SguanQ o[2];                                    // (状态)输出历史
 
     SguanQ data_num[3];                             // (系数)分子系数表
     SguanQ data_den[3];                             // (系数)分母系数表
+    #endif // VALUE_MODE_MATH
 };
 
 // (陷波滤波器"三参数陷波滤波器"，计数24)
 static void __local_tpnf_initial(__LocalTpnf *tpnf){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ two_k2 = tpnf->params.k2*tpnf->params.t*tpnf->params.wo;
     SguanQ two_k1 = tpnf->params.k1*tpnf->params.t*tpnf->params.wo;
     SguanQ two_pow2 = tpnf->params.t*tpnf->params.wo*tpnf->params.t*tpnf->params.wo;
@@ -2057,6 +2211,7 @@ static void __local_tpnf_initial(__LocalTpnf *tpnf){
     tpnf->data->data_den[0] = VALUE_F_FOUR + VALUE_F_FOUR*two_k1 + two_pow2;
     tpnf->data->data_den[1] = -VALUE_F_EIGHT + VALUE_F_TWO*two_pow2;
     tpnf->data->data_den[2] = VALUE_F_FOUR - VALUE_F_FOUR*two_k1 + two_pow2;
+    #endif // VALUE_MODE_MATH
 }
 
 // (陷波滤波器"三参数陷波滤波器"，计数24)
@@ -2066,6 +2221,7 @@ static void __local_tpnf_init(__LocalTpnf *tpnf){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_tpnf_initial;
     patch_tpnf_init(tpnf);
     #else // VALUE_MODE_MATH
     __local_tpnf_initial(tpnf);
@@ -2101,6 +2257,9 @@ void transfer_tpnf_loop(__LocalTpnf *tpnf){
 
 // (超螺旋滑模扰动观测器，计数25)---------------------|------------------------------
 struct __LocalDobData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchDob data;                                  // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ i_num;                                   // (系数)输入分子系数
     SguanQ o_num;                                   // (系数)输出分子系数
     SguanQ o_den;                                   // (系数)输出分母系数
@@ -2110,10 +2269,12 @@ struct __LocalDobData{
 
     SguanQ gain0;                                   // (系数)增益0
     SguanQ gain1;                                   // (系数)增益1
+    #endif // VALUE_MODE_MATH
 };
 
 // (超螺旋滑模扰动观测器，计数25)
 static void __local_dob_initial(__LocalDob *dob){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ den = VALUE_F_TWO*dob->params.j + dob->params.b*dob->params.t;
 
     dob->data->i_num = dob->params.t/VALUE_F_TWO;
@@ -2123,6 +2284,7 @@ static void __local_dob_initial(__LocalDob *dob){
     dob->data->gain0 = 
         (((SguanF)1.5)*dob->params.pn*dob->params.flux)/dob->params.j;
     dob->data->gain1 = VALUE_F_ONE/(dob->params.j);
+    #endif // VALUE_MODE_MATH
 }
 
 // (超螺旋滑模扰动观测器，计数25)
@@ -2132,6 +2294,7 @@ static void __local_dob_init(__LocalDob *dob){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_dob_initial;
     patch_dob_init(dob);
     #else // VALUE_MODE_MATH
     __local_dob_initial(dob);
@@ -2181,16 +2344,21 @@ void transfer_dob_loop(__LocalDob *dob){
 
 // (电机参数在线辨识观测器，计数26)-------------------|-------------------------------
 struct __LocalRlsData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchRls data;                                  // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ theta[3];                                // (状态)参数估计 [Rs;Ld;Lq]
     SguanQ p[3][3];                                 // (状态)协方差矩阵 P
 
     SguanQ id_last;                                 // (状态)上一拍 d 轴电流
     SguanQ iq_last;                                 // (状态)上一拍 q 轴电流
+    #endif // VALUE_MODE_MATH
 };
 
 // (电机参数在线辨识观测器，计数26) 
 static void __local_rls_step(
     __LocalRls *rls, const SguanQ phi[3], SguanQ y){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ pphi[3]; // 单次标量递推最小二乘更新
     SguanQ k[3];
     SguanQ den = rls->params.lambda;
@@ -2222,6 +2390,7 @@ static void __local_rls_step(
                 (rls->data->p[i][j] - k[i]*pphi[j])/rls->params.lambda;
         }
     }
+    #endif // VALUE_MODE_MATH
 }
 
 // (电机参数在线辨识观测器，计数26)
@@ -2248,6 +2417,7 @@ static void __local_rls_init(__LocalRls *rls){
 // (电机参数在线辨识观测器，计数26)
 void transfer_rls_loop(__LocalRls *rls){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_rls_step;
     patch_rls_loop(rls);
     #else // VALUE_MODE_MATH
     SguanQ did, diq;
@@ -2282,6 +2452,9 @@ void transfer_rls_loop(__LocalRls *rls){
 
 // ("无感"滑模观测器，计数27)-------------------------|------------------------------
 struct __LocalSmoData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchSmo data;                                  // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ ialpha_now;                              // (状态)本拍alpha轴电流
     SguanQ ibeta_now;                               // (状态)本拍beta轴电流
     SguanQ ialpha_last;                             // (状态)上拍alpha轴电流
@@ -2293,6 +2466,7 @@ struct __LocalSmoData{
 
     uint8_t integralfrozen_alpha_flag;              // (状态)alpha轴积分冻结标志
     uint8_t integralfrozen_beta_flag;               // (状态)beta轴积分冻结标志
+    #endif // VALUE_MODE_MATH
 };
 
 // ("无感"滑模观测器，计数27)
@@ -2305,6 +2479,7 @@ static void __local_smo_step(
     SguanQ *ex_output, 
     uint8_t *integralfrozen_flag, 
     int8_t dir){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     // 局部临时变量定义
     SguanQ integrate_input,part0,part1,part2,part3;
     part0 = ux_input*smo->data->gain0;
@@ -2346,6 +2521,7 @@ static void __local_smo_step(
         smo->params.out_max, 
         smo->params.out_min);	
     (*ex_output) = error*smo->params.gain;
+    #endif // VALUE_MODE_MATH
 }
 
 // ("无感"滑模观测器，计数27)
@@ -2367,6 +2543,7 @@ static void __local_smo_init(__LocalSmo *smo){
 // ("无感"滑模观测器，计数27)
 void transfer_smo_loop(__LocalSmo *smo){
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_smo_step;
     patch_smo_loop(smo);
     #else // VALUE_MODE_MATH
     // 1.传递函数运算系数动态计算
@@ -2403,19 +2580,25 @@ void transfer_smo_loop(__LocalSmo *smo){
 
 // ("无感"非线性磁链观测器，计数28)-------------------|------------------------------
 struct __LocalNfoData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchNfo data;                                  // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ alpha_out;                               // (状态)alpha轴磁链估计
     SguanQ beta_out;                                // (状态)beta轴磁链估计
 
     SguanQ ls;                                      // (参数)平均电感
     SguanQ flux_pow;                                // (系数)磁链平方
     SguanQ flux_inv;                                // (系数)磁链倒数
+    #endif // VALUE_MODE_MATH
 };
 
 // ("无感"非线性磁链观测器，计数28)
 static void __local_nfo_initial(__LocalNfo *nfo){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     nfo->data->ls = (nfo->params.ld+nfo->params.lq)/VALUE_F_TWO;
     nfo->data->flux_pow = nfo->params.flux*nfo->params.flux;
     nfo->data->flux_inv = (VALUE_F_ONE/(nfo->params.flux));
+    #endif // VALUE_MODE_MATH
 }
 
 // ("无感"非线性磁链观测器，计数28)
@@ -2425,6 +2608,7 @@ static void __local_nfo_init(__LocalNfo *nfo){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_nfo_initial;
     patch_nfo_init(nfo);
     #else // VALUE_MODE_MATH
     __local_nfo_initial(nfo);
@@ -2476,6 +2660,9 @@ void transfer_nfo_loop(__LocalNfo *nfo){
 
 // ("无感"有效磁链观测器，计数29)---------------------|------------------------------
 struct __LocalAfoData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchAfo data;                                  // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ alpha_out;                               // (状态)alpha轴磁链估计
     SguanQ beta_out;                                // (状态)beta轴磁链估计
     SguanQ alpha_lpf;                               // (状态)alpha轴内部低通
@@ -2485,10 +2672,12 @@ struct __LocalAfoData{
 
     SguanQ gain;                                    // (系数)滤波增益
     SguanQ complement_gain;                         // (系数)互补增益
+    #endif // VALUE_MODE_MATH
 };
 
 // ("无感"有效磁链观测器，计数29)
 static void __local_afo_initial(__LocalAfo *afo){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     afo->data->flux_inv = VALUE_F_ONE/afo->params.flux;
 
     afo->data->gain = afo->params.t*afo->params.wc;
@@ -2497,6 +2686,7 @@ static void __local_afo_initial(__LocalAfo *afo){
     }
     
     afo->data->complement_gain = VALUE_F_ONE - afo->data->gain;
+    #endif // VALUE_MODE_MATH
 }
 
 // ("无感"有效磁链观测器，计数29)
@@ -2506,6 +2696,7 @@ static void __local_afo_init(__LocalAfo *afo){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_afo_initial;
     patch_afo_init(afo);
     #else // VALUE_MODE_MATH
     __local_afo_initial(afo);
@@ -2544,6 +2735,9 @@ void transfer_afo_loop(__LocalAfo *afo){
 
 // ("无感"高频正弦波注入，计数30)---------------------|------------------------------
 struct __LocalHfiData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchHfi data;                                  // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ hfi_angle;                               // (状态)注入相位
     SguanQ sine[2];                                 // (状态)注入正弦值
 
@@ -2556,10 +2750,12 @@ struct __LocalHfiData{
     SguanQ tpnf_o[2];                               // (状态)输出历史
     SguanQ tpnf_num[3];                             // (系数)分子系数表
     SguanQ tpnf_den[3];                             // (系数)分母系数表
+    #endif // VALUE_MODE_MATH
 };
 
 // ("无感"高频正弦波注入，计数30)
 static void __local_hfi_initial(__LocalHfi *hfi){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ twr = hfi->params.t*hfi->params.wr;
     SguanQ two_pow2 = hfi->params.t*hfi->params.wo*hfi->params.t*hfi->params.wo;
     SguanQ two_4_pow2 = two_pow2*VALUE_F_FOUR;
@@ -2578,6 +2774,7 @@ static void __local_hfi_initial(__LocalHfi *hfi){
     hfi->data->tpnf_den[0] = VALUE_F_FOUR + VALUE_F_FOUR*two_k1 + two_4_pow2;
     hfi->data->tpnf_den[1] = -VALUE_F_EIGHT + VALUE_F_TWO*two_4_pow2;
     hfi->data->tpnf_den[2] = VALUE_F_FOUR - VALUE_F_FOUR*two_k1 + two_4_pow2;
+    #endif // VALUE_MODE_MATH
 }
 
 // ("无感"高频正弦波注入，计数30)
@@ -2587,6 +2784,7 @@ static void __local_hfi_init(__LocalHfi *hfi){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_hfi_initial;
     patch_hfi_init(hfi);
     #else // VALUE_MODE_MATH
     __local_hfi_initial(hfi);
@@ -2647,19 +2845,25 @@ void transfer_hfi_loop(__LocalHfi *hfi){
 
 // ("无感"降阶龙伯格观测器，计数31)-------------------|------------------------------
 struct __LocalRoloData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchRolo data;                                 // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ z1;                                      // (状态)辅助状态 alpha
     SguanQ z2;                                      // (状态)辅助状态 beta
 
     SguanQ g1;                                      // (系数)gain/ls
     SguanQ g2;                                      // (系数)gain*(gain-rs)/ls
+    #endif // VALUE_MODE_MATH
 };
 
 // ("无感"降阶龙伯格观测器，计数31)
 static void __local_rolo_initial(__LocalRolo *rolo){
+    #if VALUE_MODE_MATH<VALUE_MODE_Q15
     SguanQ ls = (rolo->params.ld + rolo->params.lq)*VALUE_F_HALF;
     rolo->data->g1 = rolo->params.gain/ls;
     rolo->data->g2 = 
         rolo->params.gain*(rolo->params.gain - rolo->params.rs)/ls;
+    #endif // VALUE_MODE_MATH
 }
 
 // ("无感"降阶龙伯格观测器，计数31)
@@ -2669,6 +2873,7 @@ static void __local_rolo_init(__LocalRolo *rolo){
 
     // 传递函数运算系数固定计算
     #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    (void)__local_rolo_initial;
     patch_rolo_init(rolo);
     #else // VALUE_MODE_MATH
     __local_rolo_initial(rolo);
@@ -2706,10 +2911,14 @@ void transfer_rolo_loop(__LocalRolo *rolo){
 
 // ("无感"模型参考自适应观测器，计数32)---------------|-------------------------------
 struct __LocalMrasData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchMras data;                                 // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ id_ref;                                  // (状态)参考模型 d 轴电流
     SguanQ iq_ref;                                  // (状态)参考模型 q 轴电流
 
     SguanQ eps_int;                                 // (状态)自适应误差积分
+    #endif // VALUE_MODE_MATH
 };
 
 // ("无感"模型参考自适应观测器，计数32)
@@ -2770,10 +2979,14 @@ void transfer_mras_loop(__LocalMras *mras){
 
 // ("无感"扩展卡尔曼滤波，计数33)---------------------|-------------------------------
 struct __LocalEkfData{
+    #if VALUE_MODE_MATH>=VALUE_MODE_Q15
+    PatchEkf data;                                  // (data)定点补丁数据结构体
+    #else // VALUE_MODE_MATH
     SguanQ x[4];                                    // (状态)状态估计 [iα;iβ;we;theta]
     SguanQ p[4][4];                                 // (状态)协方差矩阵 P
 
     SguanQ inv_ls;                                  // (系数)1/ls
+    #endif // VALUE_MODE_MATH
 };
 
 // ("无感"扩展卡尔曼滤波，计数33)
