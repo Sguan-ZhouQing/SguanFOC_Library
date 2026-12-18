@@ -29,8 +29,143 @@
 /* SguanFOC配置文件声明 */
 #include "Sguan_Transfer.h"
 
+// =================================================|==============================
+// 1.补丁的结构体定义
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchTransfer1;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchTransfer2;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchTransfer3;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchTransfer4;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchTransfer5;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchIntegrator;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchDerivative;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchHall;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchLadrc1;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchLadrc2;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchSmc;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchDpcc;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchPir;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchPid;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchPll;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchLpf1;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchLpf2;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchHpf1;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchHpf2;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchBpf1;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchBpf2;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchSogi;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchNf;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchTpnf;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchDob;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchRls;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchSmo;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchNfo;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchAfo;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchHfi;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchRolo;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchMras;
+
+typedef struct{
+    SguanQ data;                                    // (data)临时占位数值
+}PatchEkf;
+
+
 // ================================================================================
-// 1.定点运算补丁函数的声明
+// 2.定点运算补丁函数的声明
 CPLUSPLUS_C_BEGIN // C和C++配置文件声明_BEGIN
 void patch_transfer1_init(__LocalTransfer1 *transfer);
 void patch_transfer2_init(__LocalTransfer2 *transfer);
