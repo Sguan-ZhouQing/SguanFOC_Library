@@ -31,7 +31,7 @@
 #define DEFINE1_MC_RS           0.185               // (double)相电阻
 #define DEFINE1_MC_LD           0.00003740297       // (double)D轴电感
 #define DEFINE1_MC_LQ           0.00006319703       // (double)Q轴电感
-#define DEFINE1_MC_FLUX         0.0020143           // (double)电机磁链
+#define DEFINE1_MC_FLUX         0.0024143           // (double)电机磁链
 #define DEFINE1_MC_POLES        7                   // (uint8_t)电机极对数
 // (分割线)-----------------------------------------|-------------------------------
 #define DEFINE1_DIR_MOTOR       -1                  // (int8_t)电机运行方向

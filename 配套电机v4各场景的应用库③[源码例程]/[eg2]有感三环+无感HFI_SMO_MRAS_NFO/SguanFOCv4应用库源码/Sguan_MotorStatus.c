@@ -212,45 +212,45 @@ static void __local_idle_coast(MotorStatus *motorstatus){
 static __LocalEvent __local_fault0_scan(MotorStatus *motorstatus,
                                         uint32_t overcurrent_stable_temp){
     //  顺序即优先级，越靠前越优先。
-    if (motorstatus->data.vbus_real >= 
+    if (motorstatus->data.vbus_real > 
         motorstatus->params.vbus_max){
         return event_overvoltage;
     }
-    if (motorstatus->data.vbus_real <= 
+    if (motorstatus->data.vbus_real < 
         motorstatus->params.vbus_min){
         return event_undervoltage;
     }
-    if (motorstatus->data.is_real >= 
+    if (motorstatus->data.is_real > 
         motorstatus->params.is_moment_max){
         return event_overcurrent_moment;
     }
-    if ((motorstatus->data.is_real >= 
+    if ((motorstatus->data.is_real > 
         motorstatus->params.is_stable_max) &&
-        (overcurrent_stable_temp >= 
+        (overcurrent_stable_temp > 
         motorstatus->params.is_tick_ms)){
         return event_overcurrent_stable;
     }
-    if (motorstatus->data.temp_motor_real >= 
+    if (motorstatus->data.temp_motor_real > 
         motorstatus->params.temp_motor_max){
         return event_overtemp_motor;
     }
-    if (motorstatus->data.temp_motor_real <= 
+    if (motorstatus->data.temp_motor_real < 
         motorstatus->params.temp_motor_min){
         return event_undertemp_motor;
     }
-    if (motorstatus->data.temp_driver_real >= 
+    if (motorstatus->data.temp_driver_real > 
         motorstatus->params.temp_driver_max){
         return event_overtemp_driver;
     }
-    if (motorstatus->data.temp_driver_real <= 
+    if (motorstatus->data.temp_driver_real < 
         motorstatus->params.temp_driver_min){
         return event_undertemp_driver;
     }
-    if (motorstatus->data.temp_pcb_real >= 
+    if (motorstatus->data.temp_pcb_real > 
         motorstatus->params.temp_pcb_max){
         return event_overtemp_pcb;
     }
-    if (motorstatus->data.temp_pcb_real <= 
+    if (motorstatus->data.temp_pcb_real < 
         motorstatus->params.temp_pcb_min){
         return event_undertemp_pcb;
     }
