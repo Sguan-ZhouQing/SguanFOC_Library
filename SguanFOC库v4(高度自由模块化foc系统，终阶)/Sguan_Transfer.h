@@ -51,7 +51,7 @@ typedef struct{
     SguanF den0;                                    // (系数)分母系数0
     SguanF den1;                                    // (系数)分母系数1
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalTransfer1Params;
 
 typedef struct __LocalTransfer1Data __LocalTransfer1Data;
@@ -82,7 +82,7 @@ typedef struct{
     SguanF den1;                                    // (系数)分母系数1
     SguanF den2;                                    // (系数)分母系数2
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalTransfer2Params;
 
 typedef struct __LocalTransfer2Data __LocalTransfer2Data;
@@ -115,7 +115,7 @@ typedef struct{
     SguanF den2;                                    // (系数)分母系数2
     SguanF den3;                                    // (系数)分母系数3
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalTransfer3Params;
 
 typedef struct __LocalTransfer3Data __LocalTransfer3Data;
@@ -150,7 +150,7 @@ typedef struct{
     SguanF den3;                                    // (系数)分母系数3
     SguanF den4;                                    // (系数)分母系数4
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalTransfer4Params;
 
 typedef struct __LocalTransfer4Data __LocalTransfer4Data;
@@ -187,7 +187,7 @@ typedef struct{
     SguanF den4;                                    // (系数)分母系数4
     SguanF den5;                                    // (系数)分母系数5
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalTransfer5Params;
 
 typedef struct __LocalTransfer5Data __LocalTransfer5Data;
@@ -232,7 +232,7 @@ typedef struct{
     SguanF t;                                       // (参数)采样周期
     SguanF wc;                                      // (参数)截止角频率
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalDerivativeParams;
 
 typedef struct __LocalDerivativeData __LocalDerivativeData;
@@ -261,7 +261,7 @@ typedef struct{
     SguanF hall_high;                               // (参数)霍尔上阈值
     SguanF hall_low;                                // (参数)霍尔下阈值
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalHallParams;
 
 typedef struct __LocalHallData __LocalHallData;
@@ -291,7 +291,7 @@ typedef struct{
     SguanF out_max;                                 // (参数)输出上限
     SguanF out_min;                                 // (参数)输出下限
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalLadrc1Params;
 
 typedef struct __LocalLadrc1Data __LocalLadrc1Data;
@@ -321,7 +321,7 @@ typedef struct{
     SguanF out_max;                                 // (参数)输出上限
     SguanF out_min;                                 // (参数)输出下限
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalLadrc2Params;
 
 typedef struct __LocalLadrc2Data __LocalLadrc2Data;
@@ -419,7 +419,7 @@ typedef struct{
     SguanF int_max;                                 // (参数)积分上限
     SguanF int_min;                                 // (参数)积分下限
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalPirParams;
 
 typedef struct __LocalPirData __LocalPirData;
@@ -454,7 +454,7 @@ typedef struct{
     SguanF int_max;                                 // (参数)积分上限
     SguanF int_min;                                 // (参数)积分下限
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalPidParams;
 
 typedef struct __LocalPidData __LocalPidData;
@@ -480,7 +480,7 @@ typedef struct{
     SguanF wc;                                      // (参数)截止角频率
 
     uint8_t is_position_mode;                       // (参数)位置模式标志
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalPllParams;
 
 typedef struct __LocalPllData __LocalPllData;
@@ -504,7 +504,7 @@ typedef struct{
     SguanF t;                                       // (参数)采样周期
     SguanF wc;                                      // (参数)截止角频率
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalLpf1Params;
 
 typedef struct __LocalLpf1Data __LocalLpf1Data;
@@ -528,7 +528,7 @@ typedef struct{
     SguanF t;                                       // (参数)采样周期
     SguanF wc;                                      // (参数)截止角频率
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalLpf2Params;
 
 typedef struct __LocalLpf2Data __LocalLpf2Data;
@@ -552,7 +552,7 @@ typedef struct{
     SguanF t;                                       // (参数)采样周期
     SguanF wc;                                      // (参数)截止角频率
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalHpf1Params;
 
 typedef struct __LocalHpf1Data __LocalHpf1Data;
@@ -576,7 +576,7 @@ typedef struct{
     SguanF t;                                       // (参数)采样周期
     SguanF wc;                                      // (参数)截止角频率
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalHpf2Params;
 
 typedef struct __LocalHpf2Data __LocalHpf2Data;
@@ -601,7 +601,7 @@ typedef struct{
     SguanF wc_low;                                  // (参数)低通截止角频率
     SguanF wc_high;                                 // (参数)高通截止角频率
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalBpf1Params;
 
 typedef struct __LocalBpf1Data __LocalBpf1Data;
@@ -626,7 +626,7 @@ typedef struct{
     SguanF wr;                                      // (参数)阻尼角频率
     SguanF wo;                                      // (参数)观测器/谐振角频率
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalBpf2Params;
 
 typedef struct __LocalBpf2Data __LocalBpf2Data;
@@ -653,7 +653,7 @@ typedef struct{
     SguanF wo;                                      // (参数)观测器/谐振角频率
     SguanF zeta;                                    // (参数)阻尼比
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalSogiParams;
 
 typedef struct __LocalSogiData __LocalSogiData;
@@ -678,7 +678,7 @@ typedef struct{
     SguanF wr;                                      // (参数)阻尼角频率
     SguanF wo;                                      // (参数)观测器/谐振角频率
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalNfParams;
 
 typedef struct __LocalNfData __LocalNfData;
@@ -705,7 +705,7 @@ typedef struct{
     SguanF k1;                                      // (参数)增益1
     SguanF k2;                                      // (参数)增益2
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalTpnfParams;
 
 typedef struct __LocalTpnfData __LocalTpnfData;
@@ -743,7 +743,7 @@ typedef struct{
     SguanF out_wm_max;                              // (参数)转速估计上限
     SguanF out_wm_min;                              // (参数)转速估计下限
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalDobParams;
 
 typedef struct __LocalDobData __LocalDobData;
@@ -813,7 +813,7 @@ typedef struct{
     SguanF int_max;                                 // (参数)积分上限
     SguanF int_min;                                 // (参数)积分下限
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalSmoParams;
 
 typedef struct __LocalSmoData __LocalSmoData;
@@ -847,7 +847,7 @@ typedef struct{
 
     SguanF gain;                                    // (参数)增益
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalNfoParams;
 
 typedef struct __LocalNfoData __LocalNfoData;
@@ -879,7 +879,7 @@ typedef struct{
     SguanF lq;                                      // (参数)q轴电感
     SguanF flux;                                    // (参数)永磁体磁链
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalAfoParams;
 
 typedef struct __LocalAfoData __LocalAfoData;
@@ -912,7 +912,7 @@ typedef struct{
     SguanF gain;                                    // (参数)增益
     SguanF uh;                                      // (参数)注入电压幅值
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalHfiParams;
 
 typedef struct __LocalHfiData __LocalHfiData;
@@ -946,7 +946,7 @@ typedef struct{
 
     SguanF gain;                                    // (参数)增益
 
-    uint8_t recalculate_total_flag;                 // (标志)参数变更后重算标志
+    uint8_t recalculate_total_flag;                 // (标志)参数计算标志位
 }__LocalRoloParams;
 
 typedef struct __LocalRoloData __LocalRoloData;
