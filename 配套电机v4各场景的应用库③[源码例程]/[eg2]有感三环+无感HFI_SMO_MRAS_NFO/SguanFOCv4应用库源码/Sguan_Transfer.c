@@ -921,12 +921,10 @@ void transfer_hall_loop(__LocalHall *hall){
     #else // VALUE_MODE_MATH
     // 1.传递函数运算系数动态计算
     if (hall->params.recalculate_total_flag){
-        hall->data->gain = hall->params.t*hall->params.wc;
-        if (hall->data->gain >= VALUE_F_HALF){
-            hall->data->gain = VALUE_F_HALF;
-        }
-        
-        hall->data->complement_gain = VALUE_F_ONE - hall->data->gain;
+        SguanQ wc_t = hall->params.t*hall->params.wc;
+        SguanQ den = VALUE_F_ONE + wc_t;
+        hall->data->gain = wc_t/den;
+        hall->data->complement_gain = VALUE_F_ONE/den;
     }
 
     // 2.创建函数局部变量
@@ -1637,12 +1635,10 @@ struct __LocalLpf1Data{
 // (一阶低通滤波器，计数16)
 static void __local_lpf1_initial(__LocalLpf1 *lpf){
     #if VALUE_MODE_MATH<VALUE_MODE_Q15
-    lpf->data->gain = lpf->params.t*lpf->params.wc;
-    if (lpf->data->gain >= VALUE_F_HALF){
-        lpf->data->gain = VALUE_F_HALF;
-    }
-
-    lpf->data->complement_gain = VALUE_F_ONE - lpf->data->gain;
+    SguanQ wc_t = lpf->params.t*lpf->params.wc;
+    SguanQ den = VALUE_F_ONE + wc_t;
+    lpf->data->gain = wc_t/den;
+    lpf->data->complement_gain = VALUE_F_ONE/den;
     #endif // VALUE_MODE_MATH
 }
 
@@ -1759,12 +1755,10 @@ struct __LocalHpf1Data{
 // (一阶高通滤波器，计数18)
 static void __local_hpf1_initial(__LocalHpf1 *hpf){
     #if VALUE_MODE_MATH<VALUE_MODE_Q15
-    hpf->data->gain = hpf->params.t*hpf->params.wc;
-    if (hpf->data->gain >= VALUE_F_HALF){
-        hpf->data->gain = VALUE_F_HALF;
-    }
-
-    hpf->data->complement_gain = VALUE_F_ONE - hpf->data->gain;
+    SguanQ wc_t = hpf->params.t*hpf->params.wc;
+    SguanQ den = VALUE_F_ONE + wc_t;
+    hpf->data->gain = wc_t/den;
+    hpf->data->complement_gain = VALUE_F_ONE/den;
     #endif // VALUE_MODE_MATH
 }
 
@@ -2024,12 +2018,10 @@ struct __LocalSogiData{
 // (广义积分器"典型二阶系统改型"，计数22)
 static void __local_sogi_initial(__LocalSogi *sogi){
     #if VALUE_MODE_MATH<VALUE_MODE_Q15
-    sogi->data->gain = sogi->params.t*sogi->params.wc;
-    if (sogi->data->gain >= VALUE_F_HALF){
-        sogi->data->gain = VALUE_F_HALF;
-    }
-
-    sogi->data->complement_gain = VALUE_F_ONE - sogi->data->gain;
+    SguanQ wc_t = sogi->params.t*sogi->params.wc;
+    SguanQ den = VALUE_F_ONE + wc_t;
+    sogi->data->gain = wc_t/den;
+    sogi->data->complement_gain = VALUE_F_ONE/den;
     #endif // VALUE_MODE_MATH
 }
 
@@ -2622,12 +2614,10 @@ static void __local_afo_initial(__LocalAfo *afo){
     #if VALUE_MODE_MATH<VALUE_MODE_Q15
     afo->data->flux_inv = VALUE_F_ONE/afo->params.flux;
 
-    afo->data->gain = afo->params.t*afo->params.wc;
-    if (afo->data->gain >= VALUE_F_HALF){
-        afo->data->gain = VALUE_F_HALF;
-    }
-    
-    afo->data->complement_gain = VALUE_F_ONE - afo->data->gain;
+    SguanQ wc_t = afo->params.t*afo->params.wc;
+    SguanQ den = VALUE_F_ONE + wc_t;
+    afo->data->gain = wc_t/den;
+    afo->data->complement_gain = VALUE_F_ONE/den;
     #endif // VALUE_MODE_MATH
 }
 
