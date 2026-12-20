@@ -928,7 +928,7 @@ void transfer_hall_loop(__LocalHall *hall){
     }
 
     // 2.创建函数局部变量
-    static uint8_t v[6] = {5, 3, 4, 1, 0, 2};
+    static const uint8_t v[6] = {5, 3, 4, 1, 0, 2};
     uint8_t signal_a=0, signal_b=0, signal_c=0 ,sector=0;
 
     // 3.低通滤波及信号边界判断(防抖动)
