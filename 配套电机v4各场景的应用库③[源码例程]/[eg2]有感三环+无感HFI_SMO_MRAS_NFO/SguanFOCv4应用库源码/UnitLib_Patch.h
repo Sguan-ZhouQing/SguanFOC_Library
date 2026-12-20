@@ -1,5 +1,5 @@
 /* ===================================================================
- * 文件:     UnitLib_Patch.h
+ * 文件:     UnitLib___Local.h
  * 项目:     SguanFOC_v4 —— 开源 FOC 电机控制框架
  * 说明:     2.UnitLib应用库_定点补丁
  * 链接:     https://github.com/Sguan-ZhouQing/SguanFOC_Library
@@ -23,146 +23,147 @@
  *        ライセンス条項を保持する必要があります。
  * 完整许可文本: 参见仓库根目录下的 LICENSE-APACHE 文件。
  * =================================================================== */
-#ifndef __UNITLIB_PATCH_H
-#define __UNITLIB_PATCH_H
+#ifndef __UNITLIB___Local_H
+#define __UNITLIB___Local_H
 
 /* SguanFOC配置文件声明 */
 #include "Sguan_Transfer.h"
 
 // =================================================|==============================
 // 1.补丁的结构体定义
-typedef struct{
+#if VALUE_MODE_MATH>=VALUE_MODE_Q15
+struct __LocalTransfer1Data{
     SguanQ data;                                    // (data)临时占位数值
-}PatchTransfer1;
+};
 
-typedef struct{
+struct __LocalTransfer2Data{
     SguanQ data;                                    // (data)临时占位数值
-}PatchTransfer2;
+};
 
-typedef struct{
+struct __LocalTransfer3Data{
     SguanQ data;                                    // (data)临时占位数值
-}PatchTransfer3;
+};
 
-typedef struct{
+struct __LocalTransfer4Data{
     SguanQ data;                                    // (data)临时占位数值
-}PatchTransfer4;
+};
 
-typedef struct{
+struct __LocalTransfer5Data{
     SguanQ data;                                    // (data)临时占位数值
-}PatchTransfer5;
+};
 
-typedef struct{
+struct __LocalIntegratorData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchIntegrator;
+};
 
-typedef struct{
+struct __LocalDerivativeData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchDerivative;
+};
 
-typedef struct{
+struct __LocalHallData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchHall;
+};
 
-typedef struct{
+struct __LocalLadrc1Data{
     SguanQ data;                                    // (data)临时占位数值
-}PatchLadrc1;
+};
 
-typedef struct{
+struct __LocalLadrc2Data{
     SguanQ data;                                    // (data)临时占位数值
-}PatchLadrc2;
+};
 
-typedef struct{
+struct __LocalSmcData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchSmc;
+};
 
-typedef struct{
+struct __LocalDpccData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchDpcc;
+};
 
-typedef struct{
+struct __LocalPirData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchPir;
+};
 
-typedef struct{
+struct __LocalPidData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchPid;
+};
 
-typedef struct{
+struct __LocalPllData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchPll;
+};
 
-typedef struct{
+struct __LocalLpf1Data{
     SguanQ data;                                    // (data)临时占位数值
-}PatchLpf1;
+};
 
-typedef struct{
+struct __LocalLpf2Data{
     SguanQ data;                                    // (data)临时占位数值
-}PatchLpf2;
+};
 
-typedef struct{
+struct __LocalHpf1Data{
     SguanQ data;                                    // (data)临时占位数值
-}PatchHpf1;
+};
 
-typedef struct{
+struct __LocalHpf2Data{
     SguanQ data;                                    // (data)临时占位数值
-}PatchHpf2;
+};
 
-typedef struct{
+struct __LocalBpf1Data{
     SguanQ data;                                    // (data)临时占位数值
-}PatchBpf1;
+};
 
-typedef struct{
+struct __LocalBpf2Data{
     SguanQ data;                                    // (data)临时占位数值
-}PatchBpf2;
+};
 
-typedef struct{
+struct __LocalSogiData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchSogi;
+};
 
-typedef struct{
+struct __LocalNfData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchNf;
+};
 
-typedef struct{
+struct __LocalTpnfData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchTpnf;
+};
 
-typedef struct{
+struct __LocalDobData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchDob;
+};
 
-typedef struct{
+struct __LocalRlsData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchRls;
+};
 
-typedef struct{
+struct __LocalSmoData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchSmo;
+};
 
-typedef struct{
+struct __LocalNfoData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchNfo;
+};
 
-typedef struct{
+struct __LocalAfoData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchAfo;
+};
 
-typedef struct{
+struct __LocalHfiData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchHfi;
+};
 
-typedef struct{
+struct __LocalRoloData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchRolo;
+};
 
-typedef struct{
+struct __LocalMrasData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchMras;
+};
 
-typedef struct{
+struct __LocalEkfData{
     SguanQ data;                                    // (data)临时占位数值
-}PatchEkf;
-
+};
+#endif // VALUE_MODE_MATH
 
 // ================================================================================
 // 2.定点运算补丁函数的声明
@@ -237,4 +238,4 @@ void patch_ekf_loop(__LocalEkf *ekf);
 CPLUSPLUS_C_END // C和C++配置文件声明_END
 
 
-#endif // UNITLIB_PATCH_H
+#endif // UNITLIB___Local_H
