@@ -373,7 +373,7 @@
 
 // ================================================================================
 // 8.控制系统离散周期的宏定义
-#define PMSM_RUN_T          math_from_float((SguanF)DEFINE2_TIM_T,VALUE_BASE_TIME)
+#define PMSM_RUN_T          (SguanF)DEFINE2_TIM_T
 
 
 #endif // SGUAN_CONFIG_H
