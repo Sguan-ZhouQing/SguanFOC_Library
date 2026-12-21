@@ -65,6 +65,7 @@ SguanF math_log2(SguanF x);
 SguanF math_find_base(SguanF x, int *n);
 SguanF math_find_unit(SguanF in, const char *unit);
 SguanF math_find_wo(SguanF wo, SguanF ts);
+SguanQ math_shift_scale(SguanQ value, int shift);
 
 void math_clarke0(
     SguanQ *i_alpha, 

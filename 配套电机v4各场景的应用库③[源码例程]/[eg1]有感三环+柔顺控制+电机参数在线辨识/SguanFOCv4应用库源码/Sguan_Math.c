@@ -791,7 +791,7 @@ static SguanF __local_atan_f(SguanF x){
 // (q15相关的三角局部函数)
 static Q15 __local_sin_q15(Q15 x){
     if (x < 0) x = 0;
-    if (x > VALUE_Q15_2PI) x = VALUE_Q15_2PI;
+    if (x >= VALUE_Q15_2PI) x = 0;
 
     int32_t pos = (((int32_t)x*20861) >> 5) - (((int32_t)x*249) >> 15);
     int32_t idx0 = pos >> 15;
@@ -852,7 +852,7 @@ static Q15 __local_atan_q15(Q15 x, SguanF base){
 // (q31相关的三角局部函数)
 static Q31 __local_sin_q31(Q31 x){
     if (x < 0) x = 0;
-    if (x > VALUE_Q31_PI_2) x = VALUE_Q31_PI_2;
+    if (x >= VALUE_Q31_2PI) x = 0;
 
     int64_t pos = (((int64_t)x * 85445659) >> 17);
     int32_t idx0 = (int32_t)(pos >> 31);
@@ -1733,6 +1733,37 @@ __LOCAL_WEAK SguanF math_find_unit(SguanF in, const char *unit){
 // (求解双线性变换“预畸变”截止频率)
 __LOCAL_WEAK SguanF math_find_wo(SguanF wo, SguanF ts){
     return (VALUE_F_TWO/ts)*math_tan(wo*ts/VALUE_F_TWO, 1);
+}
+
+// (快速乘除2的幂，“左右移”实现)
+__LOCAL_WEAK SguanQ math_shift_scale(SguanQ value, int shift){
+    if (shift > 0){
+        int64_t scaled;
+        if (value == 0){
+            return 0;
+        }
+        if (shift >= 31){
+            return (value > 0) ? VALUE_Q31_MAX : VALUE_Q31_MIN;
+        }
+
+        scaled = (int64_t)value << shift;
+        if (scaled > (int64_t)VALUE_Q31_MAX){
+            return VALUE_Q31_MAX;
+        }
+        if (scaled < (int64_t)VALUE_Q31_MIN){
+            return VALUE_Q31_MIN;
+        }
+        return (SguanQ)scaled;
+    }
+
+    if (shift < 0){
+        int s = -shift;
+        if (s >= 31){
+            return (value < 0) ? (SguanQ)-1 : (SguanQ)0;
+        }
+        return (SguanQ)(value >> s);
+    }
+    return value;
 }
 
 // ================================================================================

@@ -157,28 +157,28 @@ typedef float                   SguanF;
 #ifdef DEFINE0_BASE_TIME
 #define VALUE_BASE_TIME         (float)DEFINE0_BASE_TIME
 #else // DEFINE0_BASE_TIME
-#define VALUE_BASE_TIME         0.001953125f
+#define VALUE_BASE_TIME         0.001953125f // (2的-9次方)
 #endif // DEFINE0_BASE_TIME
 
 #ifdef DEFINE0_BASE_VOLTAGE
 #define VALUE_BASE_VOLTAGE      (float)DEFINE0_BASE_VOLTAGE
 #else // DEFINE0_BASE_VOLTAGE
-#define VALUE_BASE_VOLTAGE      1024.0f
+#define VALUE_BASE_VOLTAGE      1024.0f // (2的10次方)
 #endif // DEFINE0_BASE_VOLTAGE
 
 #ifdef DEFINE0_BASE_CURRENT
 #define VALUE_BASE_CURRENT      (float)DEFINE0_BASE_CURRENT
 #else // DEFINE0_BASE_CURRENT
-#define VALUE_BASE_CURRENT      128.0f
+#define VALUE_BASE_CURRENT      128.0f  // (2的7次方)
 #endif // DEFINE0_BASE_CURRENT
 
 #ifdef DEFINE0_BASE_OTHER
 #define VALUE_BASE_OTHER        (float)DEFINE0_BASE_OTHER
 #else // DEFINE0_BASE_OTHER
-#define VALUE_BASE_OTHER        512.0f
+#define VALUE_BASE_OTHER        512.0f  // (2的9次方)
 #endif // DEFINE0_BASE_OTHER
 
-#define VALUE_BASE_RAD          8.0f    // 固定BASE=8.0基值设计
+#define VALUE_BASE_RAD          8.0f    // (2的3次方)固定基值设计
 #define VALUE_BASE_HZ           1.0f/VALUE_BASE_TIME
 #define VALUE_BASE_SPEED        VALUE_BASE_RAD/VALUE_BASE_TIME
 #define VALUE_BASE_RESISTOR     VALUE_BASE_VOLTAGE/VALUE_BASE_CURRENT
