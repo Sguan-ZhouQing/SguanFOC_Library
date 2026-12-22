@@ -1,0 +1,13 @@
+[工程源码及原理图eg3]HALL加PLL的三霍尔FOC（纯Q15定点）.zip
+(CW32L012双电阻下桥臂采样，
+三霍尔Hall编码器，
+42JSF630AS-1000-8-0M3电机，
+CW32L012-FOC生态社区硬件，
+24V电源测试)
+
+【keil_MDK5代码工程】
+硬件相关或者代码咨询请@我
+
+下载地址(蓝奏云)
+https://wwbbt.lanzout.com/iq8rV4kixgre
+密码:Sguan

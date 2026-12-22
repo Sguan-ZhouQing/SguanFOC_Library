@@ -32,7 +32,7 @@ SguanQ method_current_d(
     SguanQ we,
     SguanQ iq,
     SguanQ lq){
-    return -(we*lq*iq);
+    return math_mul(math_mul(we,lq), -iq);
 }
 
 // (Q轴电流前馈量)
@@ -41,14 +41,14 @@ SguanQ method_current_q(
     SguanQ id,
     SguanQ ld,
     SguanQ flux){
-    return we*(ld*id + flux);
+    return math_mul(math_add(math_mul(ld,id),flux), we);
 }
 
 // (转速环速度前馈量)
 SguanQ method_velocity(
     SguanQ speed,
     SguanQ ba){
-    return speed*ba;
+    return math_mul(speed, ba);
 }
 
 // (扰动观测器前馈量)
@@ -56,5 +56,5 @@ SguanQ method_dob(
     SguanQ fd,
     SguanQ pn,
     SguanQ flux){
-    return fd/(((SguanF)1.5)*pn*flux);
+    return math_div(fd*2, math_mul(pn*3, flux));
 }

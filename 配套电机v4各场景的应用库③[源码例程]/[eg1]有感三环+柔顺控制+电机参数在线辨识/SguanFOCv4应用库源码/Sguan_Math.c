@@ -456,6 +456,9 @@ static SguanQ __local_singlers_calc_value(
 static void __local_duty_adjust(
     SguanQ duty[6], uint8_t idx,
     SguanQ base, SguanQ delta, uint8_t minus_first);
+static uint8_t __local_recip_clz32(uint32_t x);
+static uint8_t __local_recip_q31(Q31 data, Q31 *recip);
+static uint8_t __local_recip_q15(Q15 data, Q15 *recip);
 
 // ================================================================================
 // 5.局部函数__local基础
@@ -1166,6 +1169,113 @@ static void __local_duty_adjust(
     }
 }
 
+// (快速求解Q版倒数的局部函数)
+static uint8_t __local_recip_clz32(uint32_t x){
+    uint8_t n = 0U;
+
+    if ((x & 0xFFFF0000UL) == 0U){ n += 16U; x <<= 16U; }
+    if ((x & 0xFF000000UL) == 0U){ n += 8U;  x <<= 8U;  }
+    if ((x & 0xF0000000UL) == 0U){ n += 4U;  x <<= 4U;  }
+    if ((x & 0xC0000000UL) == 0U){ n += 2U;  x <<= 2U;  }
+    if ((x & 0x80000000UL) == 0U){ n += 1U; }
+    return n;
+}
+
+// (快速求解Q版倒数的Q31版本)
+static uint8_t __local_recip_q31(Q31 data, Q31 *recip){
+    uint8_t shift;
+    uint8_t sign = 0U;
+    uint32_t mag;
+    Q31 m, r, p, f, t;
+    uint8_t i;
+
+    if (data == 0){
+        *recip = VALUE_Q31_MAX;
+        return 0U;
+    }
+    if (data == VALUE_Q31_MIN){
+        *recip = VALUE_Q31_MIN;
+        return 0U;
+    }
+    if (data < 0){
+        sign = 1U;
+        mag = (uint32_t)(-(int64_t)data);
+    }
+    else{
+        mag = (uint32_t)data;
+    }
+
+    // 把输入归一化到 m ∈ [0.5, 1)，返回移位量shift
+    shift = __local_recip_clz32(mag);
+    m = (Q31)(mag << (shift - 1U));
+
+    // 初值：r ≈ 0.5 / m，r 在0.5~1之间
+    // Newton-Raphson：
+    // r_new = 2 * r * (1 - m * r)
+    r = (Q31)(VALUE_Q31_HALF + (VALUE_Q31_MAX - m));
+    for (i = 0U; i < 4U; i++){
+        p = (Q31)(((int64_t)m * r + (1LL << 30)) >> 31);
+        f = (Q31)(VALUE_Q31_MAX - p);
+        t = (Q31)(((int64_t)r * f + (1LL << 30)) >> 31);
+
+        if (t > (VALUE_Q31_MAX >> 1)){
+            r = VALUE_Q31_MAX;
+        }
+        else{
+            r = (Q31)(t << 1);
+        }
+    }
+    (*recip) = sign ? (Q31)(-r) : r;
+    return shift;
+}
+
+// (快速求解Q版倒数的Q15版本)
+static uint8_t __local_recip_q15(Q15 data, Q15 *recip){
+    uint8_t shift;
+    uint8_t sign = 0U;
+    uint32_t mag;
+    Q15 m, r;
+    int32_t p, f, t;
+    uint8_t i;
+
+    if (data == 0){
+        (*recip) = VALUE_Q15_MAX;
+        return 0U;
+    }
+    if (data == VALUE_Q15_MIN){
+        (*recip) = VALUE_Q15_MIN;
+        return 0U;
+    }
+    if (data < 0){
+        sign = 1U;
+        mag = (uint32_t)(-(int32_t)data);
+    }
+    else{
+        mag = (uint32_t)data;
+    }
+
+    // Q15 归一化到 m ∈ [0.5, 1) 
+    shift = (uint8_t)(__local_recip_clz32(mag) - 16U);
+    m = (Q15)(mag << (shift - 1U));
+
+    // 初值：r ≈ 0.5 / m
+    r = (Q15)(VALUE_Q15_HALF + (VALUE_Q15_MAX - m));
+    for (i = 0U; i < 3U; i++){
+        p = (int32_t)(((int32_t)m * r + (1L << 14)) >> 15);
+        f = (int32_t)VALUE_Q15_MAX - p;
+        t = (int32_t)(((int32_t)r * f + (1L << 14)) >> 15);
+
+        if (t > (VALUE_Q15_MAX >> 1)){
+            r = VALUE_Q15_MAX;
+        }
+        else{
+            r = (Q15)(t << 1);
+        }
+    }
+    (*recip) = sign ? (Q15)(-r) : r;
+    return shift;
+}
+
 // ================================================================================
 // 9.全局函数math基础
 // (浮点转定点)
@@ -1183,6 +1293,58 @@ __LOCAL_WEAK SguanQ math_from_float(SguanF f, SguanF base_value){
     (void)__local_q31_from_float;
     return f;
     #endif // VALUE_MODE_MATH
+}
+
+// (浮点转定点，自动选择2的幂基值)
+__LOCAL_WEAK SguanQ math_from_float_shift(SguanF f, SguanF base_value, int *shift){
+    #if (VALUE_MODE_MATH == VALUE_MODE_Q15) || (VALUE_MODE_MATH == VALUE_MODE_Q31)
+    SguanF ratio;
+    SguanF magnitude;
+    int n = 0;
+    int limit;
+
+    #if VALUE_MODE_MATH == VALUE_MODE_Q15
+    limit = 15;
+    #else
+    limit = 30;
+    #endif
+
+    if (shift != 0){
+        *shift = 0;
+    }
+    if (base_value <= 0.0f || f != f){
+        return 0;
+    }
+
+    ratio = f / base_value;
+    if (ratio != ratio || ratio == 0.0f){
+        return 0;
+    }
+
+    magnitude = (ratio < 0.0f) ? -ratio : ratio;
+
+    while (magnitude >= 1.0f && n < limit){
+        magnitude *= 0.5f;
+        n++;
+    }
+    while (magnitude < 0.5f && n > -limit){
+        magnitude *= 2.0f;
+        n--;
+    }
+
+    if (ratio < 0.0f){
+        magnitude = -magnitude;
+    }
+    if (shift != 0){
+        *shift = n;
+    }
+    return math_from_float(magnitude, VALUE_F_ONE);
+    #else
+    if (shift != 0){
+        *shift = 0;
+    }
+    return math_from_float(f, base_value);
+    #endif
 }
 
 // (定点转浮点)
@@ -1377,6 +1539,24 @@ __LOCAL_WEAK SguanQ math_atan(SguanQ x, SguanF base_in){
     (void)__local_atan_q15;
     (void)__local_atan_q31;
     return __local_atan_f(x);
+    #endif // VALUE_MODE_MATH
+}
+
+// (快速求解SguanQ的倒数)
+__LOCAL_WEAK uint8_t math_recip(SguanQ data, SguanQ *recip){
+    #if VALUE_MODE_MATH==VALUE_MODE_Q15
+    (void)__local_recip_q31;
+    return __local_recip_q15(data, recip);
+
+    #elif VALUE_MODE_MATH==VALUE_MODE_Q31
+    (void)__local_recip_q15;
+    return __local_recip_q31(data, recip);
+    
+    #else // VALUE_MODE_MATH
+    (void)__local_recip_q15;
+    (void)__local_recip_q31;
+    (*recip) = VALUE_F_ONE/data;
+    return 0;
     #endif // VALUE_MODE_MATH
 }
 
@@ -1737,6 +1917,35 @@ __LOCAL_WEAK SguanF math_find_wo(SguanF wo, SguanF ts){
 
 // (快速乘除2的幂，“左右移”实现)
 __LOCAL_WEAK SguanQ math_shift_scale(SguanQ value, int shift){
+    #if VALUE_MODE_MATH==VALUE_MODE_Q15
+    if (shift > 0){
+        int32_t scaled;
+        if (value == 0){
+            return 0;
+        }
+        if (shift >= 16){
+            return (value > 0) ? VALUE_Q15_MAX : VALUE_Q15_MIN;
+        }
+
+        scaled = (int32_t)value << shift;
+        if (scaled > (int32_t)VALUE_Q15_MAX){
+            return VALUE_Q15_MAX;
+        }
+        if (scaled < (int32_t)VALUE_Q15_MIN){
+            return VALUE_Q15_MIN;
+        }
+        return (SguanQ)scaled;
+    }
+
+    if (shift < 0){
+        int s = -shift;
+        if (s >= 31){
+            return (value < 0) ? (SguanQ)-1 : (SguanQ)0;
+        }
+        return (SguanQ)(value >> s);
+    }
+    return value;
+    #elif VALUE_MODE_MATH == VALUE_MODE_Q31
     if (shift > 0){
         int64_t scaled;
         if (value == 0){
@@ -1764,6 +1973,56 @@ __LOCAL_WEAK SguanQ math_shift_scale(SguanQ value, int shift){
         return (SguanQ)(value >> s);
     }
     return value;
+    #else // VALUE_MODE_FLOAT / VALUE_MODE_DOUBLE
+    while (shift > 0){
+        value *= (SguanQ)2.0;
+        shift--;
+    }
+    while (shift < 0){
+        value *= (SguanQ)0.5;
+        shift++;
+    }
+    return value;
+    #endif // VALUE_MODE_MATH
+}
+
+// (两个Q值相乘后，再对完整乘积做增益移位)
+__LOCAL_WEAK SguanQ math_mul_shift_scale(SguanQ a, SguanQ b, int shift){
+    #if VALUE_MODE_MATH == VALUE_MODE_Q15
+    if (shift >= 0 && shift <= 15){
+        int32_t product = (int32_t)a * (int32_t)b;
+        int32_t scaled;
+
+        if (shift == 15){
+            scaled = product;
+        }
+        else{
+            scaled = (product + (1L << (14 - shift))) >> (15 - shift);
+        }
+
+        if (scaled > VALUE_Q15_MAX){
+            return VALUE_Q15_MAX;
+        }
+        if (scaled < VALUE_Q15_MIN){
+            return VALUE_Q15_MIN;
+        }
+        return (SguanQ)scaled;
+    }
+    else if (shift < 0 && shift >= -15){
+        int32_t product = (int32_t)a * (int32_t)b;
+        int right = 15 - shift;
+        int32_t scaled = (product + (1L << (right - 1))) >> right;
+
+        if (scaled > VALUE_Q15_MAX){
+            return VALUE_Q15_MAX;
+        }
+        if (scaled < VALUE_Q15_MIN){
+            return VALUE_Q15_MIN;
+        }
+        return (SguanQ)scaled;
+    }
+    #endif // VALUE_MODE_MATH
+    return math_shift_scale(math_mul(a, b), shift);
 }
 
 // ================================================================================
@@ -1923,6 +2182,10 @@ __LOCAL_WEAK uint8_t math_svpwm(SguanQ u_alpha, SguanQ u_beta,
     u_beta = math_mul(u_beta, VALUE_Q31_SQRT3_2);
     u_alpha = (SguanQ)((uint32_t)u_alpha << 1);
     u_beta = (SguanQ)((uint32_t)u_beta << 1);
+    // u_alpha = math_shift_scale(
+    //     math_mul(u_alpha, VALUE_Q31_SQRT3_2), 1);
+    // u_beta = math_shift_scale(
+    //     math_mul(u_beta, VALUE_Q31_SQRT3_2), 1);
     #else // VALUE_MODE_MATH
     const SguanQ ts = VALUE_F_ONE;
     const SguanQ sqrt_2 = VALUE_F_SQRT3_2;
