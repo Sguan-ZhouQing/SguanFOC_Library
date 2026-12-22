@@ -33,6 +33,7 @@
 // 1.全局函数math的声明
 CPLUSPLUS_C_BEGIN // C和C++配置文件声明_BEGIN
 SguanQ math_from_float(SguanF f, SguanF base_value);
+SguanQ math_from_float_shift(SguanF f, SguanF base_value, int *shift);
 SguanF math_to_float(SguanQ q, SguanF base_value);
 SguanQ math_add(SguanQ a, SguanQ b);
 SguanQ math_sub(SguanQ a, SguanQ b);
@@ -44,6 +45,7 @@ SguanQ math_cos(SguanQ x);
 void math_sin_cos(SguanQ x, SguanQ *sin_x, SguanQ *cos_x);
 SguanQ math_tan(SguanQ x, uint8_t base_out);
 SguanQ math_atan(SguanQ x, SguanF base_in);
+uint8_t math_recip(SguanQ data, SguanQ *recip);
 
 void *math_memset(void *ptr, int value, size_t num);
 void *math_memcpy(void *dst, const void *src, size_t n);
@@ -66,6 +68,7 @@ SguanF math_find_base(SguanF x, int *n);
 SguanF math_find_unit(SguanF in, const char *unit);
 SguanF math_find_wo(SguanF wo, SguanF ts);
 SguanQ math_shift_scale(SguanQ value, int shift);
+SguanQ math_mul_shift_scale(SguanQ a, SguanQ b, int shift);
 
 void math_clarke0(
     SguanQ *i_alpha, 

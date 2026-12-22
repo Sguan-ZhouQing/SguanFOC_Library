@@ -251,7 +251,7 @@ typedef struct{
 }__LocalHallIn;
 
 typedef struct{
-    uint8_t sector;                                 // (输出)扇区号
+    int8_t sector;                                  // (输出)扇区号
 }__LocalHallOut;
 
 typedef struct{
