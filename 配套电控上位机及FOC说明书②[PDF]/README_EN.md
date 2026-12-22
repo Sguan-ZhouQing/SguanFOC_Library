@@ -368,15 +368,16 @@ Every model carries its parameter derivation in `InitFcn` (e.g. `kp = sqrt(2)*wc
 ### ② Electronic-Control Host Software & FOC Manual
 
 - **Sguan host software**: speaks the 8-byte Modbus private protocol for live waveforms and target downloads (current version; it will be revised, the released build is authoritative).
-- **`Sguan使用说明书.pdf`**: API and tuning manual, located in this same folder (currently the v3.1.0 edition; the v4 manual is being written).
-- **15 offline web tools** (double-click, no internet needed): FOC PI calculator, single-shunt SVPWM visualizer, PFC power-factor correction, complex-domain DFT, IQmath fixed-point / Q31 per-unit conversion, motor DQ inductance calculator, FOC formula cheat sheet, S-curve planning, bilinear-transform pre-warping, matrix×vector solver, GM6020 CAN command calculator, float-to-uint8_t packer and more.
+- **`Sguan使用说明书.pdf`**: the v4 API and tuning manual, located in this same folder (currently the v4 edition).
+- **16 offline web tools** (double-click, no internet needed): FOC PI calculator, single-shunt SVPWM visualizer, PFC power-factor correction, complex-domain DFT, IQmath fixed-point calculator, IQmath base-value (per-unit) calculator, DQ-axis inductance & flux linkage calculator, FOC formula cheat sheet, S-curve planning (100-point linear interpolation), bilinear-transform pre-warping, matrix×vector solver, GM6020 CAN command calculator, float-to-uint8_t packer, TPNF three-parameter notch filter calculator, SVPWM interactive station, and MakeFile-to-VSCode tool.
 - **VSCode build configurator**: converts a `Makefile` into a VSCode project in one click.
 
 ### ③ Application Libraries for Common v4 Scenarios [Source Examples]
 
 - **`[eg1] Sensored three-loop + compliance control + online parameter identification`**: a complete application library; compile it and read `UnitLib_Main.c` to see how the three loops are wired (hardware photo and project source included; STM32G4, three-shunt low-side current sensing, VCE2755Q encoder, 4006KV380 motor, 24V bench).
 - **`[eg2] Sensored three-loop + sensorless HFI / SMO / MRAS / NFO`**: sensored three-loop control plus four sensorless schemes — HFI high-frequency injection, SMO sliding-mode observer, MRAS model-reference adaptive system, and NFO nonlinear flux observer — with 10 run modes (voltage open-loop / single current loop / speed loop / position three-loop / VF / IF / pure HFI / VF-to-SMO / IF-to-MRAS / pure NFO); hardware photo and project source included.
-- **`[eg3] To be developed — contributions welcome`**: turn your own scenario into an application library and send it in.
+- **`[eg3] Three-Hall FOC with HALL + PLL (pure Q15 fixed-point)`**: a CW32L012 build with dual-shunt low-side current sensing and three Hall sensors + PLL, running entirely in Q15 fixed-point (`DEFINE0_MOTOR_MATH=2`); two run modes (voltage open-loop / speed-current loop); hardware photo and project source included.
+- **`[eg4] To be developed — contributions welcome`**: turn your own scenario into an application library and send it in.
 
 ### ④ Official Website [sguanfoc.com](https://sguanfoc.com)
 
