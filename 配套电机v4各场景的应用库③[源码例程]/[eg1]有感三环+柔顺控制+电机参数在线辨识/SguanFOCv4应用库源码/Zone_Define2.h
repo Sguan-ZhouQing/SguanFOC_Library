@@ -43,7 +43,7 @@
 #define DEFINE2_ADC_VOLTAGE     3.3                 // (double)ADC采样参考电压
 #define DEFINE2_ADC_SAMPLING_RS 0.005               // (double)采样电阻大小
 // (分割线)-----------------------------------------|-------------------------------
-#define DEFINE2_TIM_T 5e-5                           // (double)离散运算的控制周期
+#define DEFINE2_TIM_T 			5e-5                // (double)离散运算的控制周期
 
 
 #endif // ZONE_DEFINE2_H
