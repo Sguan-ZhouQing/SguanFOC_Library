@@ -36,9 +36,9 @@ void main_high_idle_m1(SguanFoc *sguan){
     // Write_your_main_code
     // 1.读取原始电流数据
     SguanQ i0 = (driver_ops[MAIN].read_adc0_raw_x() - sguan->current.current_offset0)*
-        sguan->current.final_gain*DRIVER_DIR_CURRENT2;
+        sguan->current.final_gain*DRIVER_DIR_CURRENT0;
     SguanQ i1 = (driver_ops[MAIN].read_adc1_raw_x() - sguan->current.current_offset1)*
-        sguan->current.final_gain*DRIVER_DIR_CURRENT2;
+        sguan->current.final_gain*DRIVER_DIR_CURRENT1;
     #if 1 // (三双电阻采样，切换位置)
     SguanQ i2 = (driver_ops[MAIN].read_adc2_raw_x() - sguan->current.current_offset2)*
         sguan->current.final_gain*DRIVER_DIR_CURRENT2;
