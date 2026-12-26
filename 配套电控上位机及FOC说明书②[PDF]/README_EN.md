@@ -377,7 +377,8 @@ Every model carries its parameter derivation in `InitFcn` (e.g. `kp = sqrt(2)*wc
 - **`[eg1] Sensored three-loop + compliance control + online parameter identification`**: a complete application library; compile it and read `UnitLib_Main.c` to see how the three loops are wired (hardware photo and project source included; STM32G4, three-shunt low-side current sensing, VCE2755Q encoder, 4006KV380 motor, 24V bench).
 - **`[eg2] Sensored three-loop + sensorless HFI / SMO / MRAS / NFO`**: sensored three-loop control plus four sensorless schemes — HFI high-frequency injection, SMO sliding-mode observer, MRAS model-reference adaptive system, and NFO nonlinear flux observer — with 10 run modes (voltage open-loop / single current loop / speed loop / position three-loop / VF / IF / pure HFI / VF-to-SMO / IF-to-MRAS / pure NFO); hardware photo and project source included.
 - **`[eg3] Three-Hall FOC with HALL + PLL (pure Q15 fixed-point)`**: a CW32L012 build with dual-shunt low-side current sensing and three Hall sensors + PLL, running entirely in Q15 fixed-point (`DEFINE0_MOTOR_MATH=2`); two run modes (voltage open-loop / speed-current loop); hardware photo and project source included.
-- **`[eg4] To be developed — contributions welcome`**: turn your own scenario into an application library and send it in.
+- **`[eg4] Sensored three-loop for stepper motors (SguanFOC extension)`**: runs a two-phase stepper as a two-phase PMSM — phase currents map directly to α/β and the current loops use PIR; 4 run modes; STM32G4, dual-shunt low-side current sensing, VCE2755Q encoder, 42DND005C-22D18(CZ) motor, 12V bench; hardware photo and project source included.
+- **`[eg5] To be developed — contributions welcome`**: turn your own scenario into an application library and send it in.
 
 ### ④ Official Website [sguanfoc.com](https://sguanfoc.com)
 
