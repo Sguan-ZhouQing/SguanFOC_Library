@@ -1,0 +1,13 @@
+[工程源码及原理图eg4]步进电机的有感三环（SguanFOC扩展）.zip
+(STM32G4双电阻下桥臂采样，
+VCE2755Q编码器，
+42DND005C-22D18(CZ)电机，
+HS浩盛一体化步进硬件，
+12V电源测试)
+
+【makefile代码工程】
+硬件相关或者代码咨询请@我
+
+下载地址(蓝奏云)
+https://wwbbt.lanzout.com/iY8X04kw29ve
+密码:Sguan
