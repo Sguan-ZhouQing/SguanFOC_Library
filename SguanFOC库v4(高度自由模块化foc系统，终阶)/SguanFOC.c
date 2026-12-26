@@ -64,6 +64,7 @@
     \
     static void __local_high_loop_m##n(void){ \
         SguanFoc *p = &sguanfoc[(n) -1]; \
+        motorstatus_high_loop(&p->motorstatus); \
         if (p->motorstatus.state >= state_permission0_idle){ \
             main_high_idle_m##n(p); \
         } \
@@ -90,7 +91,6 @@
             (p->motorstatus.counter != 1)){ \
             p->motorstatus.counter = 1; \
         } \
-        motorstatus_high_loop(&p->motorstatus); \
     } \
     static void __local_low_loop_m##n(void){ \
         SguanFoc *p = &sguanfoc[(n) -1]; \
